@@ -10,9 +10,9 @@
             </div>
             <div class="mobile-center-md px-6 py-8 md:px-10 lg:px-14">
                 @if($eyebrow)<p class="gst-eyebrow on-dark">{{ $eyebrow }}</p>@endif
-                <h2 id="{{ $id }}" class="text-[1.6rem] leading-tight tracking-[.1em] sm:text-[2.2rem]">{{ $title }} @if($accent)<span @class(['block' => $stacked])>{{ $accent }}</span>@endif</h2>
-                @if(! $slot->isEmpty())<p class="mt-4 text-[0.85rem] leading-relaxed tracking-[.03em] text-white">{{ $slot }}</p>@endif
-                <button type="button" class="btn btn-outline-light mt-6" data-title="{{ $modalTitle }}" data-prefill="{{ $prefill }}" @click="$store.modal.show({form:'package_quote', ...$el.dataset})">{{ $button }}</button>
+                <h2 id="{{ $id }}" class="text-[1.6rem] font-medium leading-[1.2] tracking-[.1em] sm:text-[2.8125rem]">{{ $title }} @if($accent)<span @class(['block' => $stacked])>{{ $accent }}</span>@endif</h2>
+                @if(! $slot->isEmpty())<p class="mt-4 text-[1.125rem] leading-[1.8] text-white">{{ $slot }}</p>@endif
+                <button type="button" class="btn btn-outline-light mt-6 text-[1.125rem] sm:text-[1.375rem]" data-title="{{ $modalTitle }}" data-prefill="{{ $prefill }}" @click="$store.modal.show({form:'package_quote', ...$el.dataset})">{{ $button }}</button>
             </div>
         </div>
     </div>

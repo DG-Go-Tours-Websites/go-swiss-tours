@@ -10,16 +10,16 @@
     @else
         @php $n = 0; @endphp
         @foreach($faqs->groupBy(fn ($f) => $f->group ?: '') as $group => $items)
-            @if($group !== '')<h3 class="{{ $loop->first ? '' : 'mt-12' }} font-display text-[1.25rem] uppercase tracking-[.1em] text-ink-soft">{{ $group }}</h3>@endif
+            @if($group !== '')<h3 class="{{ $loop->first ? '' : 'mt-12' }} font-display text-[1.25rem] uppercase leading-[1.3] tracking-[1px] text-ink-soft">{{ $group }}</h3>@endif
             <div class="mt-5 space-y-3">
                 @foreach($items as $faq)
                     @php $n++; @endphp
                     <details class="group border border-gray-300 bg-white open:border-brand-navy" @if($n === 1) open @endif>
-                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 font-display text-[1.05rem] text-brand-navy group-open:bg-brand-navy group-open:text-white">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 font-display text-[1.125rem] font-semibold leading-[1.5] text-brand-navy group-open:bg-brand-navy group-open:text-white">
                             <span>{{ $n }}. {{ $faq->question }}</span>
                             <x-icon name="chevron-down" class="size-5 shrink-0 transition-transform group-open:rotate-180"/>
                         </summary>
-                        <div class="gst-prose px-8 py-5 text-[1rem]">{!! \App\Support\Html::clean(str_starts_with(trim($faq->answer), '<') ? $faq->answer : '<p>'.e($faq->answer).'</p>') !!}</div>
+                        <div class="gst-prose px-8 py-5">{!! \App\Support\Html::clean(str_starts_with(trim($faq->answer), '<') ? $faq->answer : '<p>'.e($faq->answer).'</p>') !!}</div>
                     </details>
                 @endforeach
             </div>

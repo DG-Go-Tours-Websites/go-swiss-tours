@@ -7,7 +7,7 @@
         </div>
         <div>
             @include('partials.gst.heading', ['id' => "intro-$n", 'eyebrow' => $s['eyebrow'] ?? null, 'title' => $s['title'] ?? '', 'accent' => $s['accent'] ?? null, 'center' => false])
-            <div class="mt-6 space-y-4 text-[0.98rem] leading-relaxed text-ink">
+            <div class="mt-6 space-y-4 text-[1.125rem] leading-[1.8] tracking-[.03em] text-ink">
                 @foreach($s['paras'] ?? [] as $para)<p>{{ $para }}</p>@endforeach
             </div>
             @if(! empty($s['checks']))

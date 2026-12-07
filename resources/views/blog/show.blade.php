@@ -7,7 +7,7 @@
 <div class="container-x grid items-start gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-16 lg:py-16">
     <article class="min-w-0">
         <nav aria-label="Breadcrumb" class="text-sm text-ink-soft"><a class="underline" href="{{ route('blog.index') }}">Blog</a> <span aria-hidden="true">/</span> {{ $post->category ?: 'Travel guide' }}</nav>
-        <h1 class="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl">{{ $post->title }}</h1>
+        <h1 class="mt-3 text-3xl font-semibold leading-[1.2] tracking-[1px] sm:text-[3.125rem]">{{ $post->title }}</h1>
         <p class="mt-2 text-sm text-ink-soft">{{ $post->published_at->format('F j, Y') }} &middot; {{ $post->readingMinutes() }} min read</p>
         @if($post->image)
             <div class="mt-6 overflow-hidden rounded-2xl bg-brand-sky"><x-picture :path="$post->image" priority sizes="(min-width: 1024px) 50rem, 100vw" class="max-h-[30rem] w-full object-cover"/></div>

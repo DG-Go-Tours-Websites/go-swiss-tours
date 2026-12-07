@@ -14,7 +14,7 @@
                       ['user', 'Expert Guides', 'Knowledgeable guides showcasing Switzerland.'], ['headset', '24/7 Support', 'Dedicated support for your Switzerland journey.']] as [$ic, $t, $s])
                 <div class="flex items-center gap-4">
                     <x-icon :name="$ic" class="size-10 shrink-0 text-brand-navy" style="stroke-width:1.2"/>
-                    <div><h3 class="text-[1rem] tracking-[.05em]">{{ $t }}</h3><p class="mt-1 text-[0.8rem] leading-snug tracking-[.02em] text-ink-soft">{{ $s }}</p></div>
+                    <div><h3 class="font-[family-name:var(--font-ui)] text-[1.25rem] font-medium leading-[1.2] tracking-[.06em]">{{ $t }}</h3><p class="mt-1 font-[family-name:var(--font-nav)] text-[0.875rem] leading-[1.6] tracking-[.02em] text-ink-soft">{{ $s }}</p></div>
                 </div>
             @endforeach
         </div>
@@ -26,7 +26,7 @@
             <div class="aspect-[6/5] overflow-hidden bg-brand-sky-light">@if($story)<x-picture :path="$story->path" sizes="(min-width: 1024px) 38rem, 100vw" class="h-full w-full object-cover"/>@endif</div>
             <div class="mobile-center">
                 <h2 id="story-title" class="gst-h2">Our Story, Your Swiss Adventure</h2>
-                <div class="mt-6 space-y-4 text-[1rem] leading-[1.8] tracking-[.03em] text-ink-soft">
+                <div class="mt-6 space-y-4 text-[1.125rem] leading-[1.5] text-ink-soft">
                     <p>At Go Swiss Tours, we specialise in crafting unforgettable journeys across one of the world’s most breathtaking destinations. From the dramatic peaks of the Swiss Alps to crystal-clear lakes and charming historic cities, our tours are designed to immerse you in the true essence of Switzerland.</p>
                     <p>Whether you’re seeking the freedom of a self-drive adventure, the comfort of a private chauffeur, or the ease of a coach tour, we create seamless, flexible travel experiences tailored to you. Our mission is simple: to help travelers experience Switzerland at its finest — without the stress of planning.</p>
                 </div>
@@ -43,8 +43,8 @@
                           ['Stress-Free Travel', 'We handle the details so you can simply enjoy Switzerland.'],
                           ['A Personal Touch', 'Every journey is tailored to your pace and preferences.']] as [$t, $s])
                     <div class="flex min-h-[12rem] flex-col items-center justify-center bg-brand-navy px-8 py-10 text-center text-white">
-                        <h3 class="text-[1.4rem] tracking-[.04em]">{{ $t }}</h3>
-                        <p class="mt-3 text-[0.9rem] leading-snug">{{ $s }}</p>
+                        <h3 class="text-[1.4rem] leading-[1.2] tracking-[.04em] lg:text-[1.625rem]">{{ $t }}</h3>
+                        <p class="mt-3 text-[1.125rem] leading-[1.5]">{{ $s }}</p>
                     </div>
                 @endforeach
             </div>
@@ -56,7 +56,7 @@
         <div class="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
             <div class="mobile-center">
                 <h2 id="our-story-title" class="gst-h2">Our Story</h2>
-                <div class="mt-6 space-y-4 text-[1rem] leading-[1.8] tracking-[.03em] text-ink-soft">
+                <div class="mt-6 space-y-4 text-[1.125rem] leading-[1.5] text-ink-soft">
                     <p>Go Swiss Tours was born from a passion for travel and a deep appreciation for Switzerland’s alpine beauty. What began as sharing insider knowledge has grown into a trusted travel company serving couples, families, and explorers from around the world.</p>
                     <p>Over time, we’ve learned that travelers want the freedom to explore without stress — knowing every detail is expertly arranged. That’s why our tours focus on flexibility, thoughtful planning, and 24/7 support.</p>
                     <p>Today, we’re proud to help travelers experience Switzerland in seamless, memorable, and inspiring ways.</p>

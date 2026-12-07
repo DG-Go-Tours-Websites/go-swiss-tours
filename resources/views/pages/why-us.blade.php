@@ -11,11 +11,11 @@
         <div class="container-x grid gap-12 lg:grid-cols-2 lg:gap-16">
             <div class="mobile-center">
                 <h2 id="details-title" class="gst-h2">The Difference Is In The Details</h2>
-                <p class="mt-6 text-[1rem] leading-[1.8] tracking-[.03em] text-ink-soft">Planning a once-in-a-lifetime trip? Don’t just travel — experience Switzerland the way it was meant to be. At Go Swiss Tours, we go beyond the basics, crafting journeys filled with comfort, flexibility, and breathtaking alpine moments you’ll remember for years.</p>
+                <p class="mt-6 text-[1.125rem] leading-[1.8] text-ink-soft">Planning a once-in-a-lifetime trip? Don’t just travel — experience Switzerland the way it was meant to be. At Go Swiss Tours, we go beyond the basics, crafting journeys filled with comfort, flexibility, and breathtaking alpine moments you’ll remember for years.</p>
             </div>
             <div class="mobile-center">
                 <h2 class="gst-h2">Our Simple Travel Formula</h2>
-                <div class="mt-6 space-y-4 text-[1rem] leading-[1.8] tracking-[.03em] text-ink-soft">
+                <div class="mt-6 space-y-4 text-[1.125rem] leading-[1.8] text-ink-soft">
                     <p>We make exploring Switzerland effortless, exciting, and completely stress-free. Our streamlined approach gives you the freedom to enjoy the journey while we manage every detail behind the scenes.</p>
                     <p>From romantic escapes to family trips and group travel, each Switzerland itinerary is tailored, organised, and expertly handled from start to finish.</p>
                 </div>
@@ -26,7 +26,7 @@
     {{-- YOUR JOURNEY, MADE SEAMLESS --}}
     <section class="bg-[#f8f7f0] py-14 lg:py-20" aria-labelledby="journey-title">
         <div class="container-x">
-            <h2 id="journey-title" class="gst-h2 text-center">Your Journey, Made Seamless</h2>
+            <h2 id="journey-title" class="gst-h2 text-center uppercase leading-[1.2] lg:!text-[2.5rem]">Your Journey, Made Seamless</h2>
             <ol class="mt-12 space-y-10">
                 @foreach([
                     ['Imagine Switzerland', 'Your journey begins with inspiration. As you explore our website, you’ll discover self-drive adventures, private chauffeur journeys, and guided coach tours designed around Switzerland’s alpine beauty. Picture yourself winding through mountain passes, strolling lakeside promenades, or exploring charming old towns. We provide the ideas — you bring the dream to life.'],
@@ -38,9 +38,9 @@
                     <li class="grid items-start gap-4 border-b border-gray-300 pb-10 last:border-0 last:pb-0 md:grid-cols-[9rem_1fr] md:gap-10">
                         <span class="font-display text-[4rem] leading-none text-brand-red max-md:text-center md:text-[5.5rem]" aria-hidden="true">{{ sprintf('%02d', $i + 1) }}</span>
                         <div class="max-md:text-center">
-                            <p class="font-[family-name:var(--font-ui)] text-[0.85rem] uppercase tracking-[.15em] text-ink-soft">Step {{ $i + 1 }}</p>
-                            <h3 class="mt-2 text-[1.6rem] tracking-[.05em]">{{ $t }}</h3>
-                            <p class="mt-3 text-[1rem] leading-[1.8] tracking-[.03em] text-ink-soft">{{ $s }}</p>
+                            <p class="font-[family-name:var(--font-ui)] text-[1.375rem] font-light capitalize leading-[1.2] tracking-[1px] text-ink-soft sm:text-[1.75rem]">Step {{ $i + 1 }}</p>
+                            <h3 class="mt-2 font-sans text-[1.375rem] leading-[1.2] tracking-[1px]">{{ $t }}</h3>
+                            <p class="mt-3 text-[1.125rem] leading-[1.8] text-ink-soft">{{ $s }}</p>
                         </div>
                     </li>
                 @endforeach
@@ -57,12 +57,12 @@
             <dl class="mt-10 grid grid-cols-2 gap-8 lg:grid-cols-4">
                 @foreach([[120, 'Swiss Locations'], [89, 'Personalized Tours'], [15, 'Personal Advisors'], [7, 'Days Support']] as [$n, $l])
                     <div class="flex flex-col-reverse">
-                        <dt class="mt-2 font-[family-name:var(--font-ui)] text-[0.9rem] uppercase tracking-[.15em]">{{ $l }}</dt>
+                        <dt class="mt-2 font-[family-name:var(--font-ui)] text-[1rem] uppercase leading-[1.2] tracking-[.06em] lg:text-[1.125rem]">{{ $l }}</dt>
                         <dd class="font-display text-[3rem] leading-none lg:text-[3.75rem]" data-count-to="{{ $n }}">{{ $n }}</dd>
                     </div>
                 @endforeach
             </dl>
-            <button type="button" class="btn btn-white btn-lg mt-10" @click="$store.modal.show()">Get Quote Now!</button>
+            <button type="button" class="btn btn-white btn-lg mt-10 lg:text-[1.5rem]" @click="$store.modal.show()">Get Quote Now!</button>
         </div>
     </section>
 @endsection

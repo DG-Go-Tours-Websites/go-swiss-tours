@@ -14,7 +14,7 @@
                           ['home', 'Seamless Travel', 'From routes and timings to accommodations and logistics, every detail is handled.']] as [$ic, $t, $s])
                     <li class="flex items-center gap-5 border-b border-brand-navy/15 py-5 last:border-0">
                         <span class="grid size-14 shrink-0 place-items-center bg-brand-navy text-white"><x-icon :name="$ic" class="size-7"/></span>
-                        <div><h3 class="text-[1.15rem] tracking-[.05em]">{{ $t }}</h3><p class="mt-1 text-[0.8rem] leading-snug tracking-[.02em] text-ink-soft">{{ $s }}</p></div>
+                        <div><h3 class="text-[1.25rem] font-medium leading-[1.2] tracking-[.06em] lg:text-[1.5rem]">{{ $t }}</h3><p class="mt-1 text-[1rem] leading-[1.6] tracking-[.02em] text-ink-soft">{{ $s }}</p></div>
                     </li>
                 @endforeach
             </ul>

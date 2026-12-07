@@ -64,10 +64,13 @@
         font-family: var(--font-sans);
         color: var(--color-ink);
         background: #fff;
-        line-height: 1.6;
+        /* goswisstours.com body text: Lato 18px, line-height 1.5 (1.8 on desktop) */
+        font-size: 1.125rem;
+        line-height: 1.5;
         overflow-x: hidden;
     }
-    h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.25; letter-spacing: .1em; font-weight: 400;
+    @media (min-width: 64rem) { body { line-height: 1.8; } }
+    h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.2; letter-spacing: 1px; font-weight: 400;
         /* even line lengths: never one word alone on the last line (e.g. "Chauffeur Driven / Tours Packages") */
         text-wrap: balance; }
     p { text-wrap: pretty; }
@@ -110,10 +113,10 @@
         .gst-marquee-track > [aria-hidden="true"] { display: none; }
     }
 
-    .gst-prose { color: var(--color-ink); font-size: 1rem; line-height: 1.7; }
+    .gst-prose { color: var(--color-ink); font-size: 1.125rem; line-height: 1.5; } /* 18px body text, as on goswisstours.com */
     .gst-prose > * + * { margin-top: 1rem; }
     .gst-prose h2 { font-size: 1.6rem; line-height: 1.2; font-weight: 800; margin-top: 2.25rem; color: var(--color-ink); }
-    .gst-prose h3 { font-size: 1.2rem; line-height: 1.3; font-weight: 700; margin-top: 1.75rem; color: var(--color-brand-blue); }
+    .gst-prose h3 { font-size: 1.75rem; line-height: 1.2; font-weight: 700; margin-top: 1.75rem; color: var(--color-brand-blue); }
     .gst-prose h4 { font-size: 1.05rem; font-weight: 700; margin-top: 1.5rem; }
     .gst-prose ul { list-style: disc; padding-left: 1.25rem; } .gst-prose ol { list-style: decimal; padding-left: 1.25rem; }
     .gst-prose li + li { margin-top: .35rem; }
@@ -128,7 +131,7 @@
     .btn, .btn-pill, .btn-box {
         display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
         min-height: 2.75rem; padding: .8rem 1.75rem; border: 1px solid transparent; border-radius: 0;
-        font-family: var(--font-ui); font-size: 1rem; font-weight: 400; letter-spacing: .15em; text-transform: none; line-height: 1.2; text-align: center;
+        font-family: var(--font-ui); font-size: 1.125rem; font-weight: 500; letter-spacing: .15em; text-transform: none; line-height: 1; text-align: center;
         cursor: pointer; transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s, transform .2s;
     }
     :is(.btn, .btn-pill, .btn-box):hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 24px -12px rgb(32 54 70 / .55); }
@@ -149,8 +152,8 @@
     .btn-outline-light, .btn-box.ghost { border-color: rgb(255 255 255 / .85); color: #fff; background: transparent; }
     :is(.btn-outline-light, .btn-box.ghost):hover { background: #fff; color: var(--color-brand-navy); }
 
-    .btn-sm, .btn-box { min-height: 2.5rem; padding: .6rem 1.1rem; font-size: .9rem; letter-spacing: .15em; }
-    .btn-lg { min-height: 3.25rem; padding: 1rem 2.75rem; font-size: 1.15rem; }
+    .btn-sm, .btn-box { min-height: 2.5rem; padding: .6rem 1.1rem; font-size: 1.125rem; font-weight: 300; letter-spacing: .15em; }
+    .btn-lg { min-height: 3.25rem; padding: 1rem 2.75rem; font-size: 1.375rem; }
 
     .field-label { display: block; font-weight: 700; font-size: .875rem; margin-bottom: .25rem; }
     .field-input {
@@ -228,11 +231,11 @@
  |----------------------------------------------------------------------
  */
 @layer components {
-    .gst-eyebrow { display: inline-flex; align-items: center; font-family: var(--font-ui); font-size: .8rem; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--color-ink); }
+    .gst-eyebrow { display: inline-flex; align-items: center; font-family: var(--font-ui); font-size: 1.0625rem; font-weight: 300; line-height: 1.1; letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink); }
     .gst-eyebrow > .dot { display: none; }
     .gst-eyebrow.on-dark { color: #fff; }
     .gst-h2 { font-size: 1.75rem; line-height: 1.3; font-weight: 700; letter-spacing: .1em; color: var(--color-ink); }
-    @media (min-width: 64rem) { .gst-h2 { font-size: 2.8rem; } }
+    @media (min-width: 64rem) { .gst-h2 { font-size: 2.8125rem; } } /* 45px, as on goswisstours.com */
     .gst-accent { font-style: normal; font-weight: inherit; color: inherit; text-decoration: none; }
     /* Shield saltires of the discount band (<x-discount-band>), sizes and offsets from goswisstours.com */
     .discount-shield { position: absolute; display: none; pointer-events: none; }
@@ -286,6 +289,7 @@
 /* Eyebrows are always one line. Phones: smaller, tighter tracking, shorter rule; app.js (fitEyebrows) shrinks any that still overflow. */
 .gst-eyebrow { white-space: nowrap; max-width: 100%; }
 @media (max-width: 39.98rem) {
-    .gst-eyebrow { font-size: .62rem; letter-spacing: .16em; gap: .45rem; }
+    .gst-eyebrow { font-size: .875rem; letter-spacing: .08em; gap: .45rem; }
     .gst-eyebrow::before { width: 1.1rem; }
 }
+

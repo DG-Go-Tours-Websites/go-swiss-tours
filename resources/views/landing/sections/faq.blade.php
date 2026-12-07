@@ -5,11 +5,11 @@
         <div class="mt-10 space-y-3">
             @foreach($s['items'] ?? [] as [$q, $a])
                 <details class="group bg-[#f2f2f2]">
-                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 text-[0.85rem] font-bold text-ink">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 font-display text-[1.125rem] font-semibold leading-[1.5] text-ink">
                         <span>{{ $q }}</span>
                         <span class="grid size-6 shrink-0 place-items-center rounded-full border border-brand-red text-brand-red transition-transform group-open:rotate-90"><x-icon name="arrow-right" class="size-3"/></span>
                     </summary>
-                    <p class="px-4 pb-4 text-[0.88rem] leading-relaxed text-ink-soft">{{ $a }}</p>
+                    <p class="px-4 pb-4 text-[1rem] leading-[1.6] text-ink-soft">{{ $a }}</p>
                 </details>
             @endforeach
         </div>

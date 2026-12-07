@@ -14,10 +14,10 @@
             @foreach($s['items'] ?? [] as [$name, $trip, $text])
                 <figure class="w-[85%] shrink-0 snap-center max-md:min-h-[17.5rem] rounded-lg border border-white/15 bg-[linear-gradient(160deg,rgb(255_255_255/0.07),rgb(255_255_255/0.02))] p-5 md:w-auto">
                     <figcaption class="flex items-start justify-between gap-3">
-                        <span><span class="block text-sm font-bold">{{ $name }}</span>@if($trip)<span class="block text-[0.65rem] text-white/60">{{ $trip }}</span>@endif</span>
+                        <span><span class="block font-display text-[1.125rem] font-bold leading-[1.2] tracking-[1px]">{{ $name }}</span>@if($trip)<span class="mt-1 block font-[family-name:var(--font-ui)] text-[0.75rem] font-semibold uppercase leading-[1.1] tracking-[.18em] text-white/60">{{ $trip }}</span>@endif</span>
                         <span class="text-brand-gold" aria-label="5 stars">★★★★★</span>
                     </figcaption>
-                    <x-review-text :text="$text" bp="md" class="mt-5 text-[0.85rem] leading-relaxed text-white/90"/>
+                    <x-review-text :text="$text" bp="md" class="mt-5 text-[1rem] leading-[1.8] tracking-[.03em] text-white/90"/>
                 </figure>
             @endforeach
         </div>

@@ -30,7 +30,7 @@
     <div class="absolute inset-0 -z-10 bg-black/40" aria-hidden="true"></div>
     <div class="container-x max-w-4xl">
         <x-icon name="pin" class="mx-auto size-9 text-brand-red"/>
-        <h1 id="hero-title" class="mt-3 text-[1.6rem] font-bold leading-tight tracking-[.02em] sm:text-[2.4rem]">{{ $package->title }}</h1>
+        <h1 id="hero-title" class="mt-3 text-[1.6rem] font-bold leading-[1.1] tracking-normal sm:text-[2.8125rem] sm:leading-none">{{ $package->title }}</h1>
         @if($route)<p class="mt-3 text-[0.85rem] tracking-[.03em]">{{ $route }}</p>@endif
         <div class="mx-auto mt-5 max-w-[34rem] text-left"><x-hero-survey/></div>
         <ul class="mt-6 flex flex-wrap justify-center gap-3 text-left text-[0.62rem] font-bold leading-tight">
@@ -44,12 +44,12 @@
 {{-- DURATION / PRICE / PEOPLE GOING --}}
 <section class="bg-[#f3ece2]" aria-label="Trip facts">
     <dl class="container-x grid max-w-5xl gap-6 py-8 text-center sm:grid-cols-3">
-        <div><x-icon name="clock" class="mx-auto size-9 text-brand-navy" style="stroke-width:1.3"/><dt class="mt-2 font-display text-[1rem] uppercase tracking-[.1em] text-brand-navy">Duration</dt>
-            <dd class="mt-1 text-[1.35rem] font-bold text-brand-red">{{ $package->nights + 1 }} Days / {{ $package->nights }} Nights</dd></div>
-        <div><x-icon name="tag" class="mx-auto size-9 text-brand-navy" style="stroke-width:1.3"/><dt class="mt-2 font-display text-[1rem] uppercase tracking-[.1em] text-brand-navy">Price</dt>
-            <dd class="mt-1 text-[1.35rem] font-bold text-brand-red">@if($package->price_from)${{ number_format($package->price_from) }}@else Get a quote @endif</dd></div>
-        <div><x-icon name="users" class="mx-auto size-9 text-brand-navy" style="stroke-width:1.3"/><dt class="mt-2 font-display text-[1rem] uppercase tracking-[.1em] text-brand-navy">People Going</dt>
-            <dd class="mt-1 text-[1.35rem] font-bold text-brand-red">@if($package->booked_month){{ $package->booked_month }}+ Booked @else Small groups @endif</dd></div>
+        <div><x-icon name="clock" class="mx-auto size-9 text-brand-navy" style="stroke-width:1.3"/><dt class="mt-2 font-display text-[1.25rem] font-medium uppercase leading-[1.2] tracking-[1px] text-brand-navy sm:text-[1.5rem]">Duration</dt>
+            <dd class="mt-1 text-[1.5rem] font-bold leading-[1.5] text-brand-red sm:text-[2rem]">{{ $package->nights + 1 }} Days / {{ $package->nights }} Nights</dd></div>
+        <div><x-icon name="tag" class="mx-auto size-9 text-brand-navy" style="stroke-width:1.3"/><dt class="mt-2 font-display text-[1.25rem] font-medium uppercase leading-[1.2] tracking-[1px] text-brand-navy sm:text-[1.5rem]">Price</dt>
+            <dd class="mt-1 text-[1.5rem] font-bold leading-[1.5] text-brand-red sm:text-[2rem]">@if($package->price_from)${{ number_format($package->price_from) }}@else Get a quote @endif</dd></div>
+        <div><x-icon name="users" class="mx-auto size-9 text-brand-navy" style="stroke-width:1.3"/><dt class="mt-2 font-display text-[1.25rem] font-medium uppercase leading-[1.2] tracking-[1px] text-brand-navy sm:text-[1.5rem]">People Going</dt>
+            <dd class="mt-1 text-[1.5rem] font-bold leading-[1.5] text-brand-red sm:text-[2rem]">@if($package->booked_month){{ $package->booked_month }}+ Booked @else Small groups @endif</dd></div>
     </dl>
 </section>
 
@@ -57,9 +57,9 @@
 <section class="bg-white py-14 lg:py-20" aria-labelledby="itinerary-title">
     <div class="container-x">
         <div class="mx-auto max-w-3xl text-center">
-            <p class="font-display text-[1.3rem] uppercase tracking-[.1em] text-brand-navy">Package</p>
-            <h2 id="itinerary-title" class="font-display text-[2rem] uppercase tracking-[.1em] text-brand-navy sm:text-[2.6rem]">Itinerary</h2>
-            <div class="mt-3 space-y-3 text-[0.9rem] leading-relaxed tracking-[.02em] text-ink">{!! $package->description !!}</div>
+            <p class="font-[family-name:var(--font-ui)] text-[1.5rem] font-light uppercase leading-[1.2] tracking-[1px] text-brand-navy sm:text-[1.875rem]">Package</p>
+            <h2 id="itinerary-title" class="font-display text-[2rem] font-medium uppercase leading-[1.2] tracking-[1px] text-brand-navy sm:text-[3rem]">Itinerary</h2>
+            <div class="mt-3 space-y-3 text-[1.125rem] leading-[1.6] text-ink">{!! $package->description !!}</div>
             @if($package->is_sample)<p class="mt-6 border-2 border-brand-gold bg-brand-sky-light p-4 font-bold">SAMPLE package: itinerary, inclusions and pricing are placeholders and will be replaced.</p>@endif
         </div>
 
@@ -67,7 +67,7 @@
             <div class="mt-12" x-data="{ tab: '{{ array_key_first($tabs) }}' }">
                 <div class="grid gap-1.5 sm:grid-flow-col" role="tablist" aria-label="Trip details">
                     @foreach($tabs as $key => $label)
-                        <button type="button" role="tab" class="relative px-4 py-3 font-[family-name:var(--font-nav)] text-[0.75rem] font-medium uppercase text-white" @click="tab = '{{ $key }}'"
+                        <button type="button" role="tab" class="relative px-4 py-3 font-[family-name:var(--font-nav)] text-[0.875rem] font-normal text-white sm:text-[1rem]" @click="tab = '{{ $key }}'"
                                 :class="tab === '{{ $key }}' ? 'bg-brand-red after:absolute after:left-1/2 after:top-full after:-translate-x-1/2 after:border-x-[10px] after:border-t-[10px] after:border-x-transparent after:border-t-brand-red' : 'bg-brand-navy'"
                                 :aria-selected="tab === '{{ $key }}'">{{ $label }}</button>
                     @endforeach
@@ -83,8 +83,8 @@
                                     <span class="text-[0.8rem] font-medium uppercase text-brand-navy sm:absolute sm:-left-[3.75rem] sm:top-6 sm:flex sm:w-[5.5rem] sm:items-center sm:gap-2 sm:after:h-px sm:after:flex-1 sm:after:bg-brand-red">Day {{ $loop->iteration }}</span>
                                     <div class="aspect-[16/10] overflow-hidden bg-brand-sky-light">@if($img)<x-picture :path="$img" sizes="(min-width: 768px) 34rem, 100vw" class="h-full w-full object-cover"/>@endif</div>
                                     <div>
-                                        <h4 class="font-sans text-[1.15rem] uppercase leading-snug tracking-[.02em] text-brand-navy">{{ $dt }}</h4>
-                                        <div class="mt-3 space-y-2.5 text-[0.82rem] leading-relaxed text-ink">
+                                        <h4 class="font-sans text-[1.25rem] uppercase leading-[1.2] tracking-normal text-brand-navy sm:text-[1.5625rem]">{{ $dt }}</h4>
+                                        <div class="mt-3 space-y-2.5 text-[1rem] leading-[1.5] text-ink">
                                             @foreach(preg_split('/\R+/', trim((string) ($day['body'] ?? ''))) as $para)@if(trim($para) !== '')<p>{!! $bold(trim($para)) !!}</p>@endif @endforeach
                                         </div>
                                     </div>
@@ -132,8 +132,8 @@
     <div class="container-x">
         <div class="mx-auto bg-white px-5 py-10 sm:px-10 lg:py-14">
             <div class="mx-auto max-w-xl">
-                <h2 id="enquire-title" class="text-center font-display text-[1.9rem] uppercase tracking-[.1em] text-brand-navy sm:text-[2.4rem]">Enquire Now</h2>
-                <p class="mt-1 text-center text-[0.9rem]">Check availability and start your booking...</p>
+                <h2 id="enquire-title" class="text-center font-display text-[1.9rem] font-medium uppercase leading-[1.4] tracking-[1px] text-brand-navy sm:text-[3rem]">Enquire Now</h2>
+                <p class="mt-1 text-center text-[1.125rem] leading-[1.55]">Check availability and start your booking...</p>
                 @if($package->price_from)<p class="mt-2 text-center text-[0.85rem] text-ink-soft">@if($package->hasSale())<s>{{ $package->wasLabel() }}</s> · @endif{{ $package->priceLabel() }}</p>@endif
                 <div class="mt-6"><x-enquiry-form form-id="package-quote" form-name="package_quote" :package="$package" :extras="true" submit-label="Submit Enquiry"/></div>
                 <button type="button" class="btn btn-outline mt-4 w-full"

@@ -7,8 +7,8 @@
             @foreach($s['items'] ?? [] as $i => [$ic, $t, $sub])
                 <div class="w-[80%] shrink-0 snap-center rounded-md border border-gray-200 bg-white p-5 shadow-sm sm:w-auto">
                     <span class="grid size-10 place-items-center rounded-full {{ $i % 2 ? 'bg-brand-red/10 text-brand-red' : 'bg-brand-sky text-brand-blue' }}"><x-icon :name="in_array($ic, $known, true) ? $ic : 'sparkle'" class="size-5"/></span>
-                    <h3 class="mt-4 text-[0.98rem] font-bold text-ink">{{ $t }}</h3>
-                    <p class="mt-3 text-[0.82rem] leading-relaxed text-ink-soft">{{ $sub }}</p>
+                    <h3 class="mt-4 text-[1.25rem] font-semibold leading-[1.2] tracking-[1px] text-ink lg:text-[1.375rem]">{{ $t }}</h3>
+                    <p class="mt-3 text-[1rem] leading-[1.5] text-ink-soft">{{ $sub }}</p>
                 </div>
             @endforeach
         </div>

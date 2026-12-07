@@ -11,9 +11,9 @@
                 <figure class="relative w-[85%] shrink-0 snap-center overflow-hidden bg-white px-6 pb-8 pt-7 text-center shadow-[4px_6px_14px_rgb(0_0_0/0.18)] md:w-auto">
                     <span class="absolute -right-3 -top-3 grid size-20 place-items-end rounded-bl-full bg-brand-red pb-4 pr-6 text-3xl font-serif text-white" aria-hidden="true">”</span>
                     @if($r->photo)<x-picture :path="$r->photo" :alt="''" sizes="56px" class="mx-auto size-14 rounded-full object-cover"/>@else<span class="mx-auto grid size-14 place-items-center rounded-full bg-brand-sky text-lg font-bold text-brand-blue">{{ mb_substr($r->name, 0, 1) }}</span>@endif
-                    <figcaption class="mt-3"><span class="block font-bold text-brand-blue">{{ $r->name }}</span>@if($r->source)<span class="block text-sm text-ink-soft">{{ $r->source }}</span>@endif</figcaption>
+                    <figcaption class="mt-3"><span class="block font-display text-[1.125rem] font-bold leading-none text-brand-blue">{{ $r->name }}</span>@if($r->source)<span class="block text-sm text-ink-soft">{{ $r->source }}</span>@endif</figcaption>
                     <p class="mt-3 text-brand-gold" aria-label="5 out of 5 stars">★★★★★</p>
-                    <blockquote class="mt-3 text-[0.88rem] leading-relaxed text-ink-soft">{{ trim($r->quote, '“”" ') }}</blockquote>
+                    <blockquote class="mt-3 text-[1rem] leading-[1.8] tracking-[.03em] text-ink-soft">{{ trim($r->quote, '“”" ') }}</blockquote>
                 </figure>
             @endforeach
         </div>

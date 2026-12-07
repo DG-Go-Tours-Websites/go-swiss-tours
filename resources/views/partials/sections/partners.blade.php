@@ -17,7 +17,7 @@
 <section class="relative {{ $light ? 'bg-white text-brand-navy' : ($bg ?? 'bg-brand-navy').' text-white' }} py-14 sm:py-16" aria-labelledby="partners-title">
     <div class="container-x text-center">
         <x-icon name="book" class="mx-auto size-12" style="stroke-width:1"/>
-        <h2 id="partners-title" class="mt-4 text-[1.9rem] font-bold uppercase tracking-[.1em] sm:text-[3.1rem] {{ $light ? 'text-brand-navy' : 'text-white' }}">Our Partners</h2>
+        <h2 id="partners-title" class="mt-4 text-[1.9rem] font-bold uppercase leading-[1.2] tracking-[.1em] sm:text-[3.125rem] {{ $light ? 'text-brand-navy' : 'text-white' }}">Our Partners</h2>
     </div>
     <div class="mt-8 min-w-0 overflow-hidden">
         <div class="marquee [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]" aria-label="Our partner travel brands">

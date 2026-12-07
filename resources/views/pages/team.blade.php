@@ -18,9 +18,9 @@
                             @else<span class="grid h-full w-full place-items-center text-brand-blue/60" aria-hidden="true"><x-icon name="users" class="h-20 w-20"/></span>@endif
                         </div>
                         <div class="flex flex-1 flex-col p-5">
-                            <h2 class="text-xl font-bold text-brand-blue">{{ $m->name }}</h2>
+                            <h2 class="text-xl font-semibold uppercase leading-[1.2] tracking-[1px] text-brand-blue">{{ $m->name }}</h2>
                             @if($m->role)<p class="mt-1 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-ink-soft">{{ $m->role }}</p>@endif
-                            @if($m->bio)<p class="mt-3 line-clamp-4 text-[0.88rem] text-ink-soft">{{ $m->bio }}</p>@endif
+                            @if($m->bio)<p class="mt-3 line-clamp-4 text-[1rem] leading-[1.4] text-ink-soft">{{ $m->bio }}</p>@endif
                             <p class="mt-auto pt-5"><button type="button" class="btn btn-primary btn-sm" @click="open = {{ $m->id }}" aria-haspopup="dialog">See More <span class="sr-only">about {{ $m->name }}</span></button></p>
                         </div>
                     </li>

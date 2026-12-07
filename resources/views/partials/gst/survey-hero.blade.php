@@ -15,10 +15,10 @@
     @if($heroMedia)<x-picture :path="$heroMedia->path" priority hires sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover"/>@endif
     <div class="absolute inset-0 -z-10 bg-gradient-to-b from-black/45 via-black/25 to-black/45" aria-hidden="true"></div>
     <div class="container-x max-w-6xl">
-        <{{ $tag }} id="hero-title" class="text-[1.35rem] font-bold uppercase leading-tight tracking-[.1em] sm:text-[2.6rem]">{{ $title }}</{{ $tag }}>
-        @if(! empty($accent))<p class="mx-auto mt-2 w-fit bg-brand-red px-4 py-1 font-display text-[1.45rem] font-bold uppercase tracking-[.1em] sm:px-6 sm:text-[2.6rem]">{{ $accent }}</p>@endif
+        <{{ $tag }} id="hero-title" @class(['uppercase leading-[1.2]', 'text-[1.35rem] font-bold tracking-[1px] sm:text-[2.875rem]' => ! empty($accent), 'text-[1.6rem] font-extrabold tracking-[.1em] sm:text-[3.75rem]' => empty($accent)])>{{ $title }}</{{ $tag }}>
+        @if(! empty($accent))<p class="mx-auto mt-2 w-fit bg-brand-red px-4 py-1 font-display text-[1.45rem] font-bold uppercase leading-[1.2] tracking-[1px] sm:px-6 sm:text-[3.25rem]">{{ $accent }}</p>@endif
         @if(! empty($titleAfter))<p class="mt-2 text-[1.2rem] uppercase tracking-[.1em] sm:text-[2rem]">{{ $titleAfter }}</p>@endif
-        <p class="mx-auto mt-4 max-w-xl font-[family-name:var(--font-ui)] text-[1rem] font-semibold capitalize leading-tight tracking-[.05em] sm:mt-6 sm:text-[1.375rem]">Complete The Survey Below For Exclusive Access To Our Top Package Deals</p>
+        <p class="mx-auto mt-4 max-w-xl font-[family-name:var(--font-ui)] text-[1rem] font-semibold capitalize leading-[1.2] tracking-[1px] sm:mt-6 sm:text-[1.375rem]">Complete The Survey Below For Exclusive Access To Our Top Package Deals</p>
         <div class="mx-auto mt-4 max-w-[42rem] text-left sm:mt-5"><x-hero-survey/></div>
     </div>
 </section>

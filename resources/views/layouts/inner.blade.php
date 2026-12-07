@@ -18,12 +18,14 @@
         'why-us' => ['hero-whyus', 'Why Us?', 'Discover stress-free Switzerland travel, tailored itineraries, and expert support designed to make your journey seamless and unforgettable.', true],
         'blog.index' => ['hero-blog', 'Our Blog', null, true],
     ];
+    // Title sizes that differ from the default (46px bold uppercase) on the source pages
+    $titleClasses = ['contact' => 'text-[1.9rem] font-semibold uppercase sm:text-[3.125rem]', 'terms' => 'text-[2.2rem] font-semibold sm:text-[4.6875rem]', 'privacy' => 'text-[2.2rem] font-semibold sm:text-[4.6875rem]'];
     $routeName = request()->route()?->getName();
     $key = $routeName === 'pages.show' ? request()->route('slug') : $routeName;
     [$hStem, $hTitle, $hText, $hSurvey] = $heroes[$key] ?? ['gst-hero', $heroTitle ?? ($page->title ?? 'Go Swiss Tours'), $heroText ?? null, true];
 @endphp
 @section('content')
-    @include('partials.gst.page-hero', ['stem' => $heroStem ?? $hStem, 'title' => $hTitle, 'subtitle' => $hText, 'survey' => $survey ?? $hSurvey])
+    @include('partials.gst.page-hero', ['stem' => $heroStem ?? $hStem, 'title' => $hTitle, 'subtitle' => $hText, 'survey' => $survey ?? $hSurvey, 'titleClass' => $titleClasses[$key] ?? null])
     @hasSection('main')
         <div class="bg-white">
             <div class="container-x py-14 lg:py-20">@yield('main')</div>
