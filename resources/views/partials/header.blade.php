@@ -23,13 +23,13 @@
         ['Blog', route('blog.index'), 'gst-mega-blog', 'From insider tips to inspiring stories, our blog is your gateway to unforgettable travel. Discover how the right planning makes all the difference.'],
     ]];
     $logo = \App\Models\Media::forPath($site['logo'] ?? null);
-    // Phones/tablets: the header is always dark (see-through over a dark hero, navy after scrolling or on light pages), so the white logo
-    // (wordmark white). An uploaded logo (Site settings) is shown as uploaded.
+    // White wordmark for the transparent header over the home hero (an uploaded logo, Site settings, is shown as uploaded).
     $logoSrc = $logo ? $logo->url(min(480, max($logo->widths))) : asset('images/site/logo-white.png').'?v='.@filemtime(public_path('images/site/logo-white.png'));
-    $logoDesktop = null; // the header sits on a photo or dark background: the white logo is used at every size
-    $light = \Illuminate\Support\Facades\View::hasSection('light_header'); // inner pages: white bar, dark text, coloured logo (as on goswisstours.com)
+    // Coloured logo: the sticky (scrolled) header and light pages, as on goswisstours.com. An uploaded logo is used in both states.
+    $logoColour = $logo ? $logoSrc : asset('images/site/logo.png').'?v='.@filemtime(public_path('images/site/logo.png'));
+    $light = \Illuminate\Support\Facades\View::hasSection('light_header'); // inner pages: light grey bar, navy text, coloured logo (as on goswisstours.com)
     $solid = $light || \Illuminate\Support\Facades\View::hasSection('solid_header');
-    if ($light && ! $logo) { $logoSrc = asset('images/site/logo.png').'?v='.@filemtime(public_path('images/site/logo.png')); }
+    if ($light) { $logoSrc = $logoColour; }
     $email = $site['email'] ?? '';
     $phone = $site['phone'] ?? '';
     $phoneDisplay = $site['phone_display'] ?: $phone;
@@ -39,11 +39,14 @@
                   hover(name) { if (window.matchMedia('(hover: hover)').matches) this.menu = name } }"
         @keydown.escape="mobile = false; menu = null" @click.outside="menu = null"
         @if(! $solid) x-init="scrolled = window.scrollY > 24" @scroll.window.passive="scrolled = window.scrollY > 24" @endif
-        :class="{{ $light ? "'bg-white shadow-sm'" : "scrolled || mobile ? 'bg-brand-navy-dark/95 backdrop-blur shadow-lg' : 'bg-transparent'" }}">
-    {{-- Logo + menu --}}
-    <div class="container-x flex items-center justify-between gap-4 {{ $light ? 'text-brand-navy' : 'text-white' }} transition-[padding] duration-300" :class="scrolled || mobile ? 'py-2' : 'py-3 lg:py-5'">
+        :class="{{ $light ? "'bg-[#f7f8fa]'" : "scrolled || mobile ? 'bg-[#fdfaf5] shadow-[1px_2px_5px_rgb(0_0_0/.15)]' : 'bg-transparent'" }}">
+    {{-- Home (transparent over the hero): white logo and menu at the top; after scrolling the bar turns cream (#fdfaf5, the source's
+         sticky header) with the coloured logo and navy menu. Light pages: always #f7f8fa, coloured logo, navy menu. --}}
+    <div class="container-x flex items-center justify-between gap-4 {{ $light ? 'text-brand-navy' : 'text-white' }} transition-[padding,color] duration-300"
+         :class="[scrolled || mobile ? 'py-2 lg:py-3' : 'py-3'{{ $light ? '' : ", scrolled || mobile ? '!text-brand-navy' : ''" }}]">
         <a href="{{ route('home') }}" class="shrink-0" aria-label="{{ $site['brand_name'] }}">
-            <picture>@if($logoDesktop)<source media="(min-width: 1024px)" srcset="{{ $logoDesktop }}">@endif<img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="h-11 w-auto lg:h-14"></picture>
+            <img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="h-11 w-auto lg:h-[4.5rem]" @unless($light) :class="(scrolled || mobile) && 'hidden'" @endunless>
+            @unless($light)<img src="{{ $logoColour }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="hidden h-11 w-auto lg:h-[4.5rem]" :class="(scrolled || mobile) && '!block'">@endunless
         </a>
 
         <nav class="hidden lg:flex items-center whitespace-nowrap font-[family-name:var(--font-nav)] text-[0.75rem] font-medium uppercase xl:text-[0.9375rem]" aria-label="Main">
