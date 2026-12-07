@@ -25,7 +25,7 @@
         <div class="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
             <div class="aspect-[6/5] overflow-hidden bg-brand-sky-light">@if($story)<x-picture :path="$story->path" sizes="(min-width: 1024px) 38rem, 100vw" class="h-full w-full object-cover"/>@endif</div>
             <div class="mobile-center">
-                <h2 id="story-title" class="gst-h2">Our Story, Your Your Swiss Adventure</h2>
+                <h2 id="story-title" class="gst-h2">Our Story, Your Swiss Adventure</h2>
                 <div class="mt-6 space-y-4 text-[1rem] leading-[1.8] tracking-[.03em] text-ink-soft">
                     <p>At Go Swiss Tours, we specialise in crafting unforgettable journeys across one of the world’s most breathtaking destinations. From the dramatic peaks of the Swiss Alps to crystal-clear lakes and charming historic cities, our tours are designed to immerse you in the true essence of Switzerland.</p>
                     <p>Whether you’re seeking the freedom of a self-drive adventure, the comfort of a private chauffeur, or the ease of a coach tour, we create seamless, flexible travel experiences tailored to you. Our mission is simple: to help travelers experience Switzerland at its finest — without the stress of planning.</p>

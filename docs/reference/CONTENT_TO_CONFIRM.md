@@ -35,7 +35,6 @@ Everything on the site was copied from https://goswisstours.com/ (see CONTENT_SO
 | Partner logos | The 9 logos on the source home page are shown; one of them is **Go Scottish Tours** (a sister brand on the source). Remove it in `partials/sections/partners.blade.php` if not wanted |
 | Package page badges | "Trusted by 10,000+ Luxury Travelers", "Rated 4.8/5 on Google & Trip Advisor", "Tailored Adventure for Over 10 Years" are copied from the source package pages. They do not match the 4.9 / 182+ claim elsewhere: confirm or change in `packages/show.blade.php` |
 | "People Booked This Month" and "Customer Reviews" on package cards | Copied per package from the source home page cards (12 packages); confirm they are real or clear them (Admin > Packages, or `booked_month` / `review_count`) |
-| About page heading | "Our Story, Your Your Swiss Adventure" is copied with the source typo; fix in `pages/about.blade.php` if wanted |
 | Phone number language | "Call us" uses the first phone only |
 
 ## Technical
