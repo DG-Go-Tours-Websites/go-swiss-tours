@@ -3,7 +3,7 @@
 @extends('layouts.inner', ['sidebar' => false])
 
 @section('main')
-    <h1 class="sr-only">Scotland Travel Blog</h1>
+    <h1 class="sr-only">Switzerland Travel Blog</h1>
     @php $page1 = $posts->currentPage() === 1; $lead = $page1 ? $posts->first() : null; $side = $page1 ? $posts->slice(1, 4) : collect(); $rest = $page1 ? $posts->slice(5) : $posts; @endphp
     @if($posts->isEmpty())
         <p class="text-ink-soft">No posts yet.</p>

@@ -6,10 +6,7 @@ namespace App\Support;
 class DeadLinks
 {
     private const PATHS = [
-        'best-of-ireland-south', 'chauffeur-driven-haunted-ireland', 'chauffeur-driven-the-full-circle', 'chauffeur-driven-wild-atlantic-way',
-        'coach-irish-classic-tour', 'coach-northern-welcome-tour', 'irelands-spiritual-tour', 'irish-gold',
-        'self-drive-haunted-ireland', 'self-drive-historical-ireland', 'self-drive-honeymoon', 'self-drive-live-in-luxury',
-        'self-drive-relaxed-pace-tour', 'self-drive-short-break-away', 'self-drive-the-full-circle', 'self-drive-wild-atlantic-way',
+        'category/[a-z0-9-]+', '\d{4}/\d{2}/\d{2}',
     ];
 
     public static function strip(?string $html): ?string

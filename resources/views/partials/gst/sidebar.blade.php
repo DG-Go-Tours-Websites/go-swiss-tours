@@ -4,7 +4,7 @@
     @yield('sidebar_top')
     @include('partials.gst.reasons')
     <div>
-        <h2 class="text-[0.95rem] font-extrabold uppercase leading-snug text-ink">Which way of touring Scotland best suits your personality</h2>
+        <h2 class="text-[0.95rem] font-extrabold uppercase leading-snug text-ink">Which way of touring Switzerland best suits your personality</h2>
         <p class="mt-3 text-[0.95rem] text-ink-soft">Take our quiz and find out which suits you best!</p>
         <a href="#quote" class="btn btn-gold mt-5">Start quiz</a>
     </div>

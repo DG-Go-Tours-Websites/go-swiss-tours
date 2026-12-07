@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Package;
+use App\Models\Faq;
+use App\Models\Page;
+use App\Models\TourType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,7 +21,9 @@ class PublicPagesTest extends TestCase
 
     public function test_tour_type_pages_show_about_shared_sections_and_their_own_faqs(): void
     {
-        $this->seed(\Database\Seeders\TourTypeFaqSeeder::class);
+        Page::where('key', 'tour-self-drive')->delete(); // the copied landing page replaces the generic tour type page
+        Faq::forceCreate(['question' => 'How does a self drive tour work?', 'answer' => 'You drive yourself.', 'tour_type_id' => TourType::where('slug', 'self-drive')->value('id'), 'is_active' => true, 'sort' => 0]);
+        Faq::forceCreate(['question' => 'How big are the coach groups?', 'answer' => 'Small.', 'tour_type_id' => TourType::where('slug', 'coach-tours')->value('id'), 'is_active' => true, 'sort' => 0]);
 
         $this->get('/tours/self-drive')->assertOk()
             ->assertSee('About Self Drive tours')->assertSee('Why travelers choose us')
@@ -42,7 +47,7 @@ class PublicPagesTest extends TestCase
         $this->assertStringContainsString('<urlset', $xml);
         $this->assertStringContainsString('<loc>'.url('/').'</loc>', $xml);
         $this->assertStringContainsString(route('packages.index'), $xml);
-        $this->assertStringContainsString(route('destinations.show', 'isle-of-skye'), $xml);
+        $this->assertStringContainsString(route('destinations.show', 'zermatt'), $xml);
         $this->assertStringContainsString($listed->url(), $xml);
         $this->assertStringNotContainsString($draft->url(), $xml);   // unpublished
         $this->assertStringNotContainsString($hidden->url(), $xml);  // noindex
@@ -62,7 +67,7 @@ class PublicPagesTest extends TestCase
     public function test_every_public_page_renders_with_one_h1_title_description_and_canonical(): void
     {
         $urls = ['/', '/packages', '/about', '/contact', '/terms-and-conditions', '/privacy-policy', '/guides', '/photo-credits', '/meet-our-team', '/testimonials', '/faqs',
-            '/destinations/edinburgh', '/tours/self-drive', Package::first()->url()];
+            '/destinations/lucerne', '/tours/self-drive', Package::first()->url()];
 
         foreach ($urls as $url) {
             $html = $this->get($url)->assertOk()->getContent();
@@ -118,8 +123,8 @@ class PublicPagesTest extends TestCase
         $html = $this->get('/packages?type=coach-tours')->assertOk()->assertSee('noindex', false)->getContent();
         // Check the results area only: the header's Tours mega menu intentionally lists every package.
         preg_match('/<main.*<\/main>/s', $html, $m);
-        $this->assertStringContainsString('Grand Tour of Scotland Coach Tour', $m[0]);
-        $this->assertStringNotContainsString('Isle of Skye and the West Highlands Self Drive', $m[0]);
+        $this->assertStringContainsString('European Alpine Legends', $m[0]);
+        $this->assertStringNotContainsString('Swiss Highlights Self-Drive', $m[0]);
         $this->get('/packages')->assertOk()->assertDontSee('content="noindex', false);
     }
 

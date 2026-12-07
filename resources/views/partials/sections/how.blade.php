@@ -3,7 +3,7 @@
     $how = [
         ['Tell us what you want', 'Answer a few quick questions about where, when and how you like to travel. It takes under 30 seconds.', 110, 100],
         ['Get your tailored quote', 'We put together a quote that fits your dates, group size and budget.', 300, 270],
-        ['Book and go', 'Happy with the plan? Confirm it and we handle the details so you can enjoy Scotland.', 130, 450],
+        ['Book and go', 'Happy with the plan? Confirm it and we handle the details so you can enjoy Switzerland.', 130, 450],
     ];
 @endphp
 <section class="py-16 sm:py-24 bg-white" aria-labelledby="how-title">

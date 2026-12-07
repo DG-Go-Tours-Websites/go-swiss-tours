@@ -31,7 +31,7 @@
         <x-admin.field name="slug" label="URL slug" :value="$package->slug" help="Leave blank to build it from the title."/>
         <x-admin.field name="sort" label="Order" type="number" :value="$package->sort" help="Lower numbers show first."/>
         <x-admin.field name="tour_type_id" label="Tour type" type="select" :options="$types" :value="$package->tour_type_id" required/>
-        <x-admin.field name="destination_id" label="Destination" type="select" :options="$destinations" :value="$package->destination_id" help="Leave empty for England, Wales and Ireland trips."/>
+        <x-admin.field name="destination_id" label="Destination" type="select" :options="$destinations" :value="$package->destination_id" help="Leave empty if the package does not visit one of these places."/>
         {{-- Where the package is featured: extra destination pages (the main destination above is always included) and travel style pages --}}
         <div class="sm:col-span-2 rounded-xl border border-brand-sky bg-brand-sky-light/50 p-4"
              x-data="{ main: {{ (int) old('destination_id', $package->destination_id) }} }"

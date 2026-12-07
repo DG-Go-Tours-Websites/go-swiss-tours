@@ -4,7 +4,7 @@
 @section('content')
 @include('partials.collection-hero', [
     'heroImage' => $styles->first()?->image, 'eyebrow' => 'Travel your way',
-    'title' => 'Travel styles', 'accent' => 'for Scotland',
+    'title' => 'Travel styles', 'accent' => 'for Switzerland',
     'lead' => 'Slow or active, scenic or full of culture, with a dram of single malt or a private driver. Pick a style to see the trips that fit it.',
 ])
 
@@ -19,5 +19,5 @@
     </div>
 </section>
 
-@include('partials.ready-band', ['eyebrow' => 'Your Scotland trip', 'before' => 'Not sure which', 'emphasis' => 'style suits you?', 'subject' => 'a Scotland trip'])
+@include('partials.ready-band', ['eyebrow' => 'Your Switzerland trip', 'before' => 'Not sure which', 'emphasis' => 'style suits you?', 'subject' => 'a Switzerland trip'])
 @endsection

@@ -3,7 +3,7 @@
 @section('content')
 @php $base = trim(preg_replace('/\s+tours$/i', '', $type->name)); @endphp
 @include('partials.gst.survey-hero', [
-    'image' => $type->image, 'eyebrow' => null, 'title' => $base, 'accent' => 'Tours of Scotland', 'titleAfter' => null,
+    'image' => $type->image, 'eyebrow' => null, 'title' => $base, 'accent' => 'Tours of Switzerland', 'titleAfter' => null,
     'text' => e((string) $type->summary), 'trust' => null, 'h1' => true,
 ])
 <div class="container-x grid items-center gap-10 py-12 lg:grid-cols-2 lg:gap-16 lg:py-16">
@@ -43,7 +43,6 @@
         </p>
     </div>
 </section>
-@include('partials.sections.banner')
 @include('partials.sections.why')
 @include('partials.sections.how')
 @include('partials.sections.reviews', ['reviewsTitle' => $testimonials->first()?->tour_type_id === $type->id ? 'What travelers say about our '.strtolower($base).' tours' : null])

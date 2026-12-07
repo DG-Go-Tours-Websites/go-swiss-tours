@@ -17,7 +17,7 @@ class SourcePagesTest extends TestCase
 
     private function landing(string $key, ?string $slug, array $sections): Page
     {
-        return Page::create(['key' => $key, 'slug' => $slug, 'template' => 'landing', 'title' => 'Test landing', 'seo_title' => 'Test landing', 'meta_description' => 'Test', 'data' => ['sections' => $sections]]);
+        return Page::updateOrCreate(['key' => $key], ['slug' => $slug, 'template' => 'landing', 'title' => 'Test landing', 'seo_title' => 'Test landing', 'meta_description' => 'Test', 'data' => ['sections' => $sections]]);
     }
 
     public function test_landing_page_renders_its_sections_and_packages_in_order(): void
@@ -25,7 +25,7 @@ class SourcePagesTest extends TestCase
         $this->seedContent();
         [$a, $b] = Package::published()->take(2)->get()->all();
         $this->landing('landing-honeymoon', 'honeymoon', [
-            ['type' => 'hero', 'title' => 'Find the best value', 'accent' => 'Scotland Honeymoon Tours.', 'text' => 'Extraordinary experiences.', 'trust' => ['5.0 · 246+ reviews']],
+            ['type' => 'hero', 'title' => 'Find the best value', 'accent' => 'Switzerland Honeymoon Tours.', 'text' => 'Extraordinary experiences.', 'trust' => ['5.0 · 246+ reviews']],
             ['type' => 'packages', 'title' => 'Hand-Picked Journeys for', 'accent' => 'the Two of You.', 'packages' => [$b->slug, $a->slug, 'no-such-package']],
             ['type' => 'faq', 'items' => [['Can you make our honeymoon extra special?', 'That’s our favorite thing to do.']]],
             ['type' => 'steps', 'title' => 'Three steps to', 'accent' => 'your dream honeymoon.', 'items' => [['Share Your Vision', 'x'], ['Perfect Your Itinerary', 'y'], ['Arrive & Celebrate', 'z']]],
@@ -33,7 +33,7 @@ class SourcePagesTest extends TestCase
         ]);
 
         $this->get('/honeymoon')->assertOk()
-            ->assertSee('<h1 id="hero-title"', false)->assertSee('Scotland Honeymoon Tours.')->assertSee('Would you like to visit')
+            ->assertSee('<h1 id="hero-title"', false)->assertSee('Switzerland Honeymoon Tours.')->assertSee('What time of year do you want to travel?')
             ->assertSeeInOrder([$b->title, $a->title])
             ->assertSee('Can you make our honeymoon extra special?')->assertSee('"@type":"FAQPage"', false)
             ->assertSee('Step 01/03')->assertSee('Arrive &amp; Celebrate', false);
@@ -51,15 +51,15 @@ class SourcePagesTest extends TestCase
     {
         $this->seedContent();
         $p = Package::published()->first();
-        Page::create(['key' => 'src-england', 'slug' => 'england', 'template' => 'content', 'title' => 'England Tours | Packages',
-            'content' => '<h2>Self-Drive England Vacations</h2><p>Discover the timeless beauty of England.</p>',
-            'data' => ['hero' => ['Find the best value vacation', 'Trip To England'], 'packages' => [$p->slug]]]);
+        Page::create(['key' => 'src-test-page', 'slug' => 'test-page', 'template' => 'content', 'title' => 'Test Tours | Packages',
+            'content' => '<h2>Self-Drive Test Vacations</h2><p>Discover the timeless beauty of the test page.</p>',
+            'data' => ['hero' => ['Find the best value vacation', 'Trip To Switzerland'], 'packages' => [$p->slug]]]);
 
-        $this->get('/england')->assertOk()
-            ->assertSee('Trip To England')->assertSee('<h1 class="text-3xl font-extrabold leading-tight text-brand-blue sm:text-4xl">Self-Drive England Vacations</h1>', false)
-            ->assertSee('Discover the timeless beauty of England.')->assertSee($p->title)->assertSee('More reasons to choose us')->assertSee('Contact Us');
+        $this->get('/test-page')->assertOk()
+            ->assertSee('Trip To Switzerland')->assertSee('<h1 class="text-3xl font-extrabold leading-tight text-brand-blue sm:text-4xl">Self-Drive Test Vacations</h1>', false)
+            ->assertSee('Discover the timeless beauty of the test page.')->assertSee($p->title)->assertSee('More reasons to choose us')->assertSee('Contact Us');
         $this->get('/no-such-page')->assertNotFound();
-        $this->get('/sitemap.xml')->assertOk()->assertSee(url('/england'));
+        $this->get('/sitemap.xml')->assertOk()->assertSee(url('/test-page'));
     }
 
     public function test_source_urls_redirect_to_the_copied_pages(): void
@@ -71,7 +71,7 @@ class SourcePagesTest extends TestCase
         $this->get('/about-us')->assertRedirect(route('about'))->assertStatus(301);
         $this->get('/contact-us')->assertRedirect(route('contact'));
         $this->get('/frequently-asked-questions')->assertRedirect(route('faqs'));
-        $this->get('/travel-agents')->assertRedirect(route('team'));
+        $this->get('/meet-the-team')->assertRedirect(route('team'));
         $this->get('/blogs')->assertRedirect(route('blog.index'));
         $this->get('/selfdrive')->assertRedirect(route('tours.show', 'self-drive'));
         $this->get('/coach-tours')->assertRedirect(route('tours.show', 'coach-tours'));
@@ -80,17 +80,17 @@ class SourcePagesTest extends TestCase
         $this->get('/admin')->assertRedirect(); // the /{slug} page route never shadows the admin
     }
 
-    public function test_package_outside_scotland_renders_without_a_destination(): void
+    public function test_package_outside_switzerland_renders_without_a_destination(): void
     {
         $this->seedContent();
-        $pkg = Package::create(['tour_type_id' => TourType::first()->id, 'destination_id' => null, 'region' => 'england', 'title' => 'Icons of England (6 Days)',
-            'slug' => 'icons-of-england', 'nights' => 5, 'is_published' => true, 'description' => '<p>London and southern England.</p>',
-            'itinerary' => [['title' => 'HISTORIC LONDON', 'body' => 'Tower of London.', 'images' => []]],
-            'overnights' => [['place' => 'London', 'nights' => 5]], 'inclusions' => ['Daily Breakfast'], 'highlights' => ['See the Crown Jewels.']]);
+        $pkg = Package::create(['tour_type_id' => TourType::first()->id, 'destination_id' => null, 'region' => 'switzerland', 'title' => 'Icons of Switzerland (6 Days)',
+            'slug' => 'icons-of-switzerland', 'nights' => 5, 'is_published' => true, 'description' => '<p>Zurich and the Alps.</p>',
+            'itinerary' => [['title' => 'HISTORIC ZURICH', 'body' => 'Grossmünster.', 'images' => []]],
+            'overnights' => [['place' => 'Zurich', 'nights' => 5]], 'inclusions' => ['Daily Breakfast'], 'highlights' => ['Walk the old town.']]);
 
-        $this->get($pkg->url())->assertOk()->assertSee('Icons of England (6 Days)')->assertSee('Day 1: HISTORIC LONDON')
-            ->assertSee('London – 5 Nights')->assertSee('Daily Breakfast')->assertSee('See the Crown Jewels.')->assertSee('Get a quote for this trip');
-        $this->get('/packages')->assertOk()->assertSee('Icons of England');
+        $this->get($pkg->url())->assertOk()->assertSee('Icons of Switzerland (6 Days)')->assertSee('Day 1: HISTORIC ZURICH')
+            ->assertSee('Zurich – 5 Nights')->assertSee('Daily Breakfast')->assertSee('Walk the old town.')->assertSee('Get a quote for this trip');
+        $this->get('/packages')->assertOk()->assertSee('Icons of Switzerland');
     }
 
     public function test_sanitiser_keeps_site_hosted_images_only(): void

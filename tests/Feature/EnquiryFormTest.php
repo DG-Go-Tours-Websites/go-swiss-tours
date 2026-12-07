@@ -125,7 +125,7 @@ class EnquiryFormTest extends TestCase
 
         $this->withHeaders(['User-Agent' => 'PHPUnit-Agent/1.0'])
             ->postJson('/enquiry', $this->payload(['form_name' => 'package_quote', 'package_id' => $package->id,
-                'page_url' => 'https://example.test/packages/x', 'quiz' => ['destination' => 'Cochem', 'bogus_key' => 'x']]))
+                'page_url' => 'https://example.test/packages/x', 'quiz' => ['time_of_year' => 'Summer', 'bogus_key' => 'x']]))
             ->assertOk()->assertJson(['ok' => true]);
 
         $e = Enquiry::sole();
@@ -134,7 +134,7 @@ class EnquiryFormTest extends TestCase
         $this->assertSame($package->title, $e->package_name);
         $this->assertSame('+15551234567', $e->phone_e164);
         $this->assertSame('Window seat please', $e->special_request);   // sanitised
-        $this->assertSame(['destination' => 'Cochem'], $e->quiz_answers); // unknown keys dropped
+        $this->assertSame(['time_of_year' => 'Summer'], $e->quiz_answers); // unknown keys dropped
 
         // Consent / chargeback evidence
         $this->assertTrue($e->consent_given);

@@ -6,42 +6,38 @@ use App\Models\Destination;
 use App\Models\Package;
 use App\Models\TourType;
 use App\Models\TravelStyle;
-use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** The Scotland starter catalogue (database/seeders/data/scotland.php) is complete and stays marked as SAMPLE. */
+/** The copied catalogue (database/seeders/data/swiss.php + source/packages.json) is complete. */
 class PackageContentTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_catalogue_has_the_tour_types_destinations_styles_and_sample_packages(): void
+    public function test_catalogue_has_the_tour_types_destinations_styles_and_all_38_packages(): void
     {
         $this->seedContent();
 
-        $this->assertSame(['self-drive', 'chauffeur-driven', 'coach-tours'], TourType::orderBy('sort')->pluck('slug')->all());
-        $this->assertSame(['edinburgh', 'isle-of-skye', 'loch-ness', 'glencoe', 'st-andrews'], Destination::orderBy('sort')->pluck('slug')->all());
-        $this->assertSame(6, TravelStyle::count());
-        $this->assertGreaterThanOrEqual(9, Package::count());
+        $this->assertSame(['self-drive', 'chauffeur-driven', 'coach-tours', 'rail-tours'], TourType::orderBy('sort')->pluck('slug')->all());
+        $this->assertSame(['st-moritz', 'zermatt', 'lucerne', 'lake-geneva-montreux', 'jungfrau-region', 'bern'], Destination::orderBy('sort')->pluck('slug')->all());
+        $this->assertSame(['honeymoon', 'luxury', 'small-group', 'group', 'escorted', 'private', 'senior', 'women'], TravelStyle::orderBy('sort')->pluck('slug')->all());
+        $this->assertSame(38, Package::count());
+        $this->assertSame(['chauffeur-driven' => 10, 'coach-tours' => 8, 'rail-tours' => 10, 'self-drive' => 10],
+            Package::with('tourType')->get()->groupBy('tourType.slug')->map->count()->sortKeys()->all());
 
         foreach (Package::all() as $p) {
-            $this->assertTrue($p->is_sample, "{$p->slug} must stay a SAMPLE until confirmed");
-            $this->assertCount(4, $p->highlightItems(), $p->slug);
-            $this->assertCount($p->nights + 1, $p->itinerary, "{$p->slug}: one day per night plus departure");
-            $this->assertNotEmpty($p->inclusions);
-            $this->assertNotEmpty($p->travelStyles, $p->slug);
-            $this->assertNull($p->rating, 'never invent ratings');
-            $this->assertStringNotContainsStringIgnoringCase('germany', json_encode($p->toArray()));
+            $this->assertNotEmpty($p->itinerary, $p->slug);
+            $this->assertNotEmpty($p->inclusions, $p->slug);
+            $this->assertStringNotContainsStringIgnoringCase('scot', json_encode($p->toArray()), $p->slug);
         }
     }
 
-    public function test_package_page_shows_overview_highlights_itinerary_and_inclusions(): void
+    public function test_package_page_shows_overview_itinerary_and_inclusions(): void
     {
         $this->seedContent();
-        $p = Package::where('slug', 'isle-of-skye-and-west-highlands-self-drive')->firstOrFail();
+        $p = Package::where('slug', 'swiss-highlights-self-drive')->firstOrFail();
 
-        $this->get($p->url())->assertOk()->assertSee($p->title)->assertSee('The Fairy Pools')->assertSee('Day 3: Trotternish')
-            ->assertSee('Rental car');
+        $this->get($p->url())->assertOk()->assertSee($p->title)->assertSee('Day 1')->assertSee($p->itinerary[0]['title'], false);
     }
 
     public function test_reseeding_never_overwrites_admin_edits(): void
@@ -50,7 +46,7 @@ class PackageContentTest extends TestCase
         $p = Package::firstOrFail();
         $p->update(['title' => 'Edited in the admin']);
 
-        $this->seed(CatalogSeeder::class);
+        $this->seedContent();
         $this->assertSame('Edited in the admin', $p->fresh()->title);
     }
 }

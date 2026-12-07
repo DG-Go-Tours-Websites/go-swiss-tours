@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Faq;
 use App\Models\Package;
 use App\Models\Page;
+use App\Models\Post;
 use App\Models\Testimonial;
 use App\Support\Seo;
 
@@ -43,7 +44,7 @@ class PageController extends Controller
     {
         return view('pages.testimonials', [
             'testimonials' => Testimonial::active()->get(),
-            'seo' => Seo::make('Traveler Testimonials', 'What travelers say about planning their Scotland vacation with us.', [
+            'seo' => Seo::make('Traveler Testimonials', 'What travelers say about planning their Switzerland vacation with us.', [
                 'canonical' => route('testimonials'),
                 'breadcrumbs' => [['name' => 'Home', 'url' => url('/')], ['name' => 'Testimonials', 'url' => route('testimonials')]],
             ]),
@@ -56,7 +57,7 @@ class PageController extends Controller
 
         return view('pages.faqs', [
             'faqs' => $faqs,
-            'seo' => Seo::make('Frequently Asked Questions', 'Answers about our self drive, chauffeur driven and coach tours of Scotland, quotes and planning.', [
+            'seo' => Seo::make('Frequently Asked Questions', 'Answers about our self drive, chauffeur driven and coach tours of Switzerland, quotes and planning.', [
                 'canonical' => route('faqs'), 'schema' => [Seo::faqSchema($faqs)],
                 'breadcrumbs' => [['name' => 'Home', 'url' => url('/')], ['name' => 'FAQs', 'url' => route('faqs')]],
             ]),
@@ -82,7 +83,13 @@ class PageController extends Controller
     /** /{slug}: a landing page or content page copied from goswisstours.com (pages.slug). */
     public function show(string $slug)
     {
-        $page = Page::where('slug', $slug)->whereIn('template', ['landing', 'content'])->firstOrFail();
+        $page = Page::where('slug', $slug)->whereIn('template', ['landing', 'content'])->first();
+        if (! $page) {
+            // the source site serves blog posts at /{slug}
+            abort_unless(Post::published()->where('slug', $slug)->exists(), 404);
+
+            return redirect()->route('blog.show', $slug, 301);
+        }
         $crumbs = [['name' => 'Home', 'url' => url('/')], ['name' => $page->title, 'url' => url($slug)]];
 
         if ($page->template === 'landing') {

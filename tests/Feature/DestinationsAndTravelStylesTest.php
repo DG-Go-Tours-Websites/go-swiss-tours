@@ -16,12 +16,12 @@ class DestinationsAndTravelStylesTest extends TestCase
     public function test_destinations_overview_and_page_show_taglines_places_and_packages(): void
     {
         $this->seedContent();
-        $d = Destination::where('slug', 'isle-of-skye')->first();
+        $d = Destination::where('slug', 'zermatt')->first();
 
         $this->get('/destinations')->assertOk()->assertSeeInOrder(['Destinations worth', 'slowing down for'])->assertSee('All our')
-            ->assertSee('Jagged peaks, sea lochs &amp; fairy pools', false)->assertSee('Explore Isle of Skye')->assertSee(route('destinations.show', 'isle-of-skye'));
-        $this->get('/destinations/isle-of-skye')->assertOk()->assertSeeInOrder(['id="hero-title"', 'Explore', 'Isle of Skye'], false)->assertSee('Trips that visit')->assertSee('Dunvegan Castle')
-            ->assertSee('More destinations to')->assertSee('Ready for')->assertSee(route('packages.index', ['destination' => 'isle-of-skye']), false)
+            ->assertSee($d->tagline)->assertSee('Explore '.$d->name)->assertSee(route('destinations.show', 'zermatt'));
+        $this->get('/destinations/zermatt')->assertOk()->assertSeeInOrder(['id="hero-title"', 'Explore', $d->name], false)->assertSee('Trips that visit')
+            ->assertSee('More destinations to')->assertSee('Ready for')->assertSee(route('packages.index', ['destination' => 'zermatt']), false)
             ->assertSee($d->packages()->published()->first()->title);
     }
 
@@ -39,18 +39,18 @@ class DestinationsAndTravelStylesTest extends TestCase
         foreach (Destination::all() as $d) {
             $this->assertGreaterThanOrEqual(3, Package::published()->listedOn($d)->count(), $d->name);
         }
-        $this->assertTrue(Package::where('slug', 'glencoe-fort-william-and-oban-self-drive')->first()->travelStyles->pluck('slug')->contains('adventure'));
+        $this->assertTrue(Package::published()->whereHas('travelStyles', fn ($q) => $q->where('slug', 'honeymoon'))->exists());
     }
 
     public function test_travel_style_pages_list_only_their_packages(): void
     {
         $this->seedContent();
-        $style = TravelStyle::where('slug', 'whisky-food')->first();
+        $style = TravelStyle::where('slug', 'luxury')->first();
         $in = $style->packages()->published()->first();
         $out = Package::published()->whereDoesntHave('travelStyles', fn ($q) => $q->whereKey($style->id))->first();
 
-        $this->get('/travel-styles')->assertOk()->assertSeeInOrder(['Travel styles', 'for Scotland'])->assertSee('Not sure which')->assertSee('Whisky &amp; Food', false)->assertSee('Adventure');
-        $this->get('/travel-styles/whisky-food')->assertOk()->assertSeeInOrder(['Whisky &amp; Food', 'Tours of Scotland'], false)->assertSee('Other ways to see')->assertSee('Ready for a')
+        $this->get('/travel-styles')->assertOk()->assertSeeInOrder(['Travel styles', 'for Switzerland'])->assertSee('Not sure which')->assertSee('Luxury')->assertSee('Honeymoon');
+        $this->get('/travel-styles/luxury')->assertOk()->assertSeeInOrder(['Luxury', 'Tours of Switzerland'])->assertSee('Other ways to see')->assertSee('Ready for a')
             ->assertSee($in->title)->assertDontSee('&amp;amp;', false)
             // (the header's Tours menu lists every package, so check the page's own list rather than the HTML)
             ->assertViewHas('packages', fn ($list) => $list->contains('id', $in->id) && ! $list->contains('id', $out->id));
@@ -60,8 +60,8 @@ class DestinationsAndTravelStylesTest extends TestCase
     public function test_menu_and_sitemap_link_the_new_pages(): void
     {
         $this->seedContent();
-        $this->get('/destinations')->assertOk()->assertSee(route('destinations.show', 'edinburgh'));
-        $this->get('/sitemap.xml')->assertOk()->assertSee(route('destinations.index'))->assertSee(route('travel-styles.show', 'scenic'));
+        $this->get('/destinations')->assertOk()->assertSee(route('destinations.show', 'lucerne'));
+        $this->get('/sitemap.xml')->assertOk()->assertSee(route('destinations.index'))->assertSee(route('travel-styles.show', 'honeymoon'));
     }
 
     public function test_admin_manages_travel_styles_and_ticks_packages_into_them(): void
@@ -70,13 +70,13 @@ class DestinationsAndTravelStylesTest extends TestCase
         $editor = AdminUser::create(['name' => 'E', 'email' => 'e@example.com', 'password' => 'correct-horse-battery', 'role' => 'editor']);
         $this->actingAs($editor, 'admin');
 
-        $this->get('/admin/travel-styles')->assertOk()->assertSee('Whisky &amp; Food', false);
+        $this->get('/admin/travel-styles')->assertOk()->assertSee('Luxury');
         $this->post('/admin/travel-styles', ['name' => 'Family', 'tagline' => 'All ages', 'highlights' => "Kid-friendly stops\nShorter drives", 'is_active' => '1'])
             ->assertRedirect('/admin/travel-styles');
         $family = TravelStyle::where('slug', 'family')->first();
         $this->assertSame('All ages', $family->tagline);
 
-        $p = Package::first();
+        $p = Package::published()->first();
         $this->put("/admin/packages/{$p->id}", ['title' => $p->title, 'tour_type_id' => $p->tour_type_id, 'destination_id' => $p->destination_id,
             'nights' => $p->nights, 'currency' => 'USD', 'is_published' => '1', 'travel_styles' => [$family->id]])->assertSessionHasNoErrors();
         $this->assertSame([$family->id], $p->fresh()->travelStyles->pluck('id')->all());
@@ -123,7 +123,7 @@ class DestinationsAndTravelStylesTest extends TestCase
         $this->actingAs($admin, 'admin');
 
         // travel style: the ticks are exactly its packages
-        $style = TravelStyle::where('slug', 'adventure')->first();
+        $style = TravelStyle::where('slug', 'group')->first();
         [$a, $b] = Package::orderBy('id')->take(2)->get()->all();
         $this->get("/admin/travel-styles/{$style->id}/edit")->assertOk()->assertSee('Packages on this travel style')->assertSee($a->title);
         $this->put("/admin/travel-styles/{$style->id}", ['name' => $style->name, 'is_active' => '1', 'package_picker' => '1', 'package_ids' => [$a->id, $b->id]])->assertSessionHasNoErrors();
@@ -132,12 +132,12 @@ class DestinationsAndTravelStylesTest extends TestCase
         $this->assertCount(0, $style->fresh()->packages);
 
         // destination: own packages are always listed; only extra ones are stored as featured
-        $dest = Destination::where('slug', 'isle-of-skye')->first();
+        $dest = Destination::where('slug', 'zermatt')->first();
         $own = Package::where('destination_id', $dest->id)->first();
         $extra = Package::where('destination_id', '!=', $dest->id)->first();
         $this->get("/admin/destinations/{$dest->id}/edit")->assertOk()->assertSee('(main destination)');
         $this->put("/admin/destinations/{$dest->id}", ['name' => $dest->name, 'is_active' => '1', 'package_picker' => '1', 'package_ids' => [$own->id, $extra->id]])->assertSessionHasNoErrors();
         $this->assertSame([$extra->id], $dest->fresh()->featuredPackages->pluck('id')->all());
-        $this->get('/destinations/isle-of-skye')->assertViewHas('packages', fn ($l) => $l->contains('id', $extra->id) && $l->contains('id', $own->id));
+        $this->get('/destinations/'.$dest->fresh()->slug)->assertViewHas('packages', fn ($l) => $l->contains('id', $extra->id) && $l->contains('id', $own->id));
     }
 }

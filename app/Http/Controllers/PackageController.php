@@ -30,8 +30,8 @@ class PackageController extends Controller
             'page' => Page::byKey('home'), 'testimonials' => Testimonial::forPage(), 'faqs' => Faq::home()->get(),
             'packages' => $query->get(), 'types' => $types, 'destinations' => $destinations,
             'type' => $type, 'dest' => $dest,
-            'seo' => Seo::make('Scotland Tour Packages: Self Drive, Chauffeur and Coach',
-                'Browse Scotland tour packages for Edinburgh, the Isle of Skye, Loch Ness, Glen Coe and St Andrews. Filter by tour type and destination, then request a free quote.',
+            'seo' => Seo::make('Switzerland Tour Packages: Self Drive, Chauffeur and Coach',
+                'Browse Switzerland tour packages for Zurich, Lucerne, Zermatt, St. Moritz and more. Filter by tour type and destination, then request a free quote.',
                 ['canonical' => route('packages.index'), 'noindex' => $filtered,
                     'breadcrumbs' => [['name' => 'Home', 'url' => url('/')], ['name' => 'Packages', 'url' => route('packages.index')]]]),
         ]);

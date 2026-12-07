@@ -126,7 +126,7 @@ class PackageController extends AdminController
     {
         return [
             'package' => $package, 'types' => TourType::orderBy('sort')->pluck('name', 'id')->all(),
-            'destinations' => ['' => 'None (outside Scotland: England, Wales, Ireland)'] + Destination::orderBy('sort')->pluck('name', 'id')->all(),
+            'destinations' => ['' => 'None'] + Destination::orderBy('sort')->pluck('name', 'id')->all(),
             'styles' => \App\Models\TravelStyle::orderBy('sort')->pluck('name', 'id')->all(),
             'styleIds' => $package->exists ? $package->travelStyles()->pluck('travel_styles.id')->all() : [],
             'mediaOptions' => \App\Models\Media::orderBy('alt')->get()->map(fn ($m) => ['path' => $m->path, 'alt' => $m->alt ?: $m->path, 'thumb' => $m->url(480)])->all(),

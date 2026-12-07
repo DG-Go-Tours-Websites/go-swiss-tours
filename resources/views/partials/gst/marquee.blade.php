@@ -1,4 +1,4 @@
-{{-- Endless auto-scrolling photo strip ("Discover the Best of Scotland").
+{{-- Endless auto-scrolling photo strip ("Discover the Best of Switzerland").
      $items = [[path, label], ...]. The set is rendered twice (second copy hidden from screen readers)
      and the track slides by exactly one set, so the loop has no seam. Pauses on hover/focus;
      with reduced motion it stops and becomes a normal swipe row. Fade at both edges via .gst-marquee mask. --}}

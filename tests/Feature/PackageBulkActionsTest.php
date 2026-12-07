@@ -19,7 +19,7 @@ class PackageBulkActionsTest extends TestCase
 
     public function test_bulk_unpublish_feature_sample_trash_and_restore(): void
     {
-        $this->seed(CatalogSeeder::class);
+        $this->seedContent();
         $admin = $this->admin();
         $ids = Package::take(2)->pluck('id')->all();
         $other = Package::whereNotIn('id', $ids)->first();
@@ -48,7 +48,7 @@ class PackageBulkActionsTest extends TestCase
 
     public function test_bulk_requires_a_selection_and_a_login(): void
     {
-        $this->seed(CatalogSeeder::class);
+        $this->seedContent();
         $this->post('/admin/packages/bulk/trash', ['ids' => [1]])->assertRedirect();
         $this->assertSame(0, Package::onlyTrashed()->count());
 

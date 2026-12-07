@@ -1,6 +1,6 @@
-{{-- Content pages copied from goswisstours.com (England, Wales, Private Escorted, Discover Scotland, the older itinerary
+{{-- Content pages copied from goswisstours.com (England, Wales, Private Escorted, Discover Switzerland, the older itinerary
      pages ...): survey hero, the page text, then the packages the source page lists. Edit in Admin > Pages. --}}
-@extends('layouts.inner', ['heroTitle' => $hero[0] ?? 'Find the best value vacation', 'heroAccent' => $hero[1] ?? 'Trip To Scotland'])
+@extends('layouts.inner', ['heroTitle' => $hero[0] ?? 'Find the best value vacation', 'heroAccent' => $hero[1] ?? 'Trip To Switzerland'])
 
 @section('main')
     <h1 class="text-3xl font-extrabold leading-tight text-brand-blue sm:text-4xl">{{ $h1 ?? $page->title }}</h1>

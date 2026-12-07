@@ -60,7 +60,7 @@ class Faq extends Model
         return $this->belongsTo(TravelStyle::class);
     }
 
-    /** "Home page" or e.g. "Destination: Edinburgh" for the admin list. */
+    /** "Home page" or e.g. "Destination: Lucerne" for the admin list. */
     public function placeLabel(): string
     {
         return match (true) {

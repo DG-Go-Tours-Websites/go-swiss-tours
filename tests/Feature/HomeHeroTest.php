@@ -13,12 +13,12 @@ class HomeHeroTest extends TestCase
     {
         $this->seedContent();
 
-        $home = $this->get('/')->assertOk()->assertSee('Authentic Scotland Experiences')->assertSee('Trip to Scotland')->getContent();
+        $home = $this->get('/')->assertOk()->assertSee('Explore Switzerland Your Way')->assertSee('Trip to Switzerland')->getContent();
         $this->assertSame(1, preg_match_all('/<h1[\s>]/', $home));
         $this->assertStringContainsString('id="quiz-title"', $home);   // the quote quiz sits in the hero
     }
 
-    public function test_the_go_germany_snapshot_pages_are_not_part_of_this_site(): void
+    public function test_the_snapshot_pages_are_not_part_of_this_site(): void
     {
         foreach (['/test-home', '/hero-old', '/home-old-2', '/hero-section'] as $url) {
             $this->get($url)->assertNotFound();

@@ -3,9 +3,9 @@
 {{-- Destinations overview, laid out like gobelgiumtrips.com/destinations: quiz hero, then one card per destination (photo, tour count, name, Explore link). --}}
 @section('content')
 @include('partials.collection-hero', [
-    'heroImage' => $destinations->first()?->image, 'eyebrow' => 'Discover Scotland',
+    'heroImage' => $destinations->first()?->image, 'eyebrow' => 'Discover Switzerland',
     'title' => 'Destinations worth', 'accent' => 'slowing down for',
-    'lead' => $destinations->count().' places to build a Scotland trip around. Pick one and we will show you the tours that go there.',
+    'lead' => $destinations->count().' places to build a Switzerland trip around. Pick one and we will show you the tours that go there.',
 ])
 
 <section class="bg-brand-mist py-16 sm:py-24" aria-labelledby="dest-title">

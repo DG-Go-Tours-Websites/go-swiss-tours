@@ -10,7 +10,7 @@
         ['Henit-Logo.webp', 'Henit', 204, 75],
         ['grt-transparent-logo-white-1.webp', 'Go Rail Travel', 632, 147],
         ['Go-Iceland-Tours.webp', 'Go Iceland Tours', 193, 72],
-        ['Go-Scotish-Tours-Logo.webp', 'Go Scottish Tours', 204, 76],
+        ['Go-Scotish-Tours-Logo.webp', 'Go Swiss Tours', 204, 76],
     ];
 @endphp
 @php $light = $light ?? false; @endphp

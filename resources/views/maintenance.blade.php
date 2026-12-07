@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Back soon | {{ $site['brand_name'] }}</title>
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#072F47">
+    <meta name="theme-color" content="#222b52">
     @vite(['resources/css/app.css'])
 </head>
 <body class="min-h-screen bg-brand-navy-dark text-white">

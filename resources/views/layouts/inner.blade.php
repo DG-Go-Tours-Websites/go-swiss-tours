@@ -7,9 +7,9 @@
      testimonialsOn (bool), contactToday (bool). Sections: main, after. --}}
 @section('content')
     @include('partials.gst.survey-hero', [
-        'image' => $heroImage ?? null, 'eyebrow' => $heroEyebrow ?? 'Authentic Scotland Experiences',
-        'title' => $heroTitle ?? 'Find the best value vacation', 'accent' => $heroAccent ?? 'Trip To Scotland',
-        'text' => $heroText ?? 'Discover the Highlands and Islands via <strong>self-drive</strong>, <strong>chauffeur-driven</strong>, or guided <strong>coach tours</strong>, complete with expert local insights and boutique accommodations.',
+        'image' => $heroImage ?? null, 'eyebrow' => $heroEyebrow ?? 'Authentic Switzerland Experiences',
+        'title' => $heroTitle ?? 'Find the best value vacation', 'accent' => $heroAccent ?? 'Trip To Switzerland',
+        'text' => $heroText ?? 'Explore Switzerland by <strong>self-drive</strong>, <strong>chauffeur-driven</strong>, <strong>coach</strong> or <strong>rail</strong>: alpine peaks, crystal-clear lakes and storybook towns, expertly arranged.',
         'h1' => false,
     ])
     @if(View::hasSection('main') || ($sidebar ?? true))

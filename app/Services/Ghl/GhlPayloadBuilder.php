@@ -88,7 +88,7 @@ class GhlPayloadBuilder
         $slug ??= match ($path) {
             'tours/self-drive', 'selfdrive' => 'self-drive',
             'tours/chauffeur-driven', 'chauffeur-driven' => 'chauffeur-driven',
-            'tours/coach-tours', 'coach-tours', 'scotland-coach-tours' => 'coach-tours',
+            'tours/coach-tours', 'coach-tours', 'switzerland-coach-tours' => 'coach-tours',
             default => null,
         };
 

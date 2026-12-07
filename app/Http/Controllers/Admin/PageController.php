@@ -9,18 +9,18 @@ class PageController extends AdminController
 {
     /** Editable home page text (key => [label, default shown when blank]). */
     public const HOME_TEXT = [
-        'hero_h1' => ['Hero headline (H1). Put *stars* around the words to highlight, e.g. Vacation *Trip to Scotland*', 'Find the Best Value Vacation *Trip to Scotland*'],
-        'hero_sub' => ['Hero sub-heading', 'Self drive, chauffeur driven or small-group coach. Explore Edinburgh, the Isle of Skye, Loch Ness, Glen Coe and St Andrews, planned around you.'],
+        'hero_h1' => ['Hero headline (H1). Put *stars* around the words to highlight, e.g. Vacation *Trip to Switzerland*', 'Find the Best Value Vacation *Trip to Switzerland*'],
+        'hero_sub' => ['Hero sub-heading', 'Self drive, chauffeur driven or small-group coach. Explore Lucerne, Zermatt, St. Moritz and the Jungfrau region, planned around you.'],
         'why_title' => ['"Why choose us" title', 'Why travelers choose us'],
-        'why_intro' => ['"Why choose us" intro', 'Scotland is easier to enjoy when the planning is done for you.'],
+        'why_intro' => ['"Why choose us" intro', 'Switzerland is easier to enjoy when the planning is done for you.'],
         'tours_title' => ['Tour types title', 'Pick the way you like to travel'],
         'tours_intro' => ['Tour types intro', 'The same beautiful places, three very different experiences.'],
-        'featured_title' => ['Featured packages title', 'Popular ways to see Scotland'],
+        'featured_title' => ['Featured packages title', 'Popular ways to see Switzerland'],
         'featured_intro' => ['Featured packages intro', 'A few ideas to start from. Every trip can be adjusted to suit you.'],
         'how_title' => ['"How it works" title', 'Your trip in three simple steps'],
         'testimonials_title' => ['Testimonials title', 'What travelers say'],
         'faq_title' => ['FAQ title', 'Frequently asked questions'],
-        'cta_title' => ['Final call-to-action title', 'Ready to see Scotland your way?'],
+        'cta_title' => ['Final call-to-action title', 'Ready to see Switzerland your way?'],
         'cta_text' => ['Final call-to-action text', 'Get a free, no-obligation quote in under a minute.'],
     ];
 

@@ -14,7 +14,7 @@
     <meta name="description" content="{{ $seo['description'] }}">
     <link rel="canonical" href="{{ $seo['canonical'] }}">
     @if($seo['noindex'])<meta name="robots" content="noindex, follow">@else<meta name="robots" content="index, follow, max-image-preview:large">@endif
-    <meta name="theme-color" content="#072F47">
+    <meta name="theme-color" content="#222b52">
 
     <meta property="og:site_name" content="{{ $site['brand_name'] }}">
     <meta property="og:type" content="{{ $seo['type'] }}">

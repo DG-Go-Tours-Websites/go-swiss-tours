@@ -32,7 +32,7 @@
         </div>
         <div class="border-[6px] border-brand-orange bg-white p-5 sm:p-7">
             <h2 class="text-center text-xl font-bold">Send us a message</h2>
-            <p class="mb-5 mt-1 text-center text-sm text-ink-soft">A Scotland travel specialist will reply within 24 hours.</p>
+            <p class="mb-5 mt-1 text-center text-sm text-ink-soft">A Switzerland travel specialist will reply within 24 hours.</p>
             <x-enquiry-form form-id="contact" form-name="contact" :extras="true" submit-label="Submit"/>
         </div>
     </div>

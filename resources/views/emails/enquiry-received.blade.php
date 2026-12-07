@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><body style="font-family:Arial,sans-serif;color:#072F47;line-height:1.5">
+<html lang="en"><body style="font-family:Arial,sans-serif;color:#222b52;line-height:1.5">
 <h2 style="margin:0 0 8px">New enquiry: {{ $enquiry->formLabel() }}</h2>
 <table cellpadding="6" style="border-collapse:collapse">
     <tr><td><b>Name</b></td><td>{{ $enquiry->fullName() }}</td></tr>

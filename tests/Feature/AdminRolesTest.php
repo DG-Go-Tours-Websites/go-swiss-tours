@@ -18,7 +18,7 @@ class AdminRolesTest extends TestCase
 
     public function test_editor_can_use_packages_posts_pages_media_and_categories_and_tags(): void
     {
-        $this->seed(CatalogSeeder::class);
+        $this->seedContent();
         $editor = $this->user('editor');
 
         foreach (['/admin/packages', '/admin/packages/create', '/admin/posts', '/admin/pages', '/admin/media', '/admin/tour-types', '/admin/destinations'] as $url) {

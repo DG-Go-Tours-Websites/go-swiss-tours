@@ -17,8 +17,8 @@ class DestinationController extends Controller
 
         return view('destinations.index', $this->shared() + [
             'destinations' => $destinations,
-            'seo' => Seo::make('Scotland Destinations: Regions and Towns to Visit',
-                'Explore Scotland by region: '.$destinations->pluck('name')->join(', ', ' and ').'. See the highlights of each and request a free, tailored quote.', [
+            'seo' => Seo::make('Switzerland Destinations: Regions and Towns to Visit',
+                'Explore Switzerland by region: '.$destinations->pluck('name')->join(', ', ' and ').'. See the highlights of each and request a free, tailored quote.', [
                     'image' => $destinations->first()?->image,
                     'breadcrumbs' => [['name' => 'Home', 'url' => url('/')], ['name' => 'Destinations', 'url' => route('destinations.index')]],
                 ]),

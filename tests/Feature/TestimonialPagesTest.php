@@ -24,27 +24,28 @@ class TestimonialPagesTest extends TestCase
     {
         $this->seedContent();
         Testimonial::query()->delete();
-        $skye = Destination::where('slug', 'isle-of-skye')->firstOrFail();
+        $skye = Destination::where('slug', 'zermatt')->firstOrFail();
         $type = TourType::where('is_active', true)->firstOrFail();
         $style = TravelStyle::where('is_active', true)->firstOrFail();
 
         $this->review('General review text.');
-        $this->review('Isle of Skye review text.', ['destination_id' => $skye->id]);
+        $this->review('Zermatt review text.', ['destination_id' => $skye->id]);
         $this->review('Tour type review text.', ['tour_type_id' => $type->id]);
         $this->review('Style review text.', ['travel_style_id' => $style->id]);
 
-        $this->get('/destinations/isle-of-skye')->assertOk()->assertSee('Isle of Skye review text.')->assertSee('What travelers say about Isle of Skye')
+        $this->get('/destinations/zermatt')->assertOk()->assertSee('Zermatt review text.')->assertSee('What travelers say about '.$skye->name)
             ->assertDontSee('General review text.')->assertDontSee('Style review text.');
-        $this->get(route('tours.show', $type->slug))->assertOk()->assertSee('Tour type review text.')->assertDontSee('General review text.')->assertDontSee('Isle of Skye review text.');
+        \App\Models\Page::where('key', 'tour-'.$type->slug)->delete(); // the copied landing page has its own reviews section
+        $this->get(route('tours.show', $type->slug))->assertOk()->assertSee('Tour type review text.')->assertDontSee('General review text.')->assertDontSee('Zermatt review text.');
         $this->get(route('travel-styles.show', $style->slug))->assertOk()->assertSee('Style review text.')->assertDontSee('General review text.');
 
         foreach (['/', '/packages', '/destinations'] as $url) {
-            $this->get($url)->assertOk()->assertSee('General review text.')->assertDontSee('Isle of Skye review text.')->assertDontSee('Style review text.');
+            $this->get($url)->assertOk()->assertSee('General review text.')->assertDontSee('Zermatt review text.')->assertDontSee('Style review text.');
         }
 
         // A destination with no reviews of its own falls back to the general ones, with the normal heading.
         $other = Destination::where('is_active', true)->where('id', '!=', $skye->id)->firstOrFail();
-        $this->get(route('destinations.show', $other->slug))->assertOk()->assertSee('General review text.')->assertDontSee('Isle of Skye review text.')
+        $this->get(route('destinations.show', $other->slug))->assertOk()->assertSee('General review text.')->assertDontSee('Zermatt review text.')
             ->assertDontSee('What travelers say about '.$other->name);
     }
 
@@ -52,7 +53,7 @@ class TestimonialPagesTest extends TestCase
     {
         $this->seedContent();
         Testimonial::query()->delete();
-        $this->review('Only a Isle of Skye review.', ['destination_id' => Destination::where('slug', 'isle-of-skye')->value('id')]);
+        $this->review('Only a Isle of Skye review.', ['destination_id' => Destination::where('slug', 'zermatt')->value('id')]);
 
         $this->get('/')->assertOk()->assertSee('Only a Isle of Skye review.');
     }
@@ -61,7 +62,7 @@ class TestimonialPagesTest extends TestCase
     {
         $this->seedContent();
         $admin = AdminUser::create(['name' => 'A', 'email' => 'a@example.com', 'password' => 'correct-horse-battery']);
-        $skye = Destination::where('slug', 'isle-of-skye')->firstOrFail();
+        $skye = Destination::where('slug', 'zermatt')->firstOrFail();
 
         $this->actingAs($admin, 'admin')->get('/admin/testimonials/create')->assertOk()->assertSee('What is this review about?')->assertSee($skye->name);
 

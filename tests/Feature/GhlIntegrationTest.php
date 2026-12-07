@@ -30,7 +30,7 @@ class GhlIntegrationTest extends TestCase
         return Enquiry::create($extra + [
             'form_name' => $form, 'first_name' => 'Grace', 'last_name' => 'Hopper', 'email' => 'grace@example.com',
             'phone_country' => '+1', 'phone_e164' => '+15551234567', 'travel_date' => now()->addMonths(6)->format('Y-m-d'), 'second_quote' => 'Yes',
-            'special_request' => 'Vegetarian', 'package_name' => 'Mosel Valley', 'quiz_answers' => ['destination' => 'Cochem', 'budget' => '$2K per person'],
+            'special_request' => 'Vegetarian', 'package_name' => 'Mosel Valley', 'quiz_answers' => ['time_of_year' => 'Summer', 'budget' => '$2K per person'],
             'consent_given' => true, 'consent_text' => 'x', 'terms_version' => 'v1', 'consented_at' => now(), 'source' => 'google',
             'first_touch' => ['utm_source' => 'google', 'utm_medium' => 'cpc', 'utm_campaign' => 'first-camp', 'utm_term' => 'germany tours', 'utm_content' => 'ad1',
                 'gclid' => 'GCLID-1', 'gbraid' => 'GB-1', 'wbraid' => 'WB-1', 'referrer' => 'https://google.com/', 'landing_page' => 'https://x.test/?a=1'],
@@ -45,7 +45,7 @@ class GhlIntegrationTest extends TestCase
         $cases = [
             'Self Drive' => ['quiz_answers' => ['travel_style' => 'Driving yourself']],
             'Chauffeur Driven' => ['quiz_answers' => [], 'special_request' => 'Interested in: Chauffeur Driven.', 'page_url' => 'https://x.test/'],
-            'Coach Tours' => ['quiz_answers' => [], 'page_url' => 'https://x.test/scotland-coach-tours?gclid=1'],
+            'Coach Tours' => ['quiz_answers' => [], 'page_url' => 'https://x.test/switzerland-coach-tours?gclid=1'],
         ];
         foreach ($cases as $type => $data) {
             $e = $this->enquiry('hero_quiz', $data);
@@ -112,7 +112,7 @@ class GhlIntegrationTest extends TestCase
         $this->assertSame(config('goswiss.form_names')[$form], $values[GhlFields::FORM_NAME]);
         $this->assertSame('Yes', $values[GhlFields::CONSENT_GIVEN]);
         $this->assertSame('v1', $values[GhlFields::CONSENT_VERSION]);
-        $this->assertSame('Cochem', $values['Quiz: Destination']);
+        $this->assertSame('Summer', $values['Quiz: Time Of Year']);
         $this->assertStringContainsString('budget: $2K per person', $values[GhlFields::QUIZ_FULL]);
         $this->assertSame('Mosel Valley', $values[GhlFields::PACKAGE]);
         $this->assertContains(config('goswiss.form_names')[$form], (new GhlPayloadBuilder())->tags($this->enquiry($form)));
@@ -245,7 +245,7 @@ class GhlIntegrationTest extends TestCase
         $names = array_keys(GhlFields::all());
         foreach (['Preferred Travel Date', 'Second Quote Preference', 'Special Request', 'Package', 'Quiz Answers (Full)', 'Consent Given',
             'Consent Timestamp', 'Consent Text Version', 'Form Name', 'UTM Source First', 'UTM Source Last', 'GCLID First', 'WBRAID Last',
-            'Referrer First', 'Landing Page URL Last', 'Quiz: Destination', 'Quiz: Time Of Year', 'Quiz: Likelihood'] as $n) {
+            'Referrer First', 'Landing Page URL Last', 'Quiz: Travel Style', 'Quiz: Time Of Year', 'Quiz: Likelihood'] as $n) {
             $this->assertContains($n, $names);
         }
         $this->assertSame(count($names), count(array_unique($names)));

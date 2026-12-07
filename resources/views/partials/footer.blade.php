@@ -43,7 +43,7 @@
         <div class="col-span-2 border-t border-current/10 pt-6 text-center sm:col-span-1 sm:border-0 sm:pt-0 sm:text-left">
             <img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="footer-logo mx-auto h-12 w-auto sm:mx-0 sm:h-14" loading="lazy">
             <img src="{{ $logoWhite }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="footer-logo-white mx-auto hidden h-12 w-auto sm:mx-0 sm:h-14" loading="lazy">
-            <p class="mx-auto mt-3 max-w-sm text-sm sm:mx-0 sm:mt-4">Enjoy personalized support from Scotland travel experts who help you plan a seamless, unforgettable journey tailored to your interests.</p>
+            <p class="mx-auto mt-3 max-w-sm text-sm sm:mx-0 sm:mt-4">Enjoy personalized support from Switzerland travel experts who help you plan a seamless, unforgettable journey tailored to your interests.</p>
         </div>
     </div>
     <div class="bg-[#1e2231] text-white">
