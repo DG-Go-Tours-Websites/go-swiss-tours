@@ -124,7 +124,7 @@
                 <span class="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/20 to-black/10"></span>
                 <h3 class="text-[1.7rem] font-semibold capitalize leading-[1.2] tracking-[.06em] sm:text-[2.125rem]"><a href="{{ route('tours.show', $t->slug) }}" class="after:absolute after:inset-0">{{ $t->name }}</a></h3>
                 <p class="mt-2 max-w-[22rem] text-[1rem] leading-[1.3]">{{ $cardText[$slug] }}</p>
-                <p class="mt-2 flex items-center gap-3 text-[0.875rem]"><span>More Info</span><span class="text-brand-gold" aria-hidden="true">★★★★★</span></p>
+                <p class="mt-2 flex items-center gap-3 text-[0.875rem]"><span>More Info</span><span class="text-white" aria-hidden="true">★★★★★</span></p>
                 <button type="button" class="btn btn-outline-light btn-sm relative z-10 mt-4 w-fit" data-title="Get a quote: {{ $t->name }}" data-prefill="Interested in: {{ $t->name }}." @click="$store.modal.show({form:'package_quote', ...$el.dataset})">Get a Quote</button>
             </article>
         @endforeach
