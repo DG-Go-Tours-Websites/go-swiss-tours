@@ -1,6 +1,6 @@
 @php
     // Header copied from goswisstours.com: logo and menu (Home, Self Drive, Chauffeur Driven, Coach Tours, Rail Tours, FAQS,
-    // About Us, Contact Us). Each tour type has a pale-blue mega menu of its packages (photo cards, as on the source).
+    // About Us). Each tour type and About Us has a full-width cream mega menu laid out like the source (see the panels below).
     $m = fn (?string $stem) => $stem && str_starts_with($stem, 'media/') ? $stem : ($stem ? \App\Models\Media::byStem($stem)?->path : null);
     $menus = \Illuminate\Support\Facades\Cache::remember('header.menus.v1', 300, function () {
         $menus = [];
@@ -20,8 +20,15 @@
         ['Why Us', url('/why-us'), 'gst-mega-whyus', 'Hear from travelers whose ordinary trips became extraordinary experiences — all thanks to choosing the right travel company.'],
         ['Meet Our Team', route('team'), 'gst-mega-team', 'Behind every unforgettable journey is a passionate team. Get to know the travel experts who turn your trip into a once-in-a-lifetime experience.'],
         ['Testimonials', route('testimonials'), 'gst-mega-testimonial', 'Hear from travelers whose ordinary trips became extraordinary experiences — all thanks to choosing the right travel company.'],
-        ['Blog', route('blog.index'), 'gst-mega-blog', 'From insider tips to inspiring stories, our blog is your gateway to unforgettable travel. Discover how the right planning makes all the difference.'],
+        ['Blogs', route('blog.index'), 'gst-mega-blog', 'From insider tips to inspiring stories, our blog is your gateway to unforgettable travel. Discover how the right planning makes all the difference.'],
     ]];
+    // Mega menu panels copied from goswisstours.com: left photo card (title, text) and the heading over the package list.
+    $panels = [
+        'self' => ['gst-mega-self', 'Discover Switzerland Your Way', 'Explore alpine roads, scenic passes, and lakeside towns with expertly planned self-drive itineraries — freedom without the planning stress.', 'Discover Even More of Switzerland on Our Self-Drive Tours'],
+        'chauffeur' => ['gst-mega-chauffeur', 'Travel Switzerland in Comfort', 'Explore alpine landscapes, elegant cities, and lakeside towns with a professional private driver — seamless travel without the stress.', 'Discover Even More of Switzerland on Our Private Chauffeur Tours'],
+        'coach' => ['gst-mega-coach', 'Explore Switzerland with Ease', 'Experience alpine scenery, lakeside towns, and historic cities aboard comfortable, modern coaches — seamless travel without the logistics.', 'Discover Even More of Switzerland on Our Coach Tours'],
+        'rail' => ['gst-mega-rail', 'Journey Through Switzerland by Rail', 'See breathtaking Alps, charming villages, and iconic routes aboard Switzerland’s legendary trains, with every journey thoughtfully planned.', 'Experience Switzerland’s Most Scenic Rail Routes'],
+    ];
     $logo = \App\Models\Media::forPath($site['logo'] ?? null);
     // White wordmark for the transparent header over the home hero (an uploaded logo, Site settings, is shown as uploaded).
     $logoSrc = $logo ? $logo->url(min(480, max($logo->widths))) : asset('images/site/logo-white.png').'?v='.@filemtime(public_path('images/site/logo-white.png'));
@@ -35,18 +42,18 @@
     $phoneDisplay = $site['phone_display'] ?: $phone;
 @endphp
 <header class="{{ $solid ? 'sticky' : 'fixed inset-x-0' }} top-0 z-40 transition-colors duration-300"
-        x-data="{ mobile: false, menu: null, scrolled: {{ $solid ? 'true' : 'false' }},
+        x-data="{ mobile: false, menu: null, scrolled: {{ $solid ? 'true' : 'false' }}, get bar() { return this.scrolled || this.mobile || this.menu !== null },
                   hover(name) { if (window.matchMedia('(hover: hover)').matches) this.menu = name } }"
         @keydown.escape="mobile = false; menu = null" @click.outside="menu = null"
         @if(! $solid) x-init="scrolled = window.scrollY > 24" @scroll.window.passive="scrolled = window.scrollY > 24" @endif
-        :class="{{ $light ? "'bg-[#f7f8fa]'" : "scrolled || mobile ? 'bg-[#fdfaf5] shadow-[1px_2px_5px_rgb(0_0_0/.15)]' : 'bg-transparent'" }}">
+        :class="{{ $light ? "'bg-[#f7f8fa]'" : "bar ? 'bg-[#fdfaf5] shadow-[1px_2px_5px_rgb(0_0_0/.15)]' : 'bg-transparent'" }}">
     {{-- Home (transparent over the hero): white logo and menu at the top; after scrolling the bar turns cream (#fdfaf5, the source's
          sticky header) with the coloured logo and navy menu. Light pages: always #f7f8fa, coloured logo, navy menu. --}}
     <div class="container-x flex items-center justify-between gap-4 xl:px-[45px] {{ $light ? 'text-brand-navy' : 'text-white' }} transition-[padding,color] duration-300"
-         :class="[scrolled || mobile ? 'py-2 lg:py-3' : 'py-3'{{ $light ? '' : ", scrolled || mobile ? '!text-brand-navy' : ''" }}]">
+         :class="[bar ? 'py-2 lg:py-3' : 'py-3'{{ $light ? '' : ", bar ? '!text-brand-navy' : ''" }}]">
         <a href="{{ route('home') }}" class="shrink-0" aria-label="{{ $site['brand_name'] }}">
-            <img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="h-11 w-auto lg:h-[4.5rem]" @unless($light) :class="(scrolled || mobile) && 'hidden'" @endunless>
-            @unless($light)<img src="{{ $logoColour }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="hidden h-11 w-auto lg:h-[4.5rem]" :class="(scrolled || mobile) && '!block'">@endunless
+            <img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="h-11 w-auto lg:h-[4.5rem]" @unless($light) :class="(bar) && 'hidden'" @endunless>
+            @unless($light)<img src="{{ $logoColour }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="hidden h-11 w-auto lg:h-[4.5rem]" :class="(bar) && '!block'">@endunless
         </a>
 
         <nav class="hidden lg:flex items-center whitespace-nowrap font-[family-name:var(--font-nav)] text-[0.75rem] font-medium uppercase xl:text-[0.9375rem]" aria-label="Main">
@@ -54,26 +61,54 @@
             @foreach($menus as $key => [$label, $href, $cards])
                 @if($key === 'about')<a href="{{ route('faqs') }}" class="px-2 py-2 hover:text-brand-red aria-[current=page]:text-brand-red xl:px-[15px]" @if(request()->routeIs('faqs')) aria-current="page" @endif>FAQS</a>@endif
                 <div @mouseenter="hover('{{ $key }}')" @mouseleave="menu === '{{ $key }}' && (menu = null)">
-                    <span class="inline-flex items-center" :class="menu === '{{ $key }}' && 'text-brand-red'">
+                    <span class="inline-flex items-center">
                         <a href="{{ $href }}" class="py-2 pl-2 pr-1 hover:text-brand-red xl:pl-[15px]">{{ $label }}</a>
                         <button type="button" class="py-2 pr-2 xl:pr-[15px]" :aria-expanded="menu === '{{ $key }}'" aria-controls="mega-{{ $key }}" aria-label="Show the {{ $label }} menu"
                                 @click="menu = menu === '{{ $key }}' ? null : '{{ $key }}'">
-                            <span class="inline-flex transition" :class="menu === '{{ $key }}' && 'rotate-180'"><svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 7h18l-9 11Z"/></svg></span>
+                            <span class="inline-flex transition-colors" :class="menu === '{{ $key }}' && 'text-brand-red'"><svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 7h18l-9 11Z"/></svg></span>
                         </button>
                     </span>
                     <div id="mega-{{ $key }}" x-show="menu === '{{ $key }}'" x-cloak x-transition.opacity.duration.200ms
                          class="absolute inset-x-0 top-full whitespace-normal before:absolute before:inset-x-0 before:-top-4 before:h-4">
-                        <div class="container-x">
-                            <div class="grid gap-6 bg-[#d3e6f4] p-6 text-brand-navy shadow-2xl" style="grid-template-columns: repeat({{ max(2, min(4, count($cards))) }}, minmax(0, 1fr))">
-                                @foreach($cards as [$title, $url, $stem, $text])
-                                    <a href="{{ $url }}" class="group block min-w-0" @click="menu = null">
-                                        <span class="block aspect-[16/9] overflow-hidden bg-brand-sky">
-                                            @if($p = $m($stem))<x-picture :path="$p" sizes="24rem" class="h-full w-full object-cover transition duration-700 group-hover:scale-105"/>@endif
-                                        </span>
-                                        <span class="mt-3 block text-lg font-semibold text-brand-blue group-hover:text-brand-red">{{ $title }}</span>
-                                        <span class="mt-1 block text-[0.8rem] leading-snug text-ink-soft">{{ $text }}</span>
-                                    </a>
-                                @endforeach
+                        {{-- Full-width cream panel as on goswisstours.com. Tour types: photo card left, heading + two columns of
+                             packages (red diamond bullets) + "View More Packages" right. About Us: four photo cards. --}}
+                        <div class="bg-[#f7f2eb] font-sans normal-case shadow-[0_8px_16px_rgb(0_0_0/.08)]">
+                            <div class="container-x xl:px-[45px]">
+                                @if($key === 'about')
+                                    <div class="grid grid-cols-4">
+                                        @foreach($cards as [$title, $url, $stem, $text])
+                                            <a href="{{ $url }}" class="group block p-5" @click="menu = null">
+                                                <span class="block aspect-[283/150] overflow-hidden bg-brand-sky">
+                                                    @if($p = $m($stem))<x-picture :path="$p" sizes="18rem" class="h-full w-full object-cover transition duration-500 group-hover:scale-105"/>@endif
+                                                </span>
+                                                <span class="mt-5 block font-display text-[18px] font-semibold uppercase leading-6 tracking-[1px] text-brand-navy group-hover:text-brand-red">{{ $title }}</span>
+                                                <span class="mt-5 block text-[16px] font-light leading-[1.3] tracking-normal text-[#363636]">{{ $text }}</span>
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    @php [$pStem, $pTitle, $pText, $pHeading] = $panels[$key]; @endphp
+                                    <div class="grid grid-cols-[minmax(0,381px)_minmax(0,1fr)] gap-10">
+                                        <a href="{{ $href }}" class="group block p-5" @click="menu = null">
+                                            <span class="block aspect-[341/200] overflow-hidden bg-brand-sky">
+                                                @if($p = $m($pStem))<x-picture :path="$p" sizes="22rem" class="h-full w-full object-cover transition duration-500 group-hover:scale-105"/>@endif
+                                            </span>
+                                            <span class="mt-5 block font-display text-[18px] font-semibold uppercase leading-6 tracking-[1px] text-brand-navy group-hover:text-brand-red">{{ $pTitle }}</span>
+                                            <span class="mt-5 block text-[16px] leading-[1.3] tracking-normal text-[#363636]">{{ $pText }}</span>
+                                        </a>
+                                        <div class="py-5">
+                                            <p class="font-display text-[26px] font-semibold leading-[26px] tracking-[1px] text-brand-navy">{{ $pHeading }}</p>
+                                            <ul class="mt-6 grid grid-cols-2 gap-x-8 gap-y-[23px]">
+                                                @foreach($cards as [$title, $url])
+                                                    <li><a href="{{ $url }}" class="group/pkg block text-[15px] leading-[18px] tracking-[1px] text-[#363636] hover:text-brand-red" @click="menu = null">
+                                                        <svg class="mr-2 inline-block size-[14px] -translate-y-px text-brand-red" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path d="M8 1.5 14.5 8 8 14.5 1.5 8Z"/><path d="M8 5 11 8 8 11 5 8Z" fill="currentColor" stroke="none"/></svg>{{ $title }}
+                                                    </a></li>
+                                                @endforeach
+                                            </ul>
+                                            <p class="mt-6 text-right"><a href="{{ $href }}" class="inline-flex items-center gap-1.5 font-[family-name:var(--font-nav)] text-[15px] font-medium text-[#363636] hover:text-brand-red" @click="menu = null">View More Packages <span aria-hidden="true">⟶</span></a></p>
+                                        </div>
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </div>
