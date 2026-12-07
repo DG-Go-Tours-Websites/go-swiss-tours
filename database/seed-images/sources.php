@@ -19,6 +19,7 @@ return [
     'gst-row-chauffeur' => ['2026/07/chauffeur-driven-6a5dd91a0c040.webp', 'A chauffeur-driven van on an alpine road, Chauffeur Driven Packages'],
     'gst-row-coach' => ['2026/07/coach-bus-6a5dd91a0c124.webp', 'A Swiss post bus in green hills, Coach Tours Packages'],
     'gst-band-adventure' => ['2025/09/bg.webp', 'Swiss mountain landscape behind the Embark on Your Next Adventure section'],
+    'gst-embark' => ['2025/09/why-us-.webp', 'A red mountain train in a green alpine valley, behind the home Embark on Your Next Adventure section'],
     'gst-why' => ['2025/09/untitled-design-55-6a393fd0423bb.webp', 'A Swiss lakeside town with a church tower, for Why Choose Go Swiss Tours'],
     'hero-about' => ['2026/02/hero-image-12.webp', 'Swiss Alps, About Us page header'],
     'hero-contact' => ['2026/03/hero-image-17.webp', 'Swiss village above a lake, Contact Us page header'],

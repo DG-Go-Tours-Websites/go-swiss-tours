@@ -25,7 +25,6 @@
     $places = [['place-st-moritz', 'St. Moritz'], ['place-lucerne', 'Lucerne'], ['place-zermatt', 'Matterhorn, Zermatt'], ['place-jungfrau', 'Jungfraubahn, Jungfrau'], ['place-wengen', 'Wengen'], ['place-montreux', 'Lake Geneva, Montreux'], ['place-bern', 'Bern Old Town']];
     $ticker = $packages->take(6)->pluck('title')->all();
     $about = $media('gst-about-1');
-    $banner = $media('gst-band-adventure');
 @endphp
 
 @if($hero)
@@ -174,11 +173,23 @@
     </section>
 @endforeach
 
-{{-- 8. QUOTE BANNER over a photo --}}
-<section class="relative isolate flex min-h-[22rem] items-end justify-center overflow-hidden bg-[#9fabb4] pb-14 pt-24 md:min-h-[32rem]" aria-label="Get a quote">
-    @if($banner)<x-picture :path="$banner->path" alt="" sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover"/>@endif
-    <span class="absolute inset-0 -z-10 bg-[#9fabb4]/90" aria-hidden="true"></span>
-    <button type="button" class="btn btn-white btn-lg" @click="$store.modal.show()">Get Quote Now!</button>
+{{-- 8. EMBARK ON YOUR NEXT ADVENTURE, as on goswisstours.com: train photo (gst-embark) under a 41% navy layer, price-tag icon,
+     title, four outlined counters (numbers count up, data-count-to) and a white Get Quote Now! button --}}
+@php $embark = $media('gst-embark'); @endphp
+<section class="relative isolate overflow-hidden bg-[#183448] px-4 pb-20 pt-16 text-center text-white lg:pb-[128px] lg:pt-[120px]" aria-labelledby="embark-title">
+    @if($embark)<x-picture :path="$embark->path" sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover"/>@endif
+    <span class="absolute inset-0 -z-10 bg-[#183448]/[.41]" aria-hidden="true"></span>
+    <img src="{{ asset('images/site/embark-tag.png') }}" alt="" width="114" height="142" loading="lazy" class="mx-auto h-[100px] w-auto lg:h-[142px]">
+    <h2 id="embark-title" class="mx-auto mt-10 max-w-[56rem] text-[1.75rem] font-semibold leading-[1.3] tracking-[.1em] text-[#fdfaf5] [text-shadow:0_0_10px_rgb(0_0_0/.3)] lg:text-[2.8125rem]">Embark on Your Next Adventure <span class="sm:block">Book Your Dream Tour Today!</span></h2>
+    <dl class="mx-auto mt-10 grid max-w-[44rem] grid-cols-2 gap-5 lg:mt-[50px] lg:flex lg:max-w-none lg:justify-center">
+        @foreach([[214, 'Swiss Locations'], [149, 'Personalized Tours'], [12, 'Personal Advisors'], [7, 'Days Support']] as [$n, $l])
+            <div class="flex flex-col-reverse items-center justify-start gap-5 border-2 border-white px-2 py-[30px] lg:h-[176px] lg:w-[174px]">
+                <dt class="flex flex-col items-center font-[family-name:var(--font-ui)] text-[1rem] uppercase leading-[1.2] tracking-[.06em] lg:text-[1.125rem]">@foreach(explode(' ', $l) as $w)<span class="whitespace-nowrap">{{ $w }}</span>@endforeach</dt>
+                <dd class="font-[family-name:var(--font-ui)] text-[3.0625rem] font-medium leading-none tracking-[1px]" data-count-to="{{ $n }}">{{ $n }}</dd>
+            </div>
+        @endforeach
+    </dl>
+    <button type="button" class="btn btn-white mt-8 min-h-[64px] min-w-[318px] !p-5 !text-[1.5rem] !tracking-normal max-sm:min-w-0" @click="$store.modal.show()">Get Quote Now!</button>
 </section>
 
 {{-- 9. GALLERY --}}
