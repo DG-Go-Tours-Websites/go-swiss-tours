@@ -16,11 +16,11 @@
         'rail-tours' => 'Ride Switzerland’s iconic scenic railways.',
     ];
     $cardImg = ['self-drive' => 'gst-type-self-drive', 'chauffeur-driven' => 'gst-type-chauffeur', 'coach-tours' => 'gst-type-coach', 'rail-tours' => 'gst-type-rail'];
+    // package rows, as on the source home page (no rail row there): tour type, tagline, tile title, tile photo stem, tile icon
     $rows = [
-        ['self-drive', 'Enjoy Freedom & Flexibility', 'Self-Drive Tours Packages'],
-        ['chauffeur-driven', 'Enjoy Comfort & Luxury', 'Chauffeur Driven Packages'],
-        ['coach-tours', 'Relax & Explore with Others', 'Coach Tours Packages'],
-        ['rail-tours', 'Ride the Scenic Railways', 'Rail Tours Packages'],
+        ['self-drive', 'Enjoy Freedom & Flexibility', 'Self-Drive Tours Packages', 'gst-row-self', 'row-icon-self.webp'],
+        ['chauffeur-driven', 'Enjoy Comfort & Luxury', 'Chauffeur Driven Packages', 'gst-row-chauffeur', 'row-icon-chauffeur.webp'],
+        ['coach-tours', 'Relax & Explore with Others', 'Coach Tours Packages', 'gst-row-coach', 'row-icon-coach.webp'],
     ];
     $places = [['place-st-moritz', 'St. Moritz'], ['place-lucerne', 'Lucerne'], ['place-zermatt', 'Matterhorn, Zermatt'], ['place-jungfrau', 'Jungfraubahn, Jungfrau'], ['place-wengen', 'Wengen'], ['place-montreux', 'Lake Geneva, Montreux'], ['place-bern', 'Bern Old Town']];
     $ticker = $packages->take(6)->pluck('title')->all();
@@ -134,32 +134,45 @@
 {{-- 6. WHY CHOOSE --}}
 @include('partials.gst.why-choose')
 
-{{-- 7. PACKAGE ROWS per tour type: dark title tile + white cards --}}
-<section class="bg-[#f8f7f0] py-14 lg:py-24" aria-labelledby="tours-title">
+{{-- 7. PACKAGE ROWS per tour type, as on goswisstours.com: one band per tour type (#f8f7f0 / #fcfbf8 / #f8f7f0), a tall photo tile
+     (icon, title, tagline over a dark gradient; on the right in the chauffeur row) next to a 2-up card slider ([data-gst-slider] in app.js:
+     grey chevrons outside the cards, dash pagination, loops, autoplays every 5 s). One card per view below lg; no arrows on phones. --}}
+<section class="bg-[#f8f7f0] pt-14 lg:pt-[90px]" aria-labelledby="tours-title">
     <div class="container-x">
         <p class="gst-eyebrow">Discover Switzerland in Style</p>
         <h2 id="tours-title" class="gst-h2 mt-4">Top All-Inclusive Switzerland Tours You’ll Love</h2>
-        <p class="mt-5 max-w-2xl text-[1.125rem] leading-[1.8] tracking-[.03em] text-ink-soft">Our Switzerland packages include curated stays, seamless transport, and must-see experiences — combining comfort, convenience, and stunning alpine scenery.</p>
+        <p class="mt-5 max-w-[44rem] text-[1.125rem] leading-[1.8] tracking-[.03em] text-ink-soft">Our Switzerland packages include curated stays, seamless transport, and must-see experiences — combining comfort, convenience, and stunning alpine scenery.</p>
     </div>
-    @foreach($rows as [$slug, $tagline, $label])
-        @php $list = $byType[$slug] ?? collect(); $tphoto = $media($cardImg[$slug]); @endphp
-        @continue($list->isEmpty())
-        <div class="container-x mt-12 grid gap-4 lg:grid-cols-[18rem_1fr]">
-            <div class="relative isolate flex min-h-[16rem] flex-col items-center justify-end overflow-hidden px-6 pb-8 text-center text-white lg:min-h-0">
-                @if($tphoto)<x-picture :path="$tphoto->path" sizes="20rem" class="absolute inset-0 -z-20 h-full w-full object-cover grayscale"/>@endif
-                <span class="absolute inset-0 -z-10 bg-brand-navy-dark/55"></span>
-                <x-icon :name="$cardIcons[$slug]" class="size-10" style="stroke-width:1.2"/>
-                <h3 class="mt-3 text-[1.7rem] font-medium leading-[1.3] tracking-[.1em] lg:text-[2.5rem]">{{ $label }}</h3>
-                <p class="mt-3 font-[family-name:var(--font-ui)] text-[1.1rem] leading-[1.1] tracking-[.06em] lg:text-[1.375rem]">{{ $tagline }}</p>
+</section>
+@foreach($rows as $r => [$slug, $tagline, $label, $rowPhoto, $rowIcon])
+    @php $list = ($byType[$slug] ?? collect())->take(6); $tphoto = $media($rowPhoto); $right = $r === 1; @endphp
+    @continue($list->isEmpty())
+    <section @class(['pb-14 lg:pb-[90px]', 'bg-[#fcfbf8] pt-14 lg:pt-[120px]' => $r % 2 === 1, 'bg-[#f8f7f0]' => $r % 2 === 0, 'pt-10 lg:pt-[76px]' => $r === 0, 'pt-14 lg:pt-[120px]' => $r > 0 && $r % 2 === 0]) aria-label="{{ $label }}">
+        <div class="container-x grid gap-8 lg:gap-5 {{ $right ? 'lg:grid-cols-[1fr_33%]' : 'lg:grid-cols-[33%_1fr]' }}">
+            <div @class(['relative isolate flex min-h-[26rem] flex-col items-center justify-end overflow-hidden p-[25px] text-center text-white', 'lg:order-2' => $right])>
+                @if($tphoto)<x-picture :path="$tphoto->path" sizes="(min-width: 1024px) 27rem, 100vw" @class(['absolute inset-0 -z-20 h-full w-full object-cover', 'object-right' => $right])/>@endif
+                <span class="absolute inset-0 -z-10 bg-[linear-gradient(rgb(75_75_75/0)_35%,rgb(63_60_61)_81%)] opacity-[.76]" aria-hidden="true"></span>
+                <img src="{{ asset('images/site/'.$rowIcon) }}" alt="" width="64" height="64" loading="lazy" class="size-16">
+                <h3 class="mt-5 text-[2rem] font-medium leading-[1.3] tracking-[4px] text-white lg:text-[2.5rem]">{{ $label }}</h3>
+                <p class="mt-5 font-[family-name:var(--font-ui)] text-[1.25rem] leading-[1.1] tracking-[.06em] lg:text-[1.375rem]">{{ $tagline }}</p>
             </div>
-            <div data-carousel="all" class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                @foreach($list as $p)
-                    <x-gst-package-card :package="$p" class="w-[80%] shrink-0 snap-start sm:w-[calc(50%-0.5rem)] xl:w-[calc(33.333%-0.7rem)]"/>
-                @endforeach
+            <div class="relative min-w-0 md:px-[15px]" data-gst-slider>
+                <div data-track class="flex snap-x snap-mandatory items-start gap-[30px] overflow-x-auto pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    @foreach($list as $p)
+                        <x-gst-package-card :package="$p" class="w-full shrink-0 snap-start lg:w-[calc(50%-15px)]"/>
+                    @endforeach
+                </div>
+                @if($list->count() > 1)
+                    <button type="button" data-prev aria-label="Previous {{ strtolower($label) }}" class="absolute -left-[24px] top-[279px] hidden h-[52px] w-8 place-items-center text-[#7f858d] transition hover:text-brand-navy md:grid"><svg viewBox="0 0 22 42" class="h-[42px] w-[22px]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 2 3 21l16 19"/></svg></button>
+                    <button type="button" data-next aria-label="Next {{ strtolower($label) }}" class="absolute -right-[24px] top-[279px] hidden h-[52px] w-8 place-items-center text-[#7f858d] transition hover:text-brand-navy md:grid"><svg viewBox="0 0 22 42" class="h-[42px] w-[22px]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 2 16 19L3 40"/></svg></button>
+                    <div data-dots class="mt-1 flex justify-center gap-3" aria-hidden="true">
+                        @foreach($list as $i => $p)<span @class(['h-2.5 w-5 bg-[#7f858d] transition-opacity md:h-1.5 md:w-[82px]', 'opacity-25' => $i > 0])></span>@endforeach
+                    </div>
+                @endif
             </div>
         </div>
-    @endforeach
-</section>
+    </section>
+@endforeach
 
 {{-- 8. QUOTE BANNER over a photo --}}
 <section class="relative isolate flex min-h-[22rem] items-end justify-center overflow-hidden bg-[#9fabb4] pb-14 pt-24 md:min-h-[32rem]" aria-label="Get a quote">

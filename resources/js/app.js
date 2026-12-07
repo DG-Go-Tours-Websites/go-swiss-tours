@@ -273,6 +273,55 @@ function initCarousels() {
 }
 document.addEventListener('DOMContentLoaded', initCarousels);
 
+/* ------------------------------------------------------------------
+ | Home package rows ([data-gst-slider], as goswisstours.com's loop carousels):
+ | [data-track] snap-scrolls the cards, [data-prev]/[data-next] step one card
+ | and wrap around, [data-dots] has one dash per card (the first visible card is
+ | lit). Autoplays every 5 s while on screen; stops on hover/focus and for good
+ | once someone uses it; never for reduced motion.
+ * ------------------------------------------------------------------ */
+function initGstSliders() {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('[data-gst-slider]').forEach((root) => {
+        const track = root.querySelector('[data-track]');
+        const cards = [...track.children];
+        const dots = [...(root.querySelector('[data-dots]')?.children ?? [])];
+        if (cards.length < 2) return;
+        const step = () => (cards[1].offsetLeft - cards[0].offsetLeft) || 1;
+        const atEnd = () => track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+        let cur = 0, aimed = null;
+        const paint = () => dots.forEach((d, i) => d.classList.toggle('opacity-25', i !== cur));
+        const go = (i) => {
+            const n = cards.length;
+            cur = ((i % n) + n) % n;
+            aimed = cur;
+            track.scrollTo({ left: Math.min(cards[cur].offsetLeft - cards[0].offsetLeft, track.scrollWidth - track.clientWidth), behavior: still ? 'auto' : 'smooth' });
+            paint();
+        };
+        // a card that cannot reach the left edge (last ones) still lights its own dash when it was asked for
+        track.addEventListener('scroll', () => requestAnimationFrame(() => {
+            const i = Math.round(track.scrollLeft / step());
+            if (aimed !== null && (aimed === i || (atEnd() && aimed > i))) return;
+            aimed = null; cur = Math.min(cards.length - 1, i); paint();
+        }), { passive: true });
+        // wrap: "next" on the last position goes back to the first card, "prev" on the first goes to the last
+        const next = () => go(atEnd() ? 0 : cur + 1);
+        let stopped = still, paused = false, seen = false;
+        const stop = () => { stopped = true; };
+        root.querySelector('[data-next]')?.addEventListener('click', () => { stop(); next(); });
+        root.querySelector('[data-prev]')?.addEventListener('click', () => { stop(); go(track.scrollLeft <= 4 ? cards.length - 1 : cur - 1); });
+        dots.forEach((d, i) => d.addEventListener('click', () => { stop(); go(i); }));
+        ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((e) => track.addEventListener(e, stop, { passive: true }));
+        root.addEventListener('mouseenter', () => { paused = true; });
+        root.addEventListener('mouseleave', () => { paused = false; });
+        root.addEventListener('focusin', () => { paused = true; });
+        root.addEventListener('focusout', () => { paused = false; });
+        new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0.4 }).observe(root);
+        setInterval(() => { if (!stopped && !paused && seen && !document.hidden) next(); }, 5000);
+    });
+}
+document.addEventListener('DOMContentLoaded', initGstSliders);
+
 /** Mouse drag-to-scroll for [data-drag-scroll] rows (touch already scrolls natively). */
 function initDragScroll() {
     document.querySelectorAll('[data-drag-scroll]').forEach((el) => {

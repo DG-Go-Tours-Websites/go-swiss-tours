@@ -72,6 +72,33 @@
         "license_url": ""
     },
     {
+        "slug": "gst-row-self",
+        "type": "owner",
+        "title": "self-drive-6a5dd91b01111.webp",
+        "page": "https://goswisstours.com/wp-content/uploads/2026/07/self-drive-6a5dd91b01111.webp",
+        "artist": "Go Swiss Tours",
+        "license": "Owned by Go Swiss Tours (used with the owner's confirmation)",
+        "license_url": ""
+    },
+    {
+        "slug": "gst-row-chauffeur",
+        "type": "owner",
+        "title": "chauffeur-driven-6a5dd91a0c040.webp",
+        "page": "https://goswisstours.com/wp-content/uploads/2026/07/chauffeur-driven-6a5dd91a0c040.webp",
+        "artist": "Go Swiss Tours",
+        "license": "Owned by Go Swiss Tours (used with the owner's confirmation)",
+        "license_url": ""
+    },
+    {
+        "slug": "gst-row-coach",
+        "type": "owner",
+        "title": "coach-bus-6a5dd91a0c124.webp",
+        "page": "https://goswisstours.com/wp-content/uploads/2026/07/coach-bus-6a5dd91a0c124.webp",
+        "artist": "Go Swiss Tours",
+        "license": "Owned by Go Swiss Tours (used with the owner's confirmation)",
+        "license_url": ""
+    },
+    {
         "slug": "gst-band-adventure",
         "type": "owner",
         "title": "bg.webp",
