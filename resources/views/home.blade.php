@@ -22,7 +22,6 @@
         ['chauffeur-driven', 'Enjoy Comfort & Luxury', 'Chauffeur Driven Packages', 'gst-row-chauffeur', 'row-icon-chauffeur.webp'],
         ['coach-tours', 'Relax & Explore with Others', 'Coach Tours Packages', 'gst-row-coach', 'row-icon-coach.webp'],
     ];
-    $places = [['place-st-moritz', 'St. Moritz'], ['place-lucerne', 'Lucerne'], ['place-zermatt', 'Matterhorn, Zermatt'], ['place-jungfrau', 'Jungfraubahn, Jungfrau'], ['place-wengen', 'Wengen'], ['place-montreux', 'Lake Geneva, Montreux'], ['place-bern', 'Bern Old Town']];
     $ticker = $packages->take(6)->pluck('title')->all();
     $about = $media('gst-about-1');
 @endphp
@@ -192,17 +191,45 @@
     <button type="button" class="btn btn-white mt-8 min-h-[64px] min-w-[318px] !p-5 !text-[1.5rem] !tracking-normal max-sm:min-w-0" @click="$store.modal.show()">Get Quote Now!</button>
 </section>
 
-{{-- 9. GALLERY --}}
-<section class="bg-[#fcfbf8] pt-14 lg:pt-20" aria-labelledby="places-title">
-    <div class="container-x max-w-3xl text-center">
-        <p class="gst-eyebrow">Gallery</p>
-        <h2 id="places-title" class="gst-h2 mt-4">The Essence of Switzerland</h2>
-        <p class="mt-5 text-[1.125rem] leading-[1.8] tracking-[.03em] text-ink-soft">Step into the beauty of Switzerland through our gallery. Each image captures alpine peaks, crystal-clear lakes, charming towns, and the unforgettable moments that make Switzerland truly special.</p>
-    </div>
-    <div class="bg-white pb-14 pt-4">
-        @include('partials.gst.marquee', ['items' => collect($places)->map(fn ($p) => [$media($p[0])?->path, $p[1]])->all()])
-    </div>
+{{-- 9. GALLERY, as on goswisstours.com: centred heading on #fcfbf8, then a full-width photo mosaic on white: five columns
+     (257 / 257 / 290 / 257 / 257 at 1440px, 20px gaps): St. Moritz | Lucerne over Lake Geneva | tall Matterhorn | Jungfrau over Bern | Wengen,
+     250px tiles (520px tall middle), captions over a navy fade. Two columns on phones and tablets. --}}
+<section class="bg-[#fcfbf8] px-4 pb-5 pt-14 text-center lg:pt-[90px]" aria-labelledby="places-title">
+    <p class="gst-eyebrow">Gallery</p>
+    <h2 id="places-title" class="gst-h2 mt-[25px]">The Essence of Switzerland</h2>
+    <p class="mx-auto mt-[30px] max-w-[52.5rem] text-[1.125rem] leading-[1.8] tracking-[.03em] text-ink-soft">Step into the beauty of Switzerland through our gallery. Each image captures alpine peaks, crystal-clear lakes, charming towns, and the unforgettable moments that make Switzerland truly special.</p>
 </section>
+@php
+    $tile = function (string $stem, string $label, string $class) use ($media) {
+        $m = $media($stem);
+        // landscape photos fill the tiles with object-cover, so ask for enough width for the tile height (the tall middle one most)
+        $sizes = str_contains($class, '520px') ? '(min-width: 1024px) 58rem, 100vw' : '(min-width: 1024px) 28rem, 60vw';
+
+        return compact('m', 'label', 'class', 'sizes');
+    };
+    $galleryCols = [
+        ['justify-center', [$tile('place-st-moritz', 'St. Moritz', 'h-56 lg:h-[250px]')]],
+        ['', [$tile('place-lucerne', 'Lucerne', 'h-56 lg:h-[250px]'), $tile('place-montreux', 'Lake Geneva, Montreux', 'h-56 lg:h-[250px]')]],
+        ['max-lg:col-span-2', [$tile('place-zermatt', 'Matterhorn, Zermatt', 'h-80 lg:h-[520px]')]],
+        ['', [$tile('place-jungfrau', 'Jungfraubahn, Jungfrau', 'h-56 lg:h-[250px]'), $tile('place-bern', 'Bern Old Town', 'h-56 lg:h-[250px]')]],
+        ['justify-center', [$tile('place-wengen', 'Wengen', 'h-56 lg:h-[250px]')]],
+    ];
+@endphp
+<div class="bg-white px-3 pb-5 pt-8 lg:px-5 lg:pt-[42px]">
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1.127fr_1fr_1fr] lg:gap-5">
+        @foreach($galleryCols as [$colClass, $tiles])
+            <div class="flex flex-col gap-3 lg:gap-5 {{ $colClass }}">
+                @foreach($tiles as $t)
+                    <figure class="relative isolate flex flex-col justify-end overflow-hidden p-5 {{ $t['class'] }}">
+                        @if($t['m'])<x-picture :path="$t['m']->path" :sizes="$t['sizes']" class="absolute inset-0 -z-20 h-full w-full object-cover"/>@endif
+                        <span class="absolute inset-0 -z-10 bg-[linear-gradient(rgb(255_255_255/0)_61%,rgb(34_43_82)_97%)] opacity-95" aria-hidden="true"></span>
+                        <figcaption class="font-display text-[1.125rem] font-medium leading-[1.2] tracking-[1px] text-white lg:text-[1.25rem]">{{ $t['label'] }}</figcaption>
+                    </figure>
+                @endforeach
+            </div>
+        @endforeach
+    </div>
+</div>
 
 {{-- 10-14. REVIEWS, TRAVEL MADE EASY, PARTNERS, ARTICLES, QUOTE BAND --}}
 @include('partials.gst.site-bottom')

@@ -45,7 +45,7 @@ return [
     'place-st-moritz' => ['2025/09/St.-Moritz-scaled.webp', 'St. Moritz and its lake in the Swiss Alps'],
     'place-zermatt' => ['2025/09/Matterhorn-Zermatt-1.webp', 'The Matterhorn above Zermatt'],
     'place-lucerne' => ['2025/09/Lucerne-1.webp', 'Lucerne and Lake Lucerne'],
-    'place-montreux' => ['2025/09/Lake-Geneva-Montreux-1.webp', 'Lake Geneva at Montreux'],
+    'place-montreux' => ['2025/09/lake-geneva-montreux-6a5ddc5a8f3b0.webp', 'Lake Geneva at Montreux'],
     'place-jungfrau' => ['2025/09/Jungfraubahn-Jungfrau.webp', 'The Jungfraubahn railway in the Jungfrau region'],
     'place-bern' => ['2025/09/Bern-Old-Town.webp', 'The old town of Bern'],
     'place-wengen' => ['2025/09/wengen-switzerland-6a5ddc5a8f41f.webp', 'Wengen in the Bernese Oberland'],
