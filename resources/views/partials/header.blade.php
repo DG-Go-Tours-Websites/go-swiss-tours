@@ -42,7 +42,7 @@
         :class="{{ $light ? "'bg-[#f7f8fa]'" : "scrolled || mobile ? 'bg-[#fdfaf5] shadow-[1px_2px_5px_rgb(0_0_0/.15)]' : 'bg-transparent'" }}">
     {{-- Home (transparent over the hero): white logo and menu at the top; after scrolling the bar turns cream (#fdfaf5, the source's
          sticky header) with the coloured logo and navy menu. Light pages: always #f7f8fa, coloured logo, navy menu. --}}
-    <div class="container-x flex items-center justify-between gap-4 {{ $light ? 'text-brand-navy' : 'text-white' }} transition-[padding,color] duration-300"
+    <div class="container-x flex items-center justify-between gap-4 xl:px-[45px] {{ $light ? 'text-brand-navy' : 'text-white' }} transition-[padding,color] duration-300"
          :class="[scrolled || mobile ? 'py-2 lg:py-3' : 'py-3'{{ $light ? '' : ", scrolled || mobile ? '!text-brand-navy' : ''" }}]">
         <a href="{{ route('home') }}" class="shrink-0" aria-label="{{ $site['brand_name'] }}">
             <img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="h-11 w-auto lg:h-[4.5rem]" @unless($light) :class="(scrolled || mobile) && 'hidden'" @endunless>
@@ -58,7 +58,7 @@
                         <a href="{{ $href }}" class="py-2 pl-2 pr-1 hover:text-brand-red xl:pl-[15px]">{{ $label }}</a>
                         <button type="button" class="py-2 pr-2 xl:pr-[15px]" :aria-expanded="menu === '{{ $key }}'" aria-controls="mega-{{ $key }}" aria-label="Show the {{ $label }} menu"
                                 @click="menu = menu === '{{ $key }}' ? null : '{{ $key }}'">
-                            <span class="inline-flex transition" :class="menu === '{{ $key }}' && 'rotate-180'"><x-icon name="chevron-down" class="size-4"/></span>
+                            <span class="inline-flex transition" :class="menu === '{{ $key }}' && 'rotate-180'"><svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 7h18l-9 11Z"/></svg></span>
                         </button>
                     </span>
                     <div id="mega-{{ $key }}" x-show="menu === '{{ $key }}'" x-cloak x-transition.opacity.duration.200ms
