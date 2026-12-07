@@ -9,7 +9,7 @@
 @if($testimonials->isNotEmpty())
 @php $reviewsPhoto = $reviewsLight ? null : \App\Models\Media::byStem('gst-reviews'); @endphp
 {{-- Dark variant as on goswisstours.com: photo (gst-reviews) under a #253667 overlay at 63% --}}
-<section class="{{ $reviewsLight ? 'bg-[#f8f7f0] text-ink' : 'relative isolate overflow-hidden bg-[#253667] text-white' }} py-14 lg:py-20" aria-labelledby="reviews-title">
+<section class="{{ $reviewsLight ? 'bg-[#f8f7f0] text-ink lg:py-20' : 'relative isolate overflow-hidden bg-[#253667] text-white lg:pb-[126px] lg:pt-[100px]' }} py-14" aria-labelledby="reviews-title">
     @if($reviewsPhoto)<x-picture :path="$reviewsPhoto->path" alt="" sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover"/>@endif
     @unless($reviewsLight)<span class="absolute inset-0 -z-10 bg-[#253667]/[.63]" aria-hidden="true"></span>@endunless
     <div class="container-x">
@@ -17,18 +17,27 @@
             <p class="gst-eyebrow {{ $reviewsLight ? '' : 'on-dark' }}">Journey Highlights</p>
             <h2 id="reviews-title" class="gst-h2 mx-auto mt-4 max-w-3xl {{ $reviewsLight ? '' : '!text-white' }}">What Travelers Are Saying About Our Tours</h2>
         </div>
-        <div data-carousel="md" data-carousel-light class="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+        <div data-carousel="md" data-carousel-light class="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:gap-[30px] md:overflow-visible md:px-0 lg:mt-[50px]">
+            {{-- review card as on goswisstours.com: white, 30px padding, five #fec42d stars, Lato 16px text, then round photo,
+                 Gilda name + small source line (the source's fixed "3 days ago" is not copied) and the colour Google "G" --}}
             @foreach($testimonials->take(3) as $r)
-                <figure class="flex w-[85%] shrink-0 snap-center flex-col justify-between bg-white p-5 text-ink shadow-sm md:w-auto">
-                    <div><span class="text-[0.8rem] text-brand-gold" aria-label="5 stars">★★★★★</span>
-                        @php $quote = trim($r->quote, '“”" '); @endphp
-                        <x-review-text :text="$quote" bp="md" class="mt-3 text-[1rem] leading-[1.8] tracking-[.03em]"/></div>
-                    <figcaption class="mt-5 flex items-center justify-between gap-3">
-                        <span class="flex items-center gap-3">
-                            @if($r->photo)<x-picture :path="$r->photo" alt="" sizes="3rem" class="size-10 rounded-full object-cover"/>@else<span class="grid size-10 place-items-center rounded-full bg-brand-sky text-sm font-bold text-brand-navy">{{ mb_substr($r->name, 0, 1) }}</span>@endif
-                            <span class="text-[1rem] font-semibold tracking-[.03em]">{{ $r->name }}</span>
+                <figure class="flex w-[85%] shrink-0 snap-center flex-col justify-between bg-white p-[30px] text-ink md:w-auto">
+                    <div>
+                        <span class="flex gap-[5px] text-[#fec42d]" role="img" aria-label="5 out of 5 stars">
+                            @for($s = 0; $s < 5; $s++)<svg viewBox="0 0 576 512" class="h-[21px] w-[18px]" fill="currentColor" aria-hidden="true"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"/></svg>@endfor
                         </span>
-                        <span class="text-2xl font-bold text-[#4285f4]" aria-label="Google review">G</span>
+                        @php $quote = trim($r->quote, '“”" '); @endphp
+                        <x-review-text :text="$quote" bp="md" class="mt-5 text-[1rem] leading-[1.8] tracking-[.03em] text-ink"/>
+                    </div>
+                    <figcaption class="mt-[34px] flex items-center justify-between gap-4">
+                        <span class="flex items-center gap-5">
+                            @if($r->photo)<x-picture :path="$r->photo" alt="" sizes="58px" class="h-14 w-[58px] shrink-0 rounded-full object-cover"/>@else<span class="grid h-14 w-[58px] shrink-0 place-items-center rounded-full bg-brand-sky text-lg font-bold text-brand-navy">{{ mb_substr($r->name, 0, 1) }}</span>@endif
+                            <span>
+                                <span class="block font-display text-[1.125rem] font-bold leading-[1.2] tracking-[1px] text-brand-navy">{{ $r->name }}</span>
+                                @if($r->source || $r->location)<span class="block text-[0.75rem] leading-[1.5] text-brand-navy">{{ $r->source ?: $r->location }}</span>@endif
+                            </span>
+                        </span>
+                        <svg viewBox="0 0 512 512" class="size-[41px] shrink-0" role="img" aria-label="Google review"><path fill="#167ee6" d="m492.668 211.489-208.84-.01c-9.222 0-16.697 7.474-16.697 16.696v66.715c0 9.22 7.475 16.696 16.696 16.696h117.606c-12.878 33.421-36.914 61.41-67.58 79.194L384 477.589c80.442-46.523 128-128.152 128-219.53 0-13.011-.959-22.312-2.877-32.785-1.458-7.957-8.366-13.785-16.455-13.785z"/><path fill="#12b347" d="M256 411.826c-57.554 0-107.798-31.446-134.783-77.979l-86.806 50.034C78.586 460.443 161.34 512 256 512c46.437 0 90.254-12.503 128-34.292v-.119l-50.147-86.81c-22.938 13.304-49.482 21.047-77.853 21.047z"/><path fill="#0f993e" d="M384 477.708v-.119l-50.147-86.81c-22.938 13.303-49.48 21.047-77.853 21.047V512c46.437 0 90.256-12.503 128-34.292z"/><path fill="#ffd500" d="M100.174 256c0-28.369 7.742-54.91 21.043-77.847l-86.806-50.034C12.502 165.746 0 209.444 0 256s12.502 90.254 34.411 127.881l86.806-50.034c-13.301-22.937-21.043-49.478-21.043-77.847z"/><path fill="#ff4b26" d="M256 100.174c37.531 0 72.005 13.336 98.932 35.519 6.643 5.472 16.298 5.077 22.383-1.008l47.27-47.27c6.904-6.904 6.412-18.205-.963-24.603C378.507 23.673 319.807 0 256 0 161.34 0 78.586 51.557 34.411 128.119l86.806 50.034c26.985-46.533 77.229-77.979 134.783-77.979z"/><path fill="#d93f21" d="M354.932 135.693c6.643 5.472 16.299 5.077 22.383-1.008l47.27-47.27c6.903-6.904 6.411-18.205-.963-24.603C378.507 23.672 319.807 0 256 0v100.174c37.53 0 72.005 13.336 98.932 35.519z"/></svg>
                     </figcaption>
                 </figure>
             @endforeach
