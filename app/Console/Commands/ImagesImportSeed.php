@@ -11,7 +11,7 @@ class ImagesImportSeed extends Command
 {
     protected $signature = 'images:import-seed';
 
-    protected $description = 'Import photos from database/seed-images (listed in ImageSeeder::ALT) that have no Media row yet, and re-encode ones whose file has changed';
+    protected $description = 'Import photos from database/seed-images (listed in database/seed-images/sources.php) that have no Media row yet, and re-encode ones whose file has changed';
 
     public function handle(ImageService $svc): int
     {
@@ -19,7 +19,7 @@ class ImagesImportSeed extends Command
         $manifestFile = storage_path('app/seed-images.json');
         $manifest = is_file($manifestFile) ? (json_decode((string) file_get_contents($manifestFile), true) ?: []) : [];
 
-        foreach (ImageSeeder::ALT as $slug => $alt) {
+        foreach (ImageSeeder::alts() as $slug => $alt) {
             $file = database_path("seed-images/{$slug}.jpg");
             if (! is_file($file)) {
                 continue;

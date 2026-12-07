@@ -12,10 +12,9 @@ class QuizSeeder extends Seeder
     public function run(): void
     {
         $steps = [
-            ['destination', 'Would you like to visit?', 'tiles', [['Scotland', '/images/site/flag-scotland.png'], ['England', '/images/site/flag-england.png'], ['Wales', '/images/site/flag-wales.png']]],   // goswisstours.com first question
             ['time_of_year', 'What time of year do you want to travel?', 'tiles', [['Spring', '🌸'], ['Summer', '☀️'], ['Autumn', '🍂'], ['Winter', '❄️']]],
             ['travel_style', 'What is your favourite way to see a new country?', 'tiles', [
-                ['By coach with other travellers', '🚌'], ['Driving yourself', '🚗'], ['With a tour guide driving', '🧭'], ["Don't know", '❓']]],
+                ['By coach with other travellers', '🚌'], ['Driving yourself', '🚗'], ['With a tour guide driving', '🧭'], ['By train', '🚆'], ["Don't know", '❓']]],
             ['group_size', 'How many people are in your group?', 'dropdown', array_map(fn ($n) => [(string) $n, null], [1, 2, 3, 4, 5, 6, 7, 8, '9 or more'])],
             ['nights', 'How many nights?', 'dropdown', array_map(fn ($n) => [(string) $n, null], [...range(1, 20), '21+'])],
             ['flights_booked', 'Have you booked flights?', 'tiles', [['Yes', '✈️'], ['No', '🛫']]],

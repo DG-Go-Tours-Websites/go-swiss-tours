@@ -1,7 +1,7 @@
 {{-- Early-bird pricing band over a photo. --}}
 <section class="relative isolate overflow-hidden py-24 text-white lg:py-32" aria-labelledby="eb-{{ $n }}">
     @if(! empty($s['image']))<x-picture :path="$s['image']" sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover"/>@endif
-    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#22394d]/95 via-[#22394d]/70 to-transparent max-lg:bg-[#22394d]/70" aria-hidden="true"></div>
+    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#203646]/95 via-[#203646]/70 to-transparent max-lg:bg-[#203646]/70" aria-hidden="true"></div>
     <div class="container-x">
         <div class="mobile-center max-w-md">
             <p class="gst-eyebrow on-dark"><span class="dot"></span>{{ $s['eyebrow'] ?? 'Early-bird pricing' }}</p>

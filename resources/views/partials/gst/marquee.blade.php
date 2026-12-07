@@ -10,7 +10,7 @@
             @foreach($items as [$path, $label])
                 <figure class="relative mr-3 h-60 w-[80vw] shrink-0 overflow-hidden rounded-xl sm:w-[26rem] lg:h-72" @if($copy) aria-hidden="true" @endif>
                     <x-picture :path="$path" :alt="$copy ? '' : null" sizes="(min-width: 640px) 26rem, 80vw" class="h-full w-full object-cover"/>
-                    <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#021a29]/85 to-transparent px-4 pb-3 pt-10 text-left font-semibold text-white">{{ $label }}</figcaption>
+                    <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0a1722]/85 to-transparent px-4 pb-3 pt-10 text-left font-semibold text-white">{{ $label }}</figcaption>
                 </figure>
             @endforeach
         @endforeach

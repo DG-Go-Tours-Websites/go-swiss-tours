@@ -13,7 +13,7 @@
 {{-- Phones: content starts right under the header, the long text is hidden and the title is smaller, so the survey shows without scrolling --}}
 <section class="relative isolate flex overflow-hidden pb-10 pt-[5.25rem] text-center text-white sm:min-h-[44rem] sm:items-center sm:pb-14 sm:pt-36 lg:pt-40" aria-labelledby="hero-title">
     @if($heroMedia)<x-picture :path="$heroMedia->path" priority hires sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover"/>@endif
-    <div class="absolute inset-0 -z-10 bg-[#0b2438]/60" aria-hidden="true"></div>
+    <div class="absolute inset-0 -z-10 bg-[#0f2230]/60" aria-hidden="true"></div>
     <div class="container-x max-w-6xl">
         @if(! empty($eyebrow))<p class="gst-eyebrow on-dark justify-center"><span class="dot"></span>{{ $eyebrow }}</p>@endif
         <{{ $tag }} id="hero-title" class="mt-3 text-[1.6rem] font-extrabold leading-[1.1] tracking-tight sm:mt-5 sm:text-5xl lg:text-[3.4rem]">

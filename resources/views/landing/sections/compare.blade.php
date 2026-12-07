@@ -19,7 +19,7 @@
             </ul>
             <button type="button" class="btn-pill mt-8 w-full max-w-xl" @click="$store.modal.show()">Start Your Journey Today <x-icon name="arrow-right" class="size-4"/></button>
         </div>
-        <div class="saltire bg-[#e7f6ff] px-6 py-14 sm:px-12 lg:pr-[max(2.5rem,calc((100vw-80rem)/2+1.5rem))]">
+        <div class="saltire bg-[#c7ddec] px-6 py-14 sm:px-12 lg:pr-[max(2.5rem,calc((100vw-80rem)/2+1.5rem))]">
             <p class="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-ink"><x-icon name="calendar" class="size-3.5 text-brand-red"/> The DIY Travel Problem</p>
             <h3 class="mt-2 text-2xl font-bold text-ink">Doing it <span class="italic text-brand-blue">Yourself</span></h3>
             <ul class="mt-6 max-w-xl space-y-3">

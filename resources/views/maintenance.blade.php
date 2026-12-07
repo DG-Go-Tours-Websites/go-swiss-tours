@@ -12,7 +12,7 @@
 @php $tel = preg_replace('/[^+\d]/', '', $site['phone'] ?? ''); @endphp
 <main class="grid min-h-screen place-items-center px-4 py-12 text-center">
     <div class="max-w-xl">
-        <p class="flex items-center justify-center gap-3 font-display text-2xl font-semibold"><x-logo-mark class="size-12 shrink-0"/>{{ $site['brand_name'] }}</p>
+        <p class="flex items-center justify-center gap-3 font-display text-2xl font-semibold"><img src="{{ asset('images/site/logo-white.png') }}" alt="{{ $site['brand_name'] }}" width="260" height="99" class="h-14 w-auto"></p>
         <p class="eyebrow centered mt-10 text-brand-gold">Be right back</p>
         <h1 class="mt-4 text-white">We will be back <em class="font-medium italic text-brand-gold">soon.</em></h1>
         <span class="flag-rule centered" aria-hidden="true"></span>

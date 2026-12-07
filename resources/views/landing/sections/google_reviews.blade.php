@@ -1,7 +1,7 @@
 {{-- Google reviews as shown on goswisstours.com (Trustindex widget there; the copied list is in
      database/seeders/data/source/google-reviews.php). Optional: $light (white background, used on /testimonials), $level (h1|h2). --}}
 @php $reviews = require base_path('database/seeders/data/source/google-reviews.php'); $light = $light ?? false; @endphp
-<section class="{{ $light ? 'bg-white text-ink' : 'bg-[radial-gradient(at_12%_8%,rgb(4_108_172/0.35),transparent_55%),linear-gradient(#0b2438,#061a29)] text-white' }} py-16 lg:py-24" aria-labelledby="gr-{{ $n }}">
+<section class="{{ $light ? 'bg-white text-ink' : 'bg-[radial-gradient(at_12%_8%,rgb(61 113 150/0.35),transparent_55%),linear-gradient(#0f2230,#0a1722)] text-white' }} py-16 lg:py-24" aria-labelledby="gr-{{ $n }}">
     <div class="container-x">
         <div class="flex flex-wrap items-end justify-between gap-8 max-lg:justify-center">
             @include('partials.gst.heading', ['id' => "gr-$n", 'eyebrow' => $s['eyebrow'] ?? null, 'title' => $s['title'] ?? '', 'accent' => $s['accent'] ?? null, 'center' => false, 'dark' => ! $light, 'level' => $level ?? 'h2'])

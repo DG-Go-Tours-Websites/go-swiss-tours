@@ -1,20 +1,11 @@
 @import 'tailwindcss';
 
-/* Self-hosted Inter (goswisstours.com uses Inter throughout): latin subset, variable weight, font-display: swap. */
-@font-face {
-    font-family: 'Inter Variable';
-    font-style: normal;
-    font-display: swap;
-    font-weight: 100 900;
-    src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
-}
-@font-face {
-    font-family: 'Inter Variable';
-    font-style: italic;
-    font-display: swap;
-    font-weight: 100 900;
-    src: url('@fontsource-variable/inter/files/inter-latin-wght-italic.woff2') format('woff2-variations');
-}
+/* Self-hosted fonts as on goswisstours.com: Lato for text, Gilda Display for headings. Latin subset, font-display: swap. */
+@font-face { font-family: 'Lato'; font-style: normal; font-weight: 400; font-display: swap; src: url('@fontsource/lato/files/lato-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Lato'; font-style: italic; font-weight: 400; font-display: swap; src: url('@fontsource/lato/files/lato-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Lato'; font-style: normal; font-weight: 700; font-display: swap; src: url('@fontsource/lato/files/lato-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Lato'; font-style: normal; font-weight: 900; font-display: swap; src: url('@fontsource/lato/files/lato-latin-900-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Gilda Display'; font-style: normal; font-weight: 400; font-display: swap; src: url('@fontsource/gilda-display/files/gilda-display-latin-400-normal.woff2') format('woff2'); }
 
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
@@ -25,37 +16,36 @@
  | DESIGN TOKENS: the ONLY place to change when re-skinning a brand.
  | See docs/reference/DESIGN_SYSTEM.md
  |----------------------------------------------------------------------
- | Brand palette (copied from goswisstours.com): loch navy #072F47,
- | heading ink #0B2438, Atlantic blue #046CAC / #08466D, red CTA #CB4C46,
- | gold #FFB000, orange #E65C00, pale sky section backgrounds.
+ | Brand palette (copied from goswisstours.com's Elementor kit): navy #222B52, deep navy #0F2230 / #203646,
+ | terracotta CTA #B25640 (logo sun), salmon #D27963, gold #F4CE08, light blue #3D7196 / #C7DDEC / #F3FAFF, cream #FAF7F0.
  | Contrast notes (WCAG AA): white on red 4.5:1, white on navy 13:1,
  | navy on gold/sky/white > 8:1. Orange only for borders and fills behind NAVY text.
  */
 @theme {
-    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --font-display: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-sans: 'Lato', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Gilda Display', Georgia, 'Times New Roman', serif;
 
-    --color-brand-sky: #e7f6ff;
-    --color-brand-gold: #ffb000;
-    --color-brand-red: #cb4c46;
-    --color-brand-navy: #072f47;
-    --color-brand-orange: #e65c00;
+    --color-brand-sky: #c7ddec;
+    --color-brand-gold: #f4ce08;
+    --color-brand-red: #b25640;
+    --color-brand-navy: #222b52;
+    --color-brand-orange: #d27963;
 
     /* Derived tones */
-    --color-brand-sky-light: #f1faff;
-    --color-brand-mist: #f4f8fb;    /* section background (cards keep sky-light) */
-    --color-brand-navy-dark: #061a29;
-    --color-brand-navy-soft: #08466d;
-    --color-brand-blue: #046cac;
-    --color-brand-red-dark: #a93b36;
-    --color-brand-gold-dark: #e09b00;
-    --color-ink: #0b2438;
-    --color-ink-soft: #3e5568;
+    --color-brand-sky-light: #f3faff;
+    --color-brand-mist: #faf7f0;    /* section background (cards keep sky-light) */
+    --color-brand-navy-dark: #0f2230;
+    --color-brand-navy-soft: #203646;
+    --color-brand-blue: #3d7196;
+    --color-brand-red-dark: #8f4430;
+    --color-brand-gold-dark: #d9b507;
+    --color-ink: #1c2532;
+    --color-ink-soft: #595959;
 
     --breakpoint-xs: 30rem;
 
     --radius-card: .5rem;
-    --shadow-card: 0 12px 32px -20px rgb(7 47 71 / 0.35);
+    --shadow-card: 0 12px 32px -20px rgb(32 54 70 / 0.35);
 
     --animate-fade-up: fade-up 0.4s ease-out both;
     @keyframes fade-up {
@@ -73,7 +63,7 @@
         line-height: 1.6;
         overflow-x: hidden;
     }
-    h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.12; letter-spacing: -0.02em; font-weight: 700;
+    h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.12; letter-spacing: -0.005em; font-weight: 400; font-synthesis-weight: none;
         /* even line lengths: never one word alone on the last line (e.g. "Chauffeur Driven / Tours Packages") */
         text-wrap: balance; }
     p { text-wrap: pretty; }
@@ -137,7 +127,7 @@
         font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; line-height: 1.2; text-align: center;
         cursor: pointer; transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s, transform .2s;
     }
-    :is(.btn, .btn-pill, .btn-box):hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 24px -12px rgb(7 47 71 / .55); }
+    :is(.btn, .btn-pill, .btn-box):hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 24px -12px rgb(32 54 70 / .55); }
     :is(.btn, .btn-pill, .btn-box):active:not(:disabled) { transform: none; box-shadow: none; }
     :is(.btn, .btn-pill, .btn-box):disabled { opacity: .6; cursor: not-allowed; }
     @media (prefers-reduced-motion: reduce) { :is(.btn, .btn-pill, .btn-box):hover { transform: none; } }
@@ -163,11 +153,11 @@
         width: 100%; border: 2px solid #c9d3d9; border-radius: .5rem; background: #fff; color: var(--color-ink);
         padding: .6rem .75rem; min-height: 2.75rem; font-size: 1rem; /* 16px stops iOS zoom */
     }
-    .field-input:focus { border-color: var(--color-brand-blue); outline: none; box-shadow: 0 0 0 3px rgb(4 108 172 / .3); }
+    .field-input:focus { border-color: var(--color-brand-blue); outline: none; box-shadow: 0 0 0 3px rgb(61 113 150 / .3); }
     .field-input[aria-invalid='true'] { border-color: var(--color-brand-red); }
     .field-error { color: var(--color-brand-red-dark); font-size: .875rem; font-weight: 700; margin-top: .25rem; }
 
-    .card { background: #fff; border-radius: var(--radius-card); box-shadow: 0 1px 2px rgb(7 47 71 / .06), 0 12px 32px -20px rgb(7 47 71 / .35); overflow: hidden; }
+    .card { background: #fff; border-radius: var(--radius-card); box-shadow: 0 1px 2px rgb(32 54 70 / .06), 0 12px 32px -20px rgb(32 54 70 / .35); overflow: hidden; }
     .card img { transition: transform 1s ease; }
     .card:hover img { transform: scale(1.04); }
 
@@ -237,7 +227,7 @@
     .gst-eyebrow { display: inline-flex; align-items: center; gap: .6rem; font-size: .68rem; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: var(--color-brand-blue); }
     .gst-eyebrow::before { content: ''; width: 1.75rem; height: 1px; background: var(--color-brand-blue); }
     .gst-eyebrow > .dot, .gst-eyebrow::after { content: none; }
-    .gst-eyebrow .dot { display: inline-block; width: .4rem; height: .4rem; border-radius: 9999px; background: var(--color-brand-red); box-shadow: 0 0 0 3px rgb(203 76 70 / .18); }
+    .gst-eyebrow .dot { display: inline-block; width: .4rem; height: .4rem; border-radius: 9999px; background: var(--color-brand-red); box-shadow: 0 0 0 3px rgb(178 86 64 / .18); }
     .gst-eyebrow.on-dark { color: #fff; }
     .gst-eyebrow.on-dark::before { background: rgb(255 255 255 / .6); }
     .gst-h2 { font-size: 2.1rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; color: var(--color-ink); }

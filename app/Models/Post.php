@@ -8,7 +8,7 @@ class Post extends Model
 {
     use \App\Concerns\LogsActivity;
 
-    public const CATEGORIES = ['Self Drive', 'Chauffeur Driven', 'Coach Tours'];
+    public const CATEGORIES = ['Travel Guide', 'Self Drive', 'Chauffeur Driven', 'Coach Tours', 'Rail Tours'];
 
     protected $guarded = [];
 

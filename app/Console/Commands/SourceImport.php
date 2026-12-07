@@ -21,9 +21,9 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 /**
- * Imports the content copied from goswisstours.com (owner's own site, copied 2026-11-30) from
- * database/seeders/data/source/*: the 46 packages, the new-design landing pages (landings/*.php), the older
- * content pages (page-content.json), FAQs, team, testimonials and the 94 blog posts. Photos referenced as
+ * Imports the content copied from goswisstours.com (owner's own site, copied 2026-12-07) from
+ * database/seeders/data/source/*: the 38 packages (packages.json), the landing pages (landings/*.php: four tour types and
+ * eight special-interest pages) and swiss-content.json (content pages, FAQs, team, testimonials and the 12 blog posts). Photos referenced as
  * "src:YYYY/MM/file" are downloaded once from goswisstours.com/wp-content/uploads (cached in
  * storage/app/source-cache) and stored in the media library; Media.original_name keeps the "src:" reference.
  *
@@ -45,12 +45,14 @@ class SourceImport extends Command
     private const DATA = 'database/seeders/data/source/';
 
     /** Source slugs of the three tour-type landing pages => our tour type slug. */
-    public const TOUR_LANDINGS = ['selfdrive' => 'self-drive', 'chauffeur-driven' => 'chauffeur-driven', 'coach-tours' => 'coach-tours'];
+    public const TOUR_LANDINGS = ['selfdrive' => 'self-drive', 'chauffeur-driven' => 'chauffeur-driven', 'coach-tours' => 'coach-tours', 'rail-tours' => 'rail-tours'];
 
     /** Source pages rendered by our own structured pages (content goes into those, not into a copy). */
     private const SPECIAL = ['about-us' => 'about', 'terms-and-conditions' => 'terms', 'privacy-policy' => 'privacy'];
 
-    private const SKIP = ['contact-us', 'testimonial', 'guest-reviews-ratings', 'travel-agents', 'frequently-asked-questions'];
+    /** Source pages that are not copied as content pages (the platform has its own contact page). */
+
+    private const SKIP = ['contact-us'];
 
     private array $media = [];
 
@@ -64,7 +66,7 @@ class SourceImport extends Command
         $only = array_filter(explode(',', (string) $this->option('only')));
         $run = fn (string $part) => ! $only || in_array($part, $only, true);
 
-        // one import at a time (the first full run takes a while: ~1,100 photos are downloaded and encoded)
+        // one import at a time (the first full run takes a while: ~500 photos are downloaded and encoded)
         $lock = \Illuminate\Support\Facades\Cache::lock('source-import:'.implode(',', $only ?: ['all']), 3 * 3600);
         if (! $lock->get()) {
             $this->warn('An import of these parts is already running.');
@@ -183,7 +185,10 @@ class SourceImport extends Command
         $this->info('Packages');
         $types = TourType::pluck('id', 'slug');
         $dests = Destination::all();
-        $styles = TravelStyle::pluck('id', 'slug');
+        $swiss = require database_path('seeders/data/swiss.php');
+        $keys = collect($swiss['destinations'])->map(fn ($d) => $d[6]);
+        $styleIds = TravelStyle::pluck('id', 'slug');
+        $styleMembers = $this->styleMembers($swiss['styles']);
         $created = 0;
 
         foreach ($this->json('packages.json') as $i => $p) {
@@ -191,24 +196,14 @@ class SourceImport extends Command
             if ($existing && ! $this->option('refresh')) {
                 continue;
             }
-            $typeSlug = collect(['chauffeur-driven', 'self-drive', 'coach-tours'])->first(fn ($t) => in_array($t, $p['tour_type'], true)) ?? 'coach-tours';
-            $text = $p['title'].' '.$p['slug'].' '.implode(' ', array_column($p['itinerary'], 'title'));
-            $region = match (true) {
-                in_array('scotland-and-ireland-tours', $p['tour_type'], true) || str_contains($p['slug'], 'ireland') => 'scotland-ireland',
-                (bool) preg_match('/britain|british|england-scotland-wales|england, scotland/i', $text) => 'britain',
-                (bool) preg_match('/wales|pembrokeshire/i', $p['title'].' '.$p['slug']) => 'wales',
-                (bool) preg_match('/england|cotswolds|yorkshire|oxford/i', $p['title'].' '.$p['slug']) => 'england',
-                default => 'scotland',
-            };
+            $typeSlug = collect(['self-drive', 'chauffeur-driven', 'coach-tours', 'rail-tours'])->first(fn ($t) => in_array($t, $p['tour_type'], true)) ?? 'coach-tours';
 
-            // Scottish destinations the itinerary visits, in route order
-            $route = mb_strtolower(implode(' ', array_map(fn ($d) => $d['title'].' '.$d['body'], $p['itinerary'])));
-            $keys = ['edinburgh' => ['edinburgh'], 'isle-of-skye' => ['skye'], 'loch-ness' => ['loch ness', 'inverness'],
-                'glencoe' => ['glencoe', 'glen coe', 'fort william'], 'st-andrews' => ['st andrews', 'st. andrews', 'fife']];
+            // destinations the itinerary visits, in route order (names matched as whole words, e.g. "Bern" is not "Bernina")
+            $route = mb_strtolower(implode(' ', array_map(fn ($d) => $d['title'].' '.$d['body'], $p['itinerary'])).' '.$p['description']);
             $hits = [];
             foreach ($dests as $d) {
-                $pos = collect($keys[$d->slug] ?? [mb_strtolower($d->name)])->map(fn ($k) => mb_strpos($route, $k))->filter(fn ($x) => $x !== false)->min();
-                if ($pos !== null && in_array($region, ['scotland', 'scotland-ireland', 'britain'], true)) {
+                $pos = collect($keys[$d->slug] ?? [mb_strtolower($d->name)])->map(fn ($k) => preg_match('/(?<![a-z])'.preg_quote($k, '/').'(?![a-z])/u', $route, $m, PREG_OFFSET_CAPTURE) ? $m[0][1] : null)->filter(fn ($x) => $x !== null)->min();
+                if ($pos !== null) {
                     $hits[$d->id] = $pos;
                 }
             }
@@ -216,12 +211,14 @@ class SourceImport extends Command
 
             $paras = array_values(array_filter(array_map('trim', preg_split('/\n{1,}/', (string) $p['description']))));
             $itinerary = array_map(fn ($d) => ['title' => $d['title'], 'body' => $d['body'], 'images' => array_values(array_filter(array_map(fn ($s) => $this->image($this->ref($s), "{$p['title']}, day {$d['n']}"), array_slice($d['images'] ?? [], 0, 2))))], $p['itinerary']);
+            $note = trim((string) ($p['accommodation_note'] ?? ''));
 
             $attrs = [
-                'tour_type_id' => $types[$typeSlug], 'destination_id' => array_key_first($hits), 'region' => $region,
+                'tour_type_id' => $types[$typeSlug], 'destination_id' => array_key_first($hits), 'region' => 'switzerland',
                 'slug' => $p['slug'], 'title' => $p['title'], 'nights' => max(1, ($p['days_in_title'] ?: count($p['itinerary'])) - 1),
                 'price_from' => $p['price_from'], 'price_was' => $p['price_was'], 'currency' => 'USD',
-                'summary' => Str::limit($paras[0] ?? '', 480), 'description' => implode('', array_map(fn ($x) => '<p>'.e($x).'</p>', $paras)),
+                'rating' => $p['rating'] ?? null, 'review_count' => ($p['rating'] ?? null) ? ($p['review_count'] ?? null) : null,
+                'summary' => Str::limit($paras[0] ?? '', 480), 'description' => implode('', array_map(fn ($x) => '<p>'.e($x).'</p>', $paras)).($note ? '<p>'.e($note).'</p>' : ''),
                 'highlights' => $p['highlights'], 'itinerary' => $itinerary, 'overnights' => $p['overnights'],
                 'inclusions' => $p['includes'], 'exclusions' => [],
                 'is_published' => true, 'is_sample' => false, 'is_featured' => false, 'sort' => 100 + $i,
@@ -233,14 +230,11 @@ class SourceImport extends Command
             $existing?->trashed() && $existing->restore();
 
             $pkg->featuredDestinations()->sync(array_slice(array_keys($hits), 1));
-            $pkg->travelStyles()->sync(array_values(array_filter([
-                preg_match('/leisure|slow/i', $p['title']) ? ($styles['slow'] ?? null) : null,
-                $typeSlug === 'chauffeur-driven' ? ($styles['luxury'] ?? null) : null,
-                preg_match('/whisky|distiller/i', $route) ? ($styles['whisky-food'] ?? null) : null,
-                preg_match('/castle|histor|heritage|clan/i', $route) ? ($styles['cultural-heritage'] ?? null) : null,
-                preg_match('/hike|hiking|walk|kayak|adventure/i', $route) ? ($styles['adventure'] ?? null) : null,
-                $region === 'scotland' ? ($styles['scenic'] ?? null) : null,
-            ])));
+            // travel styles: the special-interest pages (honeymoon, luxury ...) list their packages
+            $pkg->travelStyles()->sync(array_values(array_filter(array_map(
+                fn ($style) => in_array($p['slug'], $styleMembers[$style] ?? [], true) ? ($styleIds[$style] ?? null) : null,
+                array_keys($styleMembers)
+            ))));
 
             // cover first, then one photo per day for the gallery
             $pkg->images()->delete();
@@ -254,9 +248,25 @@ class SourceImport extends Command
             $this->line("  {$p['slug']}");
         }
 
-        // the SAMPLE starter packages give way to the real catalogue
+        // the SAMPLE starter packages (none are seeded for Swiss) would give way to the real catalogue
         $hidden = Package::where('is_sample', true)->where('is_published', true)->update(['is_published' => false]);
         $this->info("  $created packages imported, $hidden sample packages unpublished");
+    }
+
+    /** travel style slug => package slugs listed on that style's landing page (the special-interest pages of the source). */
+    private function styleMembers(array $styles): array
+    {
+        $out = [];
+        foreach ($styles as $slug => $s) {
+            $file = base_path(self::DATA.'landings/'.$s[5].'.php');
+            if (! is_file($file)) {
+                continue;
+            }
+            $sections = (require $file)['sections'] ?? [];
+            $out[$slug] = collect($sections)->firstWhere('type', 'packages')['packages'] ?? [];
+        }
+
+        return $out;
     }
 
     /** Full upload URL -> "src:" reference. */
@@ -281,7 +291,7 @@ class SourceImport extends Command
             Page::updateOrCreate(['key' => $key], [
                 'slug' => $tour ? null : $slug, 'template' => 'landing', 'title' => $data['title'],
                 'seo_title' => $data['seo_title'], 'meta_description' => $data['meta_description'],
-                'data' => ['sections' => $this->resolve($data['sections']), 'source' => "https://goswisstours.com/$slug/"],
+                'data' => ['sections' => $this->resolve($data['sections']), 'source' => 'https://goswisstours.com/'.($slug === 'selfdrive' ? 'self-drive' : $slug).'/'],
                 'content' => null, 'noindex' => false,
             ]);
             $this->line("  $slug");
@@ -291,71 +301,66 @@ class SourceImport extends Command
     private function pages(): void
     {
         $this->info('Content pages');
-        foreach ($this->json('page-content.json')['pages'] as $p) {
-            if (in_array($p['slug'], self::SKIP, true)) {
+        foreach ($this->json('swiss-content.json')['pages'] as $slug => $p) {
+            if (in_array($slug, self::SKIP, true)) {
                 continue;
             }
             $body = $this->html($p['body']);
-            if ($key = self::SPECIAL[$p['slug']] ?? null) {
+            if ($key = self::SPECIAL[$slug] ?? null) {
                 $page = Page::where('key', $key)->first();
-                // replace only the starter text (it carries [CONFIRM...] notes), never an edited page
-                if ($page && ($this->option('refresh') || str_contains((string) $page->content, '[CONFIRM'))) {
+                // replace only the starter text (it carries [CONFIRM...] notes or is short), never an edited page
+                if ($page && ($this->option('refresh') || str_contains((string) $page->content, '[CONFIRM') || mb_strlen(strip_tags((string) $page->content)) < 200)) {
                     $page->update(['content' => $body]);
-                    $this->line("  {$p['slug']} -> $key");
+                    $this->line("  $slug -> $key");
                 }
 
                 continue;
             }
-            $key = 'src-'.$p['slug'];
+            $key = 'src-'.$slug;
             if (Page::where('key', $key)->exists() && ! $this->option('refresh')) {
                 continue;
             }
-            $hero = $p['hero'] ?: ['Find the best value vacation', 'Trip To Scotland'];
             Page::updateOrCreate(['key' => $key], [
-                'slug' => $p['slug'], 'template' => 'content', 'title' => $p['title'], 'content' => $body,
-                'data' => ['hero' => $hero, 'packages' => $p['packages'], 'source' => $p['url']],
-                'seo_title' => $p['title'].' | Go Swiss Tours',
+                'slug' => $slug, 'template' => 'content', 'title' => Str::title(mb_strtolower($p['title'])), 'content' => $body,
+                'data' => ['hero' => ['Find the best value vacation', 'Trip to Switzerland'], 'packages' => [], 'source' => $p['url']],
+                'seo_title' => Str::title(mb_strtolower($p['title'])).' | Go Swiss Tours',
                 'meta_description' => Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(str_replace('</', ' </', (string) $body)))), 155),
                 'noindex' => false,
             ]);
-            $this->line("  {$p['slug']}");
+            $this->line("  $slug");
         }
     }
 
     private function faqs(): void
     {
         $this->info('FAQs (general, from /frequently-asked-questions)');
-        $page = collect($this->json('page-content.json')['pages'])->firstWhere('slug', 'frequently-asked-questions');
-        preg_match_all('~<h3>\s*\d+\.\s*(.*?)</h3>(.*?)(?=<h3>|$)~s', $page['body'], $m, PREG_SET_ORDER);
+        $faqs = $this->json('swiss-content.json')['faqs'];
         $general = fn () => Faq::whereNull('package_id')->whereNull('tour_type_id')->whereNull('destination_id')->whereNull('travel_style_id');
-        if ($general()->where('question', html_entity_decode(trim($m[0][1] ?? ''), ENT_QUOTES))->exists() && ! $this->option('refresh')) {
+        if ($general()->where('question', $faqs[0]['q'] ?? '')->exists() && ! $this->option('refresh')) {
             return;
         }
         $general()->update(['is_active' => false]);
-        foreach ($m as $n => [, $q, $a]) {
-            $q = html_entity_decode(trim(strip_tags($q)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-            $a = trim(str_starts_with(trim($a), '<') ? $a : '<p>'.$a.'</p>');
-            Faq::updateOrCreate(['question' => $q, 'package_id' => null, 'tour_type_id' => null, 'destination_id' => null, 'travel_style_id' => null],
-                ['answer' => Html::clean($a), 'sort' => $n + 1, 'is_active' => true]);
+        foreach ($faqs as $n => $f) {
+            Faq::updateOrCreate(['question' => $f['q'], 'package_id' => null, 'tour_type_id' => null, 'destination_id' => null, 'travel_style_id' => null],
+                ['answer' => Html::clean('<p>'.e($f['a']).'</p>'), 'sort' => $n + 1, 'is_active' => true]);
         }
-        $this->line('  '.count($m).' questions');
+        $this->line('  '.count($faqs).' questions');
     }
 
     private function team(): void
     {
-        $this->info('Team (from /travel-agents)');
-        $team = $this->json('page-content.json')['team'];
-        if (TeamMember::where('name', $team[0]['name'] ?? '')->exists() && ! $this->option('refresh')) {
-            return;
-        }
-        TeamMember::where('name', 'like', '[PLACEHOLDER%')->update(['is_active' => false]);
+        $this->info('Team (from /meet-our-team)');
+        $team = $this->json('swiss-content.json')['team'];
         foreach ($team as $n => $t) {
-            TeamMember::updateOrCreate(['name' => $t['name']], [
-                'role' => str_contains($t['intro'], 'Senior Travel Consultant') ? 'Senior Travel Consultant' : 'Travel Consultant',
-                'bio' => Str::limit($t['intro'], 400), 'profile' => Html::clean($t['bio']) ?: null,
-                'image' => $this->image($t['photo'], "{$t['name']}, travel consultant at Go Swiss Tours"),
+            $member = TeamMember::firstOrNew(['name' => $t['name']]);
+            if ($member->exists && ! $this->option('refresh') && $member->image) {
+                continue;
+            }
+            $member->fill([
+                'role' => $t['role'], 'bio' => Str::limit($t['bio'], 400),
+                'image' => $this->image($this->ref($t['photo']), "{$t['name']}, {$t['role']} at Go Swiss Tours") ?? $member->image,
                 'sort' => $n + 1, 'is_active' => true,
-            ]);
+            ])->save();
         }
         $this->line('  '.count($team).' people');
     }
@@ -363,49 +368,31 @@ class SourceImport extends Command
     private function testimonials(): void
     {
         $this->info('Testimonials');
-        $list = collect($this->json('page-content.json')['testimonials'])->unique('name')->values();
-        if (Testimonial::where('name', $list[0]['name'] ?? '')->where('is_placeholder', false)->exists() && ! $this->option('refresh')) {
-            return;
+        foreach ($this->json('swiss-content.json')['testimonials'] as $n => $t) {
+            $r = Testimonial::firstOrNew(['name' => $t['name'], 'is_placeholder' => false]);
+            if ($r->exists && ! $this->option('refresh') && $r->photo) {
+                continue;
+            }
+            $r->fill(['quote' => $t['quote'], 'source' => $t['source'], 'photo' => $this->image($this->ref($t['photo']), $t['name']) ?? $r->photo, 'sort' => $n + 1, 'is_active' => true])->save();
         }
-        Testimonial::where('is_placeholder', true)->update(['is_active' => false]);
-        foreach ($list as $n => $t) {
-            Testimonial::updateOrCreate(['name' => $t['name'], 'is_placeholder' => false], [
-                'quote' => $t['text'], 'source' => $t['date'] ?: null, 'photo' => $this->image($t['photo'], $t['name']),
-                'sort' => $n + 1, 'is_active' => true,
-            ]);
-        }
-        $this->line('  '.$list->count().' reviews');
     }
 
     private function posts(): void
     {
         $this->info('Blog posts');
-        $map = fn (string $c) => match (true) {
-            (bool) preg_match('/self ?drive/i', $c) => 'Self Drive',
-            (bool) preg_match('/escorted|private|chauffeur/i', $c) => 'Chauffeur Driven',
-            (bool) preg_match('/coach/i', $c) => 'Coach Tours',
-            default => null,
-        };
         $n = 0;
-        $source = $this->json('posts.json');
-        $firstRun = ! Post::whereIn('slug', array_column($source, 'slug'))->exists();
-        foreach ($source as $p) {
-            if (Post::where('slug', $p['slug'])->exists() && ! $this->option('refresh')) {
+        foreach ($this->json('swiss-content.json')['posts'] as $p) {
+            $post = Post::firstOrNew(['slug' => $p['slug']]);
+            if ($post->exists && ! $this->option('refresh') && $post->image) {
                 continue;
             }
-            Post::updateOrCreate(['slug' => $p['slug']], [
-                'title' => $p['title'], 'excerpt' => Str::limit(trim((string) $p['excerpt']), 480), 'category' => $map((string) $p['category']),
-                'body' => DeadLinks::strip(Html::clean($p['body'])), 'image' => $this->image($this->ref($p['image']['url'] ?? null), ($p['image']['alt'] ?? '') ?: $p['title']),
+            $post->fill([
+                'title' => $p['title'], 'excerpt' => Str::limit(trim((string) $p['excerpt']), 480), 'category' => \Database\Seeders\ContentSeeder::category((string) $p['category']),
+                'body' => DeadLinks::strip(Html::clean($p['body'])), 'image' => $this->image($this->ref($p['image']['url'] ?? null), ($p['image']['alt'] ?? '') ?: $p['title']) ?? $post->image,
                 'is_published' => true, 'published_at' => $p['date'], 'seo_title' => $p['title'],
                 'meta_description' => Str::limit(trim((string) $p['excerpt']), 155), 'noindex' => false,
-            ]);
+            ])->save();
             $n++;
-        }
-        // the blog becomes the copied one: the starter guides written for the skeleton are unpublished (first import only,
-        // so posts added in the admin later are never touched)
-        if ($firstRun && $n) {
-            $hidden = Post::whereNotIn('slug', array_column($source, 'slug'))->where('is_published', true)->update(['is_published' => false]);
-            $this->line("  $hidden starter guides unpublished");
         }
         $this->line("  $n posts");
     }

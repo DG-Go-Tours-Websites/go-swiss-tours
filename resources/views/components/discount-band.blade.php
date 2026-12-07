@@ -1,7 +1,7 @@
 {{-- Organizer / honeymoon discount band, as on goswisstours.com: gradient + two faint shield saltires that
      spill into the neighbouring sections (so only the x axis is clipped). --}}
 @props(['id', 'eyebrow' => 'Organizer Discount', 'title' => '', 'accent' => null, 'stacked' => false, 'button' => 'Claim Your Discount', 'modalTitle', 'prefill'])
-<section {{ $attributes->class('discount-band relative z-[1] overflow-x-clip bg-[linear-gradient(180deg,#fff_0%,#e6f0f8_35%,#e6f0f8_65%,#fff_100%)] py-20') }} aria-labelledby="{{ $id }}">
+<section {{ $attributes->class('discount-band relative z-[1] overflow-x-clip bg-[linear-gradient(180deg,#fff_0%,#eaf3f9_35%,#eaf3f9_65%,#fff_100%)] py-20') }} aria-labelledby="{{ $id }}">
     <div class="relative mx-auto max-w-[1390px] px-5">
         @foreach(['left', 'right'] as $side)
             <x-shield-saltire :id="$id.'-'.$side" :class="'discount-shield-'.$side"/>

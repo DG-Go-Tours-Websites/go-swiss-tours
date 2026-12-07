@@ -1,5 +1,5 @@
 {{-- Dark reviews section: heading left, Google rating badge right, three review cards (text as on the source page). --}}
-<section class="bg-[radial-gradient(at_12%_8%,rgb(4_108_172/0.35),transparent_55%),radial-gradient(at_88%_92%,rgb(203_76_70/0.18),transparent_55%),linear-gradient(#0b2438,#061a29)] py-16 text-white lg:py-24" aria-labelledby="rv-{{ $n }}">
+<section class="bg-[radial-gradient(at_12%_8%,rgb(61 113 150/0.35),transparent_55%),radial-gradient(at_88%_92%,rgb(178 86 64/0.18),transparent_55%),linear-gradient(#0f2230,#0a1722)] py-16 text-white lg:py-24" aria-labelledby="rv-{{ $n }}">
     <div class="container-x">
         <div class="flex flex-wrap items-end justify-between gap-8 max-lg:justify-center">
             @include('partials.gst.heading', ['id' => "rv-$n", 'eyebrow' => $s['eyebrow'] ?? null, 'title' => $s['title'] ?? '', 'accent' => $s['accent'] ?? null, 'text' => $s['text'] ?? null, 'center' => false, 'dark' => true])

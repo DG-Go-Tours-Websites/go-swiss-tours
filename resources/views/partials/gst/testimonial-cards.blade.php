@@ -1,8 +1,8 @@
 {{-- Testimonial cards in the goswisstours.com style: white card, red quote corner, round photo, name, date, stars.
-     Vars: $testimonials (collection), $limit (default 3), $title (optional heading), $titleTag (h2 default; h1 on /testimonials), $tint (default true: #f1faff next to white sections; false = always white) --}}
+     Vars: $testimonials (collection), $limit (default 3), $title (optional heading), $titleTag (h2 default; h1 on /testimonials), $tint (default true: #f3faff next to white sections; false = always white) --}}
 @php $list = $testimonials->take($limit ?? 3); @endphp
 @if($list->isNotEmpty())
-{{-- data-tint-near-white: app.js (initTintNearWhite) turns the background #f1faff when the section above or below is white --}}
+{{-- data-tint-near-white: app.js (initTintNearWhite) turns the background #f3faff when the section above or below is white --}}
 <section class="bg-white py-14" @if($tint ?? true) data-tint-near-white @endif aria-label="What our travelers say">
     <div class="container-x">
         @if(! empty($title))@php $tt = $titleTag ?? 'h2'; @endphp<{{ $tt }} class="mb-10 text-center text-2xl font-extrabold sm:text-3xl">{!! $title !!}</{{ $tt }}>@endif

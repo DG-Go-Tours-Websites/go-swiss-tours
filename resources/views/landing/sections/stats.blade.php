@@ -1,6 +1,6 @@
 {{-- Navy band under the hero: four rating/feature columns with icons in circles, then three pill counters. Hidden on phones. --}}
 @php $icons = ['star', 'car', 'document', 'pin']; @endphp
-<section class="bg-[#0b1f3a] text-white max-md:hidden" aria-label="Why travelers book with us">
+<section class="bg-[#0f2230] text-white max-md:hidden" aria-label="Why travelers book with us">
     <div class="container-x py-12 lg:py-14">
         @if(! empty($s['items']))
             <div class="grid grid-cols-2 divide-white/15 lg:grid-cols-4 lg:divide-x">

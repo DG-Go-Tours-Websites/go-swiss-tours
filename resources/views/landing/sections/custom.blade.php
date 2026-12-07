@@ -1,5 +1,5 @@
 {{-- Pale blue band with saltire shapes: "Want a fully customized ... tour?" --}}
-<section class="saltire bg-[#e7f6ff] py-16 text-center lg:py-20" aria-labelledby="cu-{{ $n }}">
+<section class="saltire bg-[#c7ddec] py-16 text-center lg:py-20" aria-labelledby="cu-{{ $n }}">
     <div class="container-x max-w-3xl">
         @include('partials.gst.heading', ['id' => "cu-$n", 'eyebrow' => $s['eyebrow'] ?? null, 'title' => $s['title'] ?? '', 'accent' => $s['accent'] ?? null, 'text' => $s['text'] ?? null])
         @if(! empty($s['button']))

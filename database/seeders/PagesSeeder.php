@@ -13,16 +13,14 @@ class PagesSeeder extends Seeder
 
         $pages = [
             'home' => ['title' => 'Home', 'content' => null, 'data' => [],
-                'seo_title' => 'Go Swiss Tours | Self Drive, Chauffeur and Coach Tours of Scotland',
-                'meta_description' => 'Self drive, chauffeur driven and coach tours of Edinburgh, the Isle of Skye, Loch Ness, Glen Coe and St Andrews. Get a free quote in 30 seconds.'],
-            'about' => ['title' => 'About Go Swiss Tours', 'content' => '<p>Go Swiss Tours plans Scotland vacations for travelers from the United States, from Edinburgh\'s Old Town to the glens of the Highlands and the islands of the west coast.</p>'
-                .'<p>Choose how you want to travel: drive yourself, relax with a chauffeur, or join a coach tour. Tell us what you have in mind and we will send a tailored quote.</p>'
-                .'<p>[CONFIRM: company story, years in business, team, accreditation and licence details]</p>',
-                'seo_title' => 'About Go Swiss Tours', 'meta_description' => 'Learn about Go Swiss Tours and how we plan self drive, chauffeur driven and coach vacations in Scotland.'],
-            'team' => ['title' => 'Meet Our Team', 'content' => '<p>[CONFIRM: introduce the team. Add the real name, role and a short bio of each person, ideally with a photo, here in Admin > Pages > Meet Our Team.]</p><h2>[PLACEHOLDER: Team member name]</h2><p><em>[PLACEHOLDER: role]</em></p><p>[PLACEHOLDER: short bio]</p><h2>[PLACEHOLDER: Team member name]</h2><p><em>[PLACEHOLDER: role]</em></p><p>[PLACEHOLDER: short bio]</p><h2>[PLACEHOLDER: Team member name]</h2><p><em>[PLACEHOLDER: role]</em></p><p>[PLACEHOLDER: short bio]</p>', 'data' => [],
-                'seo_title' => 'Meet Our Team | Go Swiss Tours', 'meta_description' => 'Meet the people who plan your Scotland vacation at Go Swiss Tours.'],
+                'seo_title' => 'Go Swiss Tours | Self Drive, Chauffeur, Coach and Rail Tours of Switzerland',
+                'meta_description' => 'Self drive, chauffeur driven, coach and rail tours of Switzerland. Alpine peaks, lakes and storybook towns, planned for you. Get a free quote in 30 seconds.'],
+            'about' => ['title' => 'About Go Swiss Tours', 'content' => '<p>Go Swiss Tours designs thoughtfully planned Switzerland journeys: self-drive, chauffeur-driven, coach and rail tours.</p>',
+                'seo_title' => 'About Go Swiss Tours', 'meta_description' => 'Learn about Go Swiss Tours and how we plan self drive, chauffeur driven, coach and rail tours of Switzerland.'],
+            'team' => ['title' => 'Meet Our Team', 'content' => '<p>Meet the passionate travel specialists who bring your Switzerland journey to life.</p>', 'data' => [],
+                'seo_title' => 'Meet Our Team | Go Swiss Tours', 'meta_description' => 'Meet the travel specialists who plan your Switzerland journey at Go Swiss Tours.'],
             'contact' => ['title' => 'Contact Us', 'content' => '<p>Tell us about your trip and we will come back to you with a personalised quote. Fill in the form and a member of the team will be in touch.</p>',
-                'seo_title' => 'Contact Go Swiss Tours', 'meta_description' => 'Contact Go Swiss Tours for a free, no-obligation quote on your Scotland vacation.'],
+                'seo_title' => 'Contact Go Swiss Tours', 'meta_description' => 'Contact Go Swiss Tours for a free, no-obligation quote on your Switzerland tour.'],
             'terms' => ['title' => 'Terms and Conditions', 'content' => $banner.<<<'HTML'
 <p>These Terms and Conditions apply to your use of this website and to enquiries made through it. They are provided by {company}.</p>
 <h2>1. Enquiries and quotes</h2>

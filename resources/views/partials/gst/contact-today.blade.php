@@ -1,4 +1,4 @@
-{{-- "Contact Us Today" block that ends most goswisstours.com inner pages (Scotland text from the About page). $contactBg: optional background class (default white; /testimonials uses #f1faff). --}}
+{{-- "Contact Us Today" block that ends most goswisstours.com inner pages (Scotland text from the About page). $contactBg: optional background class (default white; /testimonials uses #f3faff). --}}
 <section class="{{ $contactBg ?? 'bg-white' }} py-16" aria-labelledby="contact-today">
     <div class="container-x max-w-5xl">
         <h2 id="contact-today" class="text-center text-3xl font-extrabold"><span class="text-brand-blue">Contact Us</span> Today</h2>

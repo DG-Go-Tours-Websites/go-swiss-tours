@@ -471,7 +471,7 @@ document.addEventListener('DOMContentLoaded', fitEyebrows);
 /*
 | Sections with [data-tint-near-white] (the testimonial cards) are white by
 | default; when the section right above OR right below them is white (or
-| nothing is painted there, so the white page shows), they turn #f1faff so the
+| nothing is painted there, so the white page shows), they turn #f3faff so the
 | two white blocks do not run together. Photo/gradient/coloured neighbours
 | leave the section white.
 */
@@ -508,7 +508,7 @@ function initTintNearWhite() {
     document.querySelectorAll('[data-tint-near-white]').forEach((sec) => {
         const above = neighbour(sec, true), below = neighbour(sec, false);
         const near = (above && (edge(above, false) ?? 'white') === 'white') || (below && (edge(below, true) ?? 'white') === 'white');
-        if (near) sec.style.backgroundColor = '#f1faff';
+        if (near) sec.style.backgroundColor = '#f3faff';
     });
 }
 document.addEventListener('DOMContentLoaded', initTintNearWhite);

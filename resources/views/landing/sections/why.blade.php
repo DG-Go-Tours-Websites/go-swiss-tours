@@ -1,5 +1,5 @@
 {{-- Dark navy split: "Why travellers choose ..." text and list on the left, photo on the right. --}}
-<section class="bg-[linear-gradient(135deg,#0b2438,#14213d_60%,#2a2238)] py-16 text-white lg:py-24" aria-labelledby="why-{{ $n }}">
+<section class="bg-[linear-gradient(135deg,#0f2230,#14213d_60%,#2a2238)] py-16 text-white lg:py-24" aria-labelledby="why-{{ $n }}">
     <div class="container-x grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <div>
             @include('partials.gst.heading', ['id' => "why-$n", 'eyebrow' => $s['eyebrow'] ?? null, 'title' => $s['title'] ?? '', 'accent' => $s['accent'] ?? null, 'center' => false, 'dark' => true])

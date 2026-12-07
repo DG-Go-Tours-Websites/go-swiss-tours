@@ -22,7 +22,7 @@
             <ul class="mt-6 space-y-4">
                 @foreach($boxes as [$ic, $label, $value, $href])
                     <li>
-                        <a href="{{ $href }}" @if(str_starts_with($href, 'http')) target="_blank" rel="noopener" @endif class="flex items-center gap-5 rounded-lg border border-brand-red/20 bg-white px-6 py-4 shadow-[0_2px_10px_rgb(203_76_70/0.25)] hover:border-brand-red/50">
+                        <a href="{{ $href }}" @if(str_starts_with($href, 'http')) target="_blank" rel="noopener" @endif class="flex items-center gap-5 rounded-lg border border-brand-red/20 bg-white px-6 py-4 shadow-[0_2px_10px_rgb(178 86 64/0.25)] hover:border-brand-red/50">
                             <x-icon :name="$ic" class="size-6 shrink-0 text-brand-red"/>
                             <span><span class="block font-semibold text-ink">{{ $label }}</span><span class="block text-[1.05rem] font-semibold text-ink-soft">{{ $value }}</span></span>
                         </a>
