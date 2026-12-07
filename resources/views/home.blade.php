@@ -82,10 +82,13 @@
 </section>
 
 {{-- 3. ABOUT: photo left, text right --}}
-<section class="bg-[#f8f7f0] py-14 lg:py-24" aria-labelledby="about-title">
-    <div class="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <div class="aspect-[4/3] overflow-hidden bg-brand-sky-light lg:aspect-[1/1]">
-            @if($about)<x-picture :path="$about->path" sizes="(min-width: 1024px) 42rem, 100vw" class="h-full w-full object-cover"/>@endif
+<section class="relative isolate bg-[#f8f7f0] py-14 lg:py-[90px]" aria-labelledby="about-title">
+    {{-- faded Matterhorn in the bottom right, 50% opacity (the source's section background layer) --}}
+    <div class="absolute inset-0 -z-10 bg-[length:100%_auto] bg-bottom bg-no-repeat opacity-50 lg:bg-cover lg:bg-center" style="background-image:url('{{ asset('images/site/about-matterhorn.webp') }}')" aria-hidden="true"></div>
+    {{-- from lg the photo stretches to the height of the text column (as on the source) --}}
+    <div class="container-x grid items-center gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-16">
+        <div class="relative aspect-[4/3] overflow-hidden bg-brand-sky-light lg:aspect-auto">
+            @if($about)<x-picture :path="$about->path" sizes="(min-width: 1024px) 42rem, 100vw" class="absolute inset-0 h-full w-full object-cover"/>@endif
         </div>
         <div class="mobile-center">
             <p class="gst-eyebrow">Explore Switzerland</p>
