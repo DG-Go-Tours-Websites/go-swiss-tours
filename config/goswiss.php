@@ -13,7 +13,7 @@
 return [
 
     // Bump when the consent wording or Terms/Privacy change materially.
-    'terms_version' => '2026-11-draft-1',
+    'terms_version' => '2026-12-draft-1',
 
     // Stored with every enquiry as evidence. {company} is replaced by the
     // legal company name. DO NOT edit the wording without legal sign-off.
