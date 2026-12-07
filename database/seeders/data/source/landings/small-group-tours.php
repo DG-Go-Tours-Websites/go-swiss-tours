@@ -10,7 +10,7 @@ return [
     'sections' => [
         [
             'type' => 'hero',
-            'image' => 'src:2026/08/Edelweiss-1.webp',
+            'image' => 'src:2026/04/swiss-hero-1.webp',
             'eyebrow' => 'Switzerland · GO SWISS TOURS',
             'title' => 'CURATED SMALL GROUP SWISS JOURNEYS',
             'accent' => null,

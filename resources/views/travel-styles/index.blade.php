@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('light_header', '1')
 
 {{-- Travel styles overview, laid out like gobelgiumtrips.com/travel-styles: quiz hero, photo tile per style (name, tour count, Explore), closing band. --}}
 @section('content')

@@ -13,7 +13,7 @@ class HomeHeroTest extends TestCase
     {
         $this->seedContent();
 
-        $home = $this->get('/')->assertOk()->assertSee('Explore Switzerland Your Way')->assertSee('Trip to Switzerland')->getContent();
+        $home = $this->get('/')->assertOk()->assertSee('Find the best value vacation')->assertSee('Trip to Switzerland')->getContent();
         $this->assertSame(1, preg_match_all('/<h1[\s>]/', $home));
         $this->assertStringContainsString('id="quiz-title"', $home);   // the quote quiz sits in the hero
     }

@@ -10,7 +10,7 @@ return [
     'sections' => [
         [
             'type' => 'hero',
-            'image' => 'src:2026/08/Edelweiss-1.webp',
+            'image' => 'src:2026/09/hero-image-4-scaled.webp',
             'eyebrow' => 'Switzerland · Women Tours',
             'title' => 'Swiss Journeys Designed for Women',
             'accent' => null,

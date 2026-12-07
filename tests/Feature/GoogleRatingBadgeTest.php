@@ -25,10 +25,10 @@ class GoogleRatingBadgeTest extends TestCase
     public function test_the_badge_shows_only_when_switched_on_with_a_rating(): void
     {
         // default: the rating goswisstours.com shows from its Google profile (4.9, 182+ reviews)
-        $this->get('/')->assertOk()->assertSee('Excellent Rated')->assertSee('182+ verified reviews');
+        $this->get('/')->assertOk()->assertSee('Excellent • 182+ Reviews on Google');
 
         Setting::put('google_rating_enabled', '0'); Setting::flush();   // switched off: hidden everywhere
-        $this->get('/')->assertDontSee('Excellent Rated')->assertDontSee('Excellent reviews on Google');
+        $this->get('/')->assertDontSee('Reviews on Google');
     }
 
     public function test_admin_can_show_the_badge_with_their_rating_and_it_links_to_the_reviews(): void
@@ -37,11 +37,11 @@ class GoogleRatingBadgeTest extends TestCase
             ->put('/admin/settings', ['google_rating_enabled' => '1', 'google_rating' => '4.8', 'google_reviews_url' => 'https://g.page/r/example'])
             ->assertRedirect('/admin/settings');
 
-        $this->get('/')->assertOk()->assertSee('4.8')->assertSee('Excellent Rated')->assertSee('Excellent reviews on Google')
+        $this->get('/')->assertOk()->assertSee('Reviews on Google')
             ->assertSee('href="https://g.page/r/example"', false);
 
         $this->put('/admin/settings', ['google_rating_enabled' => '0', 'google_rating' => '4.8']);
-        $this->get('/')->assertDontSee('Traveler Rating');
+        $this->get('/')->assertDontSee('Reviews on Google');
     }
 
     public function test_turning_it_on_without_a_rating_is_ignored_and_bad_ratings_are_rejected(): void

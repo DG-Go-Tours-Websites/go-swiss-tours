@@ -27,9 +27,7 @@ class MainMenuTest extends TestCase
         foreach (['Why Us', 'Meet Our Team', 'Testimonials', 'Blog'] as $card) {
             $this->assertStringContainsString($card, $html);
         }
-        // top bar: contact details from Site settings and the two call-to-actions
         $this->assertStringContainsString('Get $1,000 Off', $html);
-        $this->assertStringContainsString('Start Your Adventure', $html);
         $this->assertStringContainsString('>FAQS</a>', $html);
         $this->assertMatchesRegularExpression('#id="mobile-menu".*?>Home</a>#s', $html);
     }

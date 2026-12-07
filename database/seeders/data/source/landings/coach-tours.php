@@ -10,7 +10,7 @@ return [
     'sections' => [
         [
             'type' => 'hero',
-            'image' => 'src:2026/04/hero-image-11.webp',
+            'image' => 'src:2026/07/hero-image-1-scaled.webp',
             'eyebrow' => 'Switzerland · Explore Switzerland',
             'title' => 'FIND THE BEST VALUE coach Tour',
             'accent' => 'Trip TO Switzerland',

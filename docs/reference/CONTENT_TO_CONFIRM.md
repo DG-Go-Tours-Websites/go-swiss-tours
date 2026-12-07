@@ -7,7 +7,7 @@ Everything on the site was copied from https://goswisstours.com/ (see CONTENT_SO
 |---|---|---|
 | Legal company name | "Go Swiss Tours" (default; confirm the registered name) | Consent text, footer, legal pages |
 | Phone, email, address | copied from goswisstours.com: +1 866-217-7324 (header) and +1 978-951-2191 (footer, not used), info@goswisstours.com, Kilroys House, Patrick Street, Mullingar, Co. Westmeath, N91 N6CW. Confirm which phone to use | header, footer, contact page, CTA |
-| Opening hours | Mon-Fri 9-7, Sat 10-4, Sun closed (source). Not shown anywhere yet | - |
+| Opening hours | Mon-Fri 9:00 AM-7:00 PM, Sat 10:00 AM-4:00 PM, Sun closed (copied from the source) | Contact page (written in `pages/contact.blade.php`) |
 | Google rating | ON with the source's claim: 4.9, 182+ reviews. Keep it equal to the real Google Business Profile; **change it if it differs** | home reviews, package cards |
 | Notification emails | empty (no staff email is sent) | enquiry emails |
 | Logo / favicon | the source's logo and favicon (the logo is upscaled 2x; the white wordmark version for dark headers was recoloured here). Upload the original vector/high-res logo | header, footer, tab |
@@ -33,6 +33,9 @@ Everything on the site was copied from https://goswisstours.com/ (see CONTENT_SO
 | Hero survey | The source survey is rendered by JavaScript and could not be copied: the platform's own survey is used (time of year, way to travel, group size, nights, flights, budget, likelihood; the destination question was removed) |
 | Photos | All photos are the source's own files (rights confirmed by the owner). `/photo-credits` lists them |
 | Partner logos | The 9 logos on the source home page are shown; one of them is **Go Scottish Tours** (a sister brand on the source). Remove it in `partials/sections/partners.blade.php` if not wanted |
+| Package page badges | "Trusted by 10,000+ Luxury Travelers", "Rated 4.8/5 on Google & Trip Advisor", "Tailored Adventure for Over 10 Years" are copied from the source package pages. They do not match the 4.9 / 182+ claim elsewhere: confirm or change in `packages/show.blade.php` |
+| "People Booked This Month" and "Customer Reviews" on package cards | Copied per package from the source home page cards (12 packages); confirm they are real or clear them (Admin > Packages, or `booked_month` / `review_count`) |
+| About page heading | "Our Story, Your Your Swiss Adventure" is copied with the source typo; fix in `pages/about.blade.php` if wanted |
 | Phone number language | "Call us" uses the first phone only |
 
 ## Technical

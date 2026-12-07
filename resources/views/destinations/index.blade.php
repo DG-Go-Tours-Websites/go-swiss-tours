@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('light_header', '1')
 
 {{-- Destinations overview, laid out like gobelgiumtrips.com/destinations: quiz hero, then one card per destination (photo, tour count, name, Explore link). --}}
 @section('content')

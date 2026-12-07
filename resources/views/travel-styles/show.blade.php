@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('light_header', '1')
 
 {{-- One travel style, laid out like gobelgiumtrips.com/travel-styles/{style}: quiz hero, "Switzerland for X" text + what to expect,
      the trips in this style, other styles, and a "Ready for X?" closing band. --}}

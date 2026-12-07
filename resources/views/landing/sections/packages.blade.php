@@ -10,7 +10,7 @@
         @foreach($groups as [$label, $list])
             @if($label)<h3 class="mt-12 text-center text-2xl italic text-brand-blue">{{ $label }}</h3>@endif
             <div class="mx-auto mt-10 grid max-w-6xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach($list as $p)<x-gst-trip-card :package="$p"/>@endforeach
+                @foreach($list as $p)<x-gst-package-card :package="$p"/>@endforeach
             </div>
         @endforeach
     </div>

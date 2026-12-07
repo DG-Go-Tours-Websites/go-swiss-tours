@@ -217,7 +217,7 @@ class SourceImport extends Command
                 'tour_type_id' => $types[$typeSlug], 'destination_id' => array_key_first($hits), 'region' => 'switzerland',
                 'slug' => $p['slug'], 'title' => $p['title'], 'nights' => max(1, ($p['days_in_title'] ?: count($p['itinerary'])) - 1),
                 'price_from' => $p['price_from'], 'price_was' => $p['price_was'], 'currency' => 'USD',
-                'rating' => $p['rating'] ?? null, 'review_count' => ($p['rating'] ?? null) ? ($p['review_count'] ?? null) : null,
+                'rating' => $p['rating'] ?? null, 'review_count' => ($p['rating'] ?? null) ? ($p['review_count'] ?? null) : ($p['home_reviews'] ?? null), 'booked_month' => $p['booked_month'] ?? null,
                 'summary' => Str::limit($paras[0] ?? '', 480), 'description' => implode('', array_map(fn ($x) => '<p>'.e($x).'</p>', $paras)).($note ? '<p>'.e($note).'</p>' : ''),
                 'highlights' => $p['highlights'], 'itinerary' => $itinerary, 'overnights' => $p['overnights'],
                 'inclusions' => $p['includes'], 'exclusions' => [],
@@ -342,7 +342,7 @@ class SourceImport extends Command
         $general()->update(['is_active' => false]);
         foreach ($faqs as $n => $f) {
             Faq::updateOrCreate(['question' => $f['q'], 'package_id' => null, 'tour_type_id' => null, 'destination_id' => null, 'travel_style_id' => null],
-                ['answer' => Html::clean('<p>'.e($f['a']).'</p>'), 'sort' => $n + 1, 'is_active' => true]);
+                ['answer' => Html::clean('<p>'.e($f['a']).'</p>'), 'group' => $f['group'] ?? null, 'sort' => $n + 1, 'is_active' => true]);
         }
         $this->line('  '.count($faqs).' questions');
     }

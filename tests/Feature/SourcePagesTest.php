@@ -56,8 +56,8 @@ class SourcePagesTest extends TestCase
             'data' => ['hero' => ['Find the best value vacation', 'Trip To Switzerland'], 'packages' => [$p->slug]]]);
 
         $this->get('/test-page')->assertOk()
-            ->assertSee('Trip To Switzerland')->assertSee('<h1 class="text-3xl font-extrabold leading-tight text-brand-blue sm:text-4xl">Self-Drive Test Vacations</h1>', false)
-            ->assertSee('Discover the timeless beauty of the test page.')->assertSee($p->title)->assertSee('More reasons to choose us')->assertSee('Contact Us');
+            ->assertSee('Find the best value vacation')->assertSee('<h2 class="text-3xl font-extrabold leading-tight text-brand-blue sm:text-4xl">Self-Drive Test Vacations</h2>', false)
+            ->assertSee('Discover the timeless beauty of the test page.')->assertSee($p->title)->assertSee('Contact Us');
         $this->get('/no-such-page')->assertNotFound();
         $this->get('/sitemap.xml')->assertOk()->assertSee(url('/test-page'));
     }
@@ -88,8 +88,8 @@ class SourcePagesTest extends TestCase
             'itinerary' => [['title' => 'HISTORIC ZURICH', 'body' => 'Grossmünster.', 'images' => []]],
             'overnights' => [['place' => 'Zurich', 'nights' => 5]], 'inclusions' => ['Daily Breakfast'], 'highlights' => ['Walk the old town.']]);
 
-        $this->get($pkg->url())->assertOk()->assertSee('Icons of Switzerland (6 Days)')->assertSee('Day 1: HISTORIC ZURICH')
-            ->assertSee('Zurich – 5 Nights')->assertSee('Daily Breakfast')->assertSee('Walk the old town.')->assertSee('Get a quote for this trip');
+        $this->get($pkg->url())->assertOk()->assertSee('Icons of Switzerland (6 Days)')->assertSee('Day 1')->assertSee('HISTORIC ZURICH')
+            ->assertSee('Zurich – 5 Nights')->assertSee('Daily Breakfast')->assertSee('Walk the old town.')->assertSee('Enquire Now');
         $this->get('/packages')->assertOk()->assertSee('Icons of Switzerland');
     }
 

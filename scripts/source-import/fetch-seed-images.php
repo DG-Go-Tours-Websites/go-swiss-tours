@@ -18,7 +18,7 @@ foreach ($sources as $stem => [$path, $alt]) {
     }
     imagepalettetotruecolor($img);
     $flat = imagecreatetruecolor(imagesx($img), imagesy($img));
-    imagefill($flat, 0, 0, imagecolorallocate($flat, 255, 255, 255));
+    imagefill($flat, 0, 0, $stem === 'gst-offer' ? imagecolorallocate($flat, 34, 43, 82) : imagecolorallocate($flat, 255, 255, 255));
     imagecopy($flat, $img, 0, 0, 0, 0, imagesx($img), imagesy($img));
     imagejpeg($flat, "$dir/$stem.jpg", 92);
     $credits[] = ['slug' => $stem, 'type' => 'owner', 'title' => basename($path), 'page' => $url, 'artist' => 'Go Swiss Tours',

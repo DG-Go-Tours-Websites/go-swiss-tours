@@ -1,22 +1,18 @@
-{{-- Organizer / honeymoon discount band, as on goswisstours.com: gradient + two faint shield saltires that
-     spill into the neighbouring sections (so only the x axis is clipped). --}}
-@props(['id', 'eyebrow' => 'Organizer Discount', 'title' => '', 'accent' => null, 'stacked' => false, 'button' => 'Claim Your Discount', 'modalTitle', 'prefill'])
-<section {{ $attributes->class('discount-band relative z-[1] overflow-x-clip bg-[linear-gradient(180deg,#fff_0%,#eaf3f9_35%,#eaf3f9_65%,#fff_100%)] py-20') }} aria-labelledby="{{ $id }}">
-    <div class="relative mx-auto max-w-[1390px] px-5">
-        @foreach(['left', 'right'] as $side)
-            <x-shield-saltire :id="$id.'-'.$side" :class="'discount-shield-'.$side"/>
-        @endforeach
-        <div class="relative grid items-center gap-8 md:grid-cols-[2fr_1fr] lg:grid-cols-[1fr_2fr_1fr] lg:gap-0">
-            <div class="mobile-center-md lg:col-start-2">
-                <p class="gst-eyebrow"><span class="dot"></span>{{ $eyebrow }}</p>
-                <h2 id="{{ $id }}" class="mt-4 text-2xl font-bold sm:text-4xl">{{ $title }} @if($accent)<span @class(['block' => $stacked])><span class="gst-accent">{{ $accent }}</span></span>@endif</h2>
-                @if(! $slot->isEmpty())<p class="mt-5 text-base font-light leading-relaxed text-ink [&_strong]:font-medium">{{ $slot }}</p>@endif
-                <ul class="mt-7 flex flex-wrap gap-x-5 gap-y-1 text-[0.8rem] text-ink">
-                    @foreach(['25% deposit secures your dates', 'Free consultation', 'Fully protected'] as $x)<li class="inline-flex items-center gap-1.5"><x-icon name="check" class="size-3.5 text-brand-blue"/>{{ $x }}</li>@endforeach
-                </ul>
+{{-- Special offer band, as on goswisstours.com: cream section, navy card with the offer photo on the left (cable car + "Get $1,000 Off" badge),
+     title, text and an outlined button on the right. Used on the home page and the landing pages. --}}
+@props(['id', 'eyebrow' => null, 'title' => '', 'accent' => null, 'stacked' => false, 'button' => 'Claim Your Discount', 'modalTitle', 'prefill'])
+@php $offer = \App\Models\Media::byStem('gst-offer'); @endphp
+<section {{ $attributes->class('discount-band relative z-[1] bg-[#f8f7f0] py-10 lg:py-14') }} aria-labelledby="{{ $id }}">
+    <div class="container-x">
+        <div class="grid items-center overflow-hidden bg-brand-navy text-white md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+            <div class="aspect-[16/10] md:aspect-auto md:h-full md:min-h-[17rem]">
+                @if($offer)<x-picture :path="$offer->path" sizes="(min-width: 768px) 40vw, 100vw" class="h-full w-full object-cover"/>@endif
             </div>
-            <div class="text-center">
-                <button type="button" class="btn-pill" data-title="{{ $modalTitle }}" data-prefill="{{ $prefill }}" @click="$store.modal.show({form:'package_quote', ...$el.dataset})">{{ $button }}</button>
+            <div class="mobile-center-md px-6 py-8 md:px-10 lg:px-14">
+                @if($eyebrow)<p class="gst-eyebrow on-dark">{{ $eyebrow }}</p>@endif
+                <h2 id="{{ $id }}" class="text-[1.6rem] leading-tight tracking-[.1em] sm:text-[2.2rem]">{{ $title }} @if($accent)<span @class(['block' => $stacked])>{{ $accent }}</span>@endif</h2>
+                @if(! $slot->isEmpty())<p class="mt-4 text-[0.85rem] leading-relaxed tracking-[.03em] text-white">{{ $slot }}</p>@endif
+                <button type="button" class="btn btn-outline-light mt-6" data-title="{{ $modalTitle }}" data-prefill="{{ $prefill }}" @click="$store.modal.show({form:'package_quote', ...$el.dataset})">{{ $button }}</button>
             </div>
         </div>
     </div>

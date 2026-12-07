@@ -10,7 +10,7 @@ return [
     'sections' => [
         [
             'type' => 'hero',
-            'image' => 'src:2026/04/hero-image-11.webp',
+            'image' => 'src:2026/07/hero-image-2.webp',
             'eyebrow' => 'Switzerland · Explore Switzerland',
             'title' => 'FIND THE BEST VALUE Chauffeur-Driven',
             'accent' => 'Trip To Switzerland',

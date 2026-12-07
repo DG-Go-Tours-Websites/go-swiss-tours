@@ -4,8 +4,8 @@
 
 @section('after')
     @if($testimonials->isNotEmpty())
-        @include('partials.gst.testimonial-cards', ['testimonials' => $testimonials, 'limit' => 60, 'title' => 'Guest <span class="text-brand-blue">Testimonials</span>', 'titleTag' => 'h1', 'tint' => false])
+        @include('partials.gst.testimonial-cards', ['testimonials' => $testimonials, 'limit' => 60, 'title' => 'Guest <span class="text-brand-blue">Testimonials</span>', 'titleTag' => 'h2', 'tint' => false])
     @else
-        <h1 class="sr-only">Testimonials</h1>
+        <h2 class="sr-only">Testimonials</h2>
     @endif
 @endsection

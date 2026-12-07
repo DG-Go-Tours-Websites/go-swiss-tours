@@ -10,7 +10,7 @@ return [
     'sections' => [
         [
             'type' => 'hero',
-            'image' => 'src:2026/08/Edelweiss-1.webp',
+            'image' => 'src:2026/08/Luxury-Tours.webp',
             'eyebrow' => 'Switzerland · Luxury Tours',
             'title' => 'Luxury Tours Through Switzerland',
             'accent' => null,

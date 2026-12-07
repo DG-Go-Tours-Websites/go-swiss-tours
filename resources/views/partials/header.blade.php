@@ -26,8 +26,10 @@
     // Phones/tablets: the header is always dark (see-through over a dark hero, navy after scrolling or on light pages), so the white logo
     // (wordmark white). An uploaded logo (Site settings) is shown as uploaded.
     $logoSrc = $logo ? $logo->url(min(480, max($logo->widths))) : asset('images/site/logo-white.png').'?v='.@filemtime(public_path('images/site/logo-white.png'));
-    $logoDesktop = $logo ? null : asset('images/site/logo.png').'?v='.@filemtime(public_path('images/site/logo.png')); // desktop keeps the original colours
-    $solid = \Illuminate\Support\Facades\View::hasSection('solid_header');
+    $logoDesktop = null; // the header sits on a photo or dark background: the white logo is used at every size
+    $light = \Illuminate\Support\Facades\View::hasSection('light_header'); // inner pages: white bar, dark text, coloured logo (as on goswisstours.com)
+    $solid = $light || \Illuminate\Support\Facades\View::hasSection('solid_header');
+    if ($light && ! $logo) { $logoSrc = asset('images/site/logo.png').'?v='.@filemtime(public_path('images/site/logo.png')); }
     $email = $site['email'] ?? '';
     $phone = $site['phone'] ?? '';
     $phoneDisplay = $site['phone_display'] ?: $phone;
@@ -37,40 +39,21 @@
                   hover(name) { if (window.matchMedia('(hover: hover)').matches) this.menu = name } }"
         @keydown.escape="mobile = false; menu = null" @click.outside="menu = null"
         @if(! $solid) x-init="scrolled = window.scrollY > 24" @scroll.window.passive="scrolled = window.scrollY > 24" @endif
-        :class="scrolled || mobile ? 'bg-brand-navy-dark/95 backdrop-blur shadow-lg' : 'bg-transparent'">
-    {{-- Top bar --}}
-    <div class="hidden border-b border-white/15 text-[0.78rem] text-white lg:block" x-show="!scrolled" x-transition.opacity>
-        <div class="container-x grid grid-cols-3 items-center py-2">
-            <div class="flex items-center gap-5">
-                @if($email)<a href="mailto:{{ $email }}" class="inline-flex items-center gap-2 hover:text-brand-gold"><x-icon name="mail" class="size-4"/>{{ $email }}</a>@endif
-                @if($phone)<a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}" class="inline-flex items-center gap-2 border-l border-white/30 pl-5 hover:text-brand-gold"><x-icon name="phone" class="size-4"/>{{ $phoneDisplay }} USA/Canada</a>@endif
-            </div>
-            <div class="text-center">
-                <button type="button" class="inline-flex items-center gap-2 border-b border-white/70 pb-0.5 font-extrabold uppercase tracking-wide hover:text-brand-gold"
-                        data-title="Get $1,000 off your Switzerland trip" @click="$store.modal.show({form:'header_modal', ...$el.dataset})">
-                    <x-icon name="sparkle" class="size-4"/> Get $1,000 Off
-                </button>
-            </div>
-            <div class="text-right">
-                <button type="button" class="btn btn-white btn-sm" @click="$store.modal.show()">Start Your Adventure</button>
-            </div>
-        </div>
-    </div>
-
+        :class="{{ $light ? "'bg-white shadow-sm'" : "scrolled || mobile ? 'bg-brand-navy-dark/95 backdrop-blur shadow-lg' : 'bg-transparent'" }}">
     {{-- Logo + menu --}}
-    <div class="container-x flex items-center justify-between gap-4 text-white transition-[padding] duration-300" :class="scrolled || mobile ? 'py-2.5' : 'py-4'">
+    <div class="container-x flex items-center justify-between gap-4 {{ $light ? 'text-brand-navy' : 'text-white' }} transition-[padding] duration-300" :class="scrolled || mobile ? 'py-2' : 'py-3 lg:py-5'">
         <a href="{{ route('home') }}" class="shrink-0" aria-label="{{ $site['brand_name'] }}">
-            <picture>@if($logoDesktop)<source media="(min-width: 1024px)" srcset="{{ $logoDesktop }}">@endif<img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="h-11 w-auto lg:h-12"></picture>
+            <picture>@if($logoDesktop)<source media="(min-width: 1024px)" srcset="{{ $logoDesktop }}">@endif<img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="h-11 w-auto lg:h-14"></picture>
         </a>
 
-        <nav class="hidden lg:flex items-center gap-1 whitespace-nowrap text-[0.9rem] xl:text-[1.02rem]" aria-label="Main">
-            <a href="{{ route('home') }}" class="px-2 py-2 hover:text-brand-gold xl:px-4" @if(request()->routeIs('home')) aria-current="page" @endif>Home</a>
+        <nav class="hidden lg:flex items-center whitespace-nowrap font-[family-name:var(--font-nav)] text-[0.75rem] font-medium uppercase xl:text-[0.9375rem]" aria-label="Main">
+            <a href="{{ route('home') }}" class="px-2 py-2 hover:text-brand-red aria-[current=page]:text-brand-red xl:px-[15px]" @if(request()->routeIs('home')) aria-current="page" @endif>Home</a>
             @foreach($menus as $key => [$label, $href, $cards])
-                @if($key === 'about')<a href="{{ route('faqs') }}" class="px-2 py-2 hover:text-brand-gold xl:px-4" @if(request()->routeIs('faqs')) aria-current="page" @endif>FAQS</a>@endif
+                @if($key === 'about')<a href="{{ route('faqs') }}" class="px-2 py-2 hover:text-brand-red aria-[current=page]:text-brand-red xl:px-[15px]" @if(request()->routeIs('faqs')) aria-current="page" @endif>FAQS</a>@endif
                 <div @mouseenter="hover('{{ $key }}')" @mouseleave="menu === '{{ $key }}' && (menu = null)">
-                    <span class="inline-flex items-center" :class="menu === '{{ $key }}' && 'text-brand-gold'">
-                        <a href="{{ $href }}" class="py-2 pl-2 pr-1 hover:text-brand-gold xl:pl-4">{{ $label }}</a>
-                        <button type="button" class="py-2 pr-2 xl:pr-4" :aria-expanded="menu === '{{ $key }}'" aria-controls="mega-{{ $key }}" aria-label="Show the {{ $label }} menu"
+                    <span class="inline-flex items-center" :class="menu === '{{ $key }}' && 'text-brand-red'">
+                        <a href="{{ $href }}" class="py-2 pl-2 pr-1 hover:text-brand-red xl:pl-[15px]">{{ $label }}</a>
+                        <button type="button" class="py-2 pr-2 xl:pr-[15px]" :aria-expanded="menu === '{{ $key }}'" aria-controls="mega-{{ $key }}" aria-label="Show the {{ $label }} menu"
                                 @click="menu = menu === '{{ $key }}' ? null : '{{ $key }}'">
                             <span class="inline-flex transition" :class="menu === '{{ $key }}' && 'rotate-180'"><x-icon name="chevron-down" class="size-4"/></span>
                         </button>
@@ -93,10 +76,10 @@
                     </div>
                 </div>
             @endforeach
-            <a href="{{ route('contact') }}" class="px-2 py-2 hover:text-brand-gold xl:px-4" @if(request()->routeIs('contact')) aria-current="page" @endif>Contact Us</a>
+            <a href="{{ route('contact') }}" class="px-2 py-2 hover:text-brand-red aria-[current=page]:text-brand-red xl:px-[15px]" @if(request()->routeIs('contact')) aria-current="page" @endif>Contact Us</a>
         </nav>
 
-        <button type="button" class="lg:hidden flex shrink-0 items-center gap-2 rounded-full border-2 border-white py-1.5 pl-4 pr-3 text-xs font-extrabold uppercase tracking-[0.14em]" :aria-expanded="mobile" aria-controls="mobile-menu" @click="mobile = !mobile">
+        <button type="button" class="lg:hidden flex shrink-0 items-center gap-2 rounded-full border-2 border-current py-1.5 pl-4 pr-3 text-xs font-extrabold uppercase tracking-[0.14em]" :aria-expanded="mobile" aria-controls="mobile-menu" @click="mobile = !mobile">
             <span x-text="mobile ? 'Close' : 'Menu'">Menu</span>
             <x-icon name="menu" class="size-6" x-show="!mobile"/>
             <x-icon name="x" class="size-6" x-show="mobile" x-cloak/>

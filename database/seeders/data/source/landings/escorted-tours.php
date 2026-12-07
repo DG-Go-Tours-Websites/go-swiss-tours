@@ -10,7 +10,7 @@ return [
     'sections' => [
         [
             'type' => 'hero',
-            'image' => 'src:2026/08/Edelweiss-1.webp',
+            'image' => 'src:2026/09/hero-image-1-scaled.webp',
             'eyebrow' => 'Switzerland · Escorted Tours',
             'title' => 'SWITZERLAND ESCORTED TOURS, ELEVATED',
             'accent' => null,

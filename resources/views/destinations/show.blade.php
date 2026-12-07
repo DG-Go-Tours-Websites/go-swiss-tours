@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('light_header', '1')
 
 {{-- One destination, laid out like gobelgiumtrips.com/destinations/bruges: quiz hero, "Discover X", the trips that visit it,
      more destinations, and a "Ready for X?" closing band. --}}

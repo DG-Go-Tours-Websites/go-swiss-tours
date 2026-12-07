@@ -1,46 +1,50 @@
-{{-- Contact Us, laid out like goswisstours.com/contact-us: survey hero, contact information boxes left, the enquiry form
-     in an orange frame right, Google Maps link, testimonials. Contact details: Admin > Site settings. --}}
-@extends('layouts.inner', ['sidebar' => false, 'contactToday' => false])
+{{-- Contact Us, laid out like goswisstours.com/contact-us: page hero, left column (help text, head office, email, phone,
+     operating hours, Facebook), "Send Us a Message" form on navy right. Contact details: Admin > Site settings; hours copied from the source. --}}
+@extends('layouts.inner')
 
 @php
     $tel = preg_replace('/[^+\d]/', '', $site['phone'] ?? '');
     $phoneShown = $site['phone_display'] ?: ($site['phone'] ?? '');
     $address = $site['address'] ?? '';
-    $boxes = array_filter([
-        ($site['email'] ?? '') ? ['mail', 'Email:', $site['email'], 'mailto:'.$site['email']] : null,
-        $tel ? ['phone', 'Telephone:', $phoneShown.' USA/Canada', 'tel:'.$tel] : null,
-        $address ? ['pin', 'Location:', $address, 'https://www.google.com/maps/search/?api=1&query='.urlencode($address)] : null,
-    ]);
 @endphp
 
 @section('main')
-    <h1 class="sr-only">{{ $page->title }}</h1>
+    <h2 class="sr-only">{{ $page->title }}</h2>
     <div class="grid items-start gap-12 lg:grid-cols-2">
-        <div>
-            <h2 class="text-center text-3xl font-extrabold text-brand-blue">Contact Information</h2>
-            @if(trim(strip_tags($content)) !== '' && ! str_contains($content, 'Sometimes it'))<div class="gst-prose mt-4">{!! $content !!}</div>@endif
-            <ul class="mt-6 space-y-4">
-                @foreach($boxes as [$ic, $label, $value, $href])
-                    <li>
-                        <a href="{{ $href }}" @if(str_starts_with($href, 'http')) target="_blank" rel="noopener" @endif class="flex items-center gap-5 rounded-lg border border-brand-red/20 bg-white px-6 py-4 shadow-[0_2px_10px_rgb(178 86 64/0.25)] hover:border-brand-red/50">
-                            <x-icon :name="$ic" class="size-6 shrink-0 text-brand-red"/>
-                            <span><span class="block font-semibold text-ink">{{ $label }}</span><span class="block text-[1.05rem] font-semibold text-ink-soft">{{ $value }}</span></span>
-                        </a>
-                    </li>
+        <div class="text-ink">
+            <h2 class="gst-h2">We’re Here to Help You Explore Switzerland</h2>
+            <p class="mt-6 text-[1rem] leading-relaxed text-ink-soft">Have questions about one of our Switzerland packages or need assistance with booking? Our travel specialists are here to support you every step of the way.</p>
+
+            <h3 class="mt-10 text-[2rem] tracking-[.02em]">Get in Touch with Us</h3>
+            @if($address)
+                <p class="mt-4 font-display text-[1.15rem] tracking-[.05em] text-brand-navy">Head Office</p>
+                <p class="text-ink-soft">{!! nl2br(e(str_replace(', ', ",\n", $address))) !!}</p>
+            @endif
+            @if(!empty($site['email']))
+                <p class="mt-5 font-display text-[1.15rem] tracking-[.05em] text-brand-navy">Customer Support Email:</p>
+                <a class="text-ink-soft underline underline-offset-2 hover:text-brand-red" href="mailto:{{ $site['email'] }}">{{ $site['email'] }}</a>
+            @endif
+            @if($tel)
+                <p class="mt-5 font-display text-[1.15rem] tracking-[.05em] text-brand-navy">Phone:</p>
+                <a class="text-ink-soft hover:text-brand-red" href="tel:{{ $tel }}">{{ $phoneShown }}</a>
+            @endif
+
+            <h3 class="mt-10 text-[2rem] tracking-[.02em]">Operating Hours:</h3>
+            <dl class="mt-3 space-y-4">
+                @foreach([['Monday — Friday:', '9:00 AM – 7:00 PM'], ['Saturday:', '10:00 AM – 4:00 PM'], ['Sunday:', 'Closed (Available via email)']] as [$d, $h])
+                    <div><dt class="font-display text-[1.15rem] tracking-[.05em] text-brand-navy">{{ $d }}</dt><dd class="text-ink-soft">{{ $h }}</dd></div>
                 @endforeach
-            </ul>
+            </dl>
+
+            @if(!empty($site['facebook_url']))
+                <h3 class="mt-10 text-[2rem] tracking-[.02em]">Connect with Us</h3>
+                <a href="{{ $site['facebook_url'] }}" target="_blank" rel="noopener" class="mt-4 inline-grid size-11 place-items-center rounded-full bg-brand-navy text-white hover:bg-brand-red" aria-label="Facebook"><x-icon name="facebook" class="size-6"/></a>
+            @endif
         </div>
-        <div class="border-[6px] border-brand-orange bg-white p-5 sm:p-7">
-            <h2 class="text-center text-xl font-bold">Send us a message</h2>
-            <p class="mb-5 mt-1 text-center text-sm text-ink-soft">A Switzerland travel specialist will reply within 24 hours.</p>
+        <div class="bg-brand-navy px-6 py-10 text-white sm:px-12 [&_.field-label]:text-white [&_label]:text-white [&_a]:text-brand-gold">
+            <h2 class="text-center text-[2.2rem] tracking-[.02em]">Send Us a Message</h2>
+            <p class="mb-7 mt-2 text-center text-[0.95rem]">Fill out the quick form below and one of our Travel Experts will respond within 24 hours.</p>
             <x-enquiry-form form-id="contact" form-name="contact" :extras="true" submit-label="Submit"/>
         </div>
     </div>
-    @if($address)
-        <div class="mt-16 text-center">
-            <h2 class="text-2xl font-extrabold">Find Us on Google Maps</h2>
-            <a class="btn btn-outline-blue mt-4" target="_blank" rel="noopener"
-               href="https://www.google.com/maps/search/?api=1&query={{ urlencode($address) }}"><x-icon name="pin" class="size-4"/> Open our office in Google Maps</a>
-        </div>
-    @endif
 @endsection

@@ -1,27 +1,35 @@
 @extends('layouts.app')
+@section('light_header', '1')
 
-{{-- Inner page layout copied from goswisstours.com (About, Contact, FAQ, Terms, package and blog pages ...):
-     photo hero with the survey, content column + "More reasons to choose us" sidebar, then optional extra sections,
-     testimonial cards and "Contact Us Today".
-     Data (pass with @extends): heroImage, heroEyebrow, heroTitle, heroAccent, heroText (HTML), sidebar (bool),
-     testimonialsOn (bool), contactToday (bool). Sections: main, after. --}}
+{{-- Inner page layout as on goswisstours.com (About, Contact, FAQs, Terms, Privacy, Testimonials, Team, Why Us and other content
+     pages, Blog): page hero (photo, uppercase title = the h1, subtitle, survey on some pages), full-width content, then the shared
+     lower sections (reviews, payments, partners, articles, quote band).
+     Hero texts and photos per page are in $heroes below (copied from the source pages); other pages get $heroTitle / $heroText.
+     Data (pass with @extends): heroTitle, heroText, heroStem, survey (bool), bottom (bool, default true). Sections: main, after. --}}
+@php
+    $heroes = [
+        'about' => ['hero-about', 'About Us', 'We’re here to make your Switzerland journey smooth, inspiring, and truly unforgettable — thoughtfully planned from start to finish.', true],
+        'contact' => ['hero-contact', 'Contact Us', 'Have questions or need help planning your trip? Our team is here to assist you every step of the way.', false],
+        'faqs' => ['hero-faqs', 'Frequently Asked Questions', 'Helpful answers to make your Switzerland journey smooth and stress-free.', true],
+        'terms' => ['hero-terms', 'Terms And Conditions', null, false],
+        'privacy' => ['hero-privacy', 'Privacy Policy', null, false],
+        'testimonials' => ['hero-testimonials', 'Testimonials', 'See what travelers from around the world are saying about their Switzerland journeys with us.', true],
+        'team' => ['hero-team', 'Meet Our Team', 'Meet the passionate travel specialists who bring your Switzerland journey to life.', true],
+        'why-us' => ['hero-whyus', 'Why Us?', 'Discover stress-free Switzerland travel, tailored itineraries, and expert support designed to make your journey seamless and unforgettable.', true],
+        'blog.index' => ['hero-blog', 'Our Blog', null, true],
+    ];
+    $routeName = request()->route()?->getName();
+    $key = $routeName === 'pages.show' ? request()->route('slug') : $routeName;
+    [$hStem, $hTitle, $hText, $hSurvey] = $heroes[$key] ?? ['gst-hero', $heroTitle ?? ($page->title ?? 'Go Swiss Tours'), $heroText ?? null, true];
+@endphp
 @section('content')
-    @include('partials.gst.survey-hero', [
-        'image' => $heroImage ?? null, 'eyebrow' => $heroEyebrow ?? 'Authentic Switzerland Experiences',
-        'title' => $heroTitle ?? 'Find the best value vacation', 'accent' => $heroAccent ?? 'Trip To Switzerland',
-        'text' => $heroText ?? 'Explore Switzerland by <strong>self-drive</strong>, <strong>chauffeur-driven</strong>, <strong>coach</strong> or <strong>rail</strong>: alpine peaks, crystal-clear lakes and storybook towns, expertly arranged.',
-        'h1' => false,
-    ])
-    @if(View::hasSection('main') || ($sidebar ?? true))
-    <div class="container-x py-14 lg:py-20 {{ ($sidebar ?? true) ? 'grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-16' : '' }}">
-        <div class="min-w-0">@yield('main')</div>
-        @if($sidebar ?? true)@include('partials.gst.sidebar')@endif
-    </div>
+    @include('partials.gst.page-hero', ['stem' => $heroStem ?? $hStem, 'title' => $hTitle, 'subtitle' => $hText, 'survey' => $survey ?? $hSurvey])
+    @hasSection('main')
+        <div class="bg-white">
+            <div class="container-x py-14 lg:py-20">@yield('main')</div>
+        </div>
     @endif
     @yield('after')
-    @if($testimonialsOn ?? true)
-        @include('partials.gst.testimonial-cards', ['testimonials' => $testimonials ?? \App\Models\Testimonial::forPage(), 'title' => 'See <span class="text-brand-blue">what people are saying</span> about this trip'])
-    @endif
-    @if($contactToday ?? true)@include('partials.gst.contact-today')@endif
+    @if($bottom ?? true)@include('partials.gst.site-bottom', ['reviewsLight' => true])@endif
 @endsection
 @section('flush_footer', '1')

@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('light_header', '1')
 
 @section('content')
 @php $base = trim(preg_replace('/\s+tours$/i', '', $type->name)); @endphp

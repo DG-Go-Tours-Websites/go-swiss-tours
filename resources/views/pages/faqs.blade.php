@@ -1,26 +1,28 @@
-{{-- FAQs, laid out like goswisstours.com/frequently-asked-questions: intro, numbered questions in an accordion.
-     Questions: Admin > FAQs ("Shows on" = General). --}}
-@extends('layouts.inner', ['testimonialsOn' => false])
+{{-- FAQs, laid out like goswisstours.com/frequently-asked-questions: page hero with the survey, then the numbered questions
+     under their headings (General Information, Booking & Payments ...), first one open with a navy bar.
+     Questions and headings: Admin > FAQs ("Shows on" = General, "Heading on the FAQs page"). --}}
+@extends('layouts.inner')
 
 @section('main')
-    <h1 class="text-3xl font-extrabold text-brand-blue sm:text-4xl">Frequently Asked Questions (FAQs)</h1>
-    <div class="gst-prose mt-5">
-        <p>We understand that planning a trip can raise a lot of questions, so we’ve compiled a list of answers to some of the most common inquiries from our travelers.</p>
-        <p>Whether you’re looking for details on our tours, booking process, or inclusions, you’ll find everything you need here. If you can’t find what you’re looking for, feel free to reach out to us directly – we’re happy to help!</p>
-    </div>
+    <h2 class="sr-only">Frequently Asked Questions (FAQs)</h2>
     @if($faqs->isEmpty())
-        <p class="mt-8 text-ink-soft">Our FAQs are on their way. In the meantime, ask us anything and we will reply personally.</p>
+        <p class="text-ink-soft">Our FAQs are on their way. In the meantime, ask us anything and we will reply personally.</p>
     @else
-        <div class="mt-8 divide-y divide-gray-200 border-y border-gray-200">
-            @foreach($faqs as $faq)
-                <details class="group" @if($loop->first) open @endif>
-                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[0.95rem] font-semibold text-ink">
-                        <span>{{ $loop->iteration }}. {{ $faq->question }}</span>
-                        <x-icon name="chevron-down" class="size-5 shrink-0 text-brand-blue transition-transform group-open:rotate-180"/>
-                    </summary>
-                    <div class="gst-prose pb-5 text-[0.95rem] text-ink-soft">{!! \App\Support\Html::clean(str_starts_with(trim($faq->answer), '<') ? $faq->answer : '<p>'.e($faq->answer).'</p>') !!}</div>
-                </details>
-            @endforeach
-        </div>
+        @php $n = 0; @endphp
+        @foreach($faqs->groupBy(fn ($f) => $f->group ?: '') as $group => $items)
+            @if($group !== '')<h3 class="{{ $loop->first ? '' : 'mt-12' }} font-display text-[1.25rem] uppercase tracking-[.1em] text-ink-soft">{{ $group }}</h3>@endif
+            <div class="mt-5 space-y-3">
+                @foreach($items as $faq)
+                    @php $n++; @endphp
+                    <details class="group border border-gray-300 bg-white open:border-brand-navy" @if($n === 1) open @endif>
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 font-display text-[1.05rem] text-brand-navy group-open:bg-brand-navy group-open:text-white">
+                            <span>{{ $n }}. {{ $faq->question }}</span>
+                            <x-icon name="chevron-down" class="size-5 shrink-0 transition-transform group-open:rotate-180"/>
+                        </summary>
+                        <div class="gst-prose px-8 py-5 text-[1rem]">{!! \App\Support\Html::clean(str_starts_with(trim($faq->answer), '<') ? $faq->answer : '<p>'.e($faq->answer).'</p>') !!}</div>
+                    </details>
+                @endforeach
+            </div>
+        @endforeach
     @endif
 @endsection

@@ -10,7 +10,7 @@ return [
     'sections' => [
         [
             'type' => 'hero',
-            'image' => 'src:2026/08/Edelweiss-1.webp',
+            'image' => 'src:2026/09/hero-image-6aa903cb78fba-scaled.webp',
             'eyebrow' => 'Switzerland · Group Tours',
             'title' => 'UNFORGETTABLE SWISS JOURNEYS, TOGETHER',
             'accent' => null,

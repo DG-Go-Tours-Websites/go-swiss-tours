@@ -3,7 +3,7 @@
 @extends('layouts.inner', ['heroTitle' => $hero[0] ?? 'Find the best value vacation', 'heroAccent' => $hero[1] ?? 'Trip To Switzerland'])
 
 @section('main')
-    <h1 class="text-3xl font-extrabold leading-tight text-brand-blue sm:text-4xl">{{ $h1 ?? $page->title }}</h1>
+    <h2 class="text-3xl font-extrabold leading-tight text-brand-blue sm:text-4xl">{{ $h1 ?? $page->title }}</h2>
     <div class="gst-prose mt-6">{!! $content !!}</div>
     <p class="mt-10"><button type="button" class="btn btn-primary" @click="$store.modal.show()">Get Free Quote</button></p>
 @endsection
@@ -14,7 +14,7 @@
             <div class="container-x">
                 @include('partials.gst.heading', ['id' => 'page-pkgs', 'eyebrow' => 'Signature Journeys', 'title' => 'Our most-loved', 'accent' => 'Journeys'])
                 <div class="mx-auto mt-10 grid max-w-6xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach($packages as $p)<x-gst-trip-card :package="$p"/>@endforeach
+                    @foreach($packages as $p)<x-gst-package-card :package="$p"/>@endforeach
                 </div>
             </div>
         </section>

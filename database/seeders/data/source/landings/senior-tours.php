@@ -10,7 +10,7 @@ return [
     'sections' => [
         [
             'type' => 'hero',
-            'image' => 'src:2026/08/Edelweiss-1.webp',
+            'image' => 'src:2026/09/hero-image-3-scaled.webp',
             'eyebrow' => 'Switzerland · Senior Tours',
             'title' => 'Comfortable Switzerland Tours for Seniors',
             'accent' => null,

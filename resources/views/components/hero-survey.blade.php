@@ -2,7 +2,7 @@
      (flag images when the option icon is an image path). Same Alpine logic (heroQuiz) and the same <x-enquiry-form> as
      <x-hero-quiz>, so every answer still posts to POST /enquiry. --}}
 @php $steps = \App\Models\QuizStep::forQuiz(); $first = $steps[0] ?? null; @endphp
-<section id="quote" aria-labelledby="quiz-title" class="scroll-mt-28 border-4 sm:border-[6px] border-brand-red bg-white text-brand-navy shadow-2xl"
+<section id="quote" aria-labelledby="quiz-title" class="scroll-mt-28 border-b-4 border-brand-navy bg-white text-brand-navy shadow-2xl"
          x-data="heroQuiz(@js($steps))" x-ref="card">
     <h2 id="quiz-title" class="sr-only">Find your Switzerland vacation: quick survey</h2>
     <div class="px-4 py-4 sm:px-8 sm:py-5">

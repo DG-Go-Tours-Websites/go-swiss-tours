@@ -10,7 +10,7 @@ return [
     'sections' => [
         [
             'type' => 'hero',
-            'image' => 'src:2026/08/Edelweiss-1.webp',
+            'image' => 'src:2026/09/hero-image-1-1-scaled.webp',
             'eyebrow' => 'Switzerland · Honeymoon Tours',
             'title' => 'Your Dream Honeymoon Starts in Switzerland',
             'accent' => null,

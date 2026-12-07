@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('light_header', '1')
 
 @section('content')
 @php $heroImg = ($type?->image) ?: $types->first(fn ($t) => $t->image)?->image; @endphp

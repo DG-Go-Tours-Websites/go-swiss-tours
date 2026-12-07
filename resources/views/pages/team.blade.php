@@ -4,7 +4,7 @@
 
 @section('main')
     <div class="text-center">
-        <h1 class="text-3xl font-extrabold text-brand-blue sm:text-4xl">Travel Agents</h1>
+        <h2 class="text-3xl font-extrabold text-brand-blue sm:text-4xl">Travel Agents</h2>
         <p class="mt-2 text-lg text-ink-soft">Always near you</p>
         @if(trim(strip_tags($content)) !== '' && ! str_contains($content, '[PLACEHOLDER'))<div class="gst-prose mx-auto mt-5 max-w-3xl">{!! $content !!}</div>@endif
     </div>
