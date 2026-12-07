@@ -215,7 +215,7 @@
         ['justify-center', [$tile('place-wengen', 'Wengen', 'h-56 lg:h-[250px]')]],
     ];
 @endphp
-<div class="bg-white px-3 pb-5 pt-8 lg:px-5 lg:pt-[42px]">
+<div class="bg-white px-3 pb-14 pt-8 lg:px-5 lg:pb-[90px] lg:pt-[42px]">
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1.127fr_1fr_1fr] lg:gap-5">
         @foreach($galleryCols as [$colClass, $tiles])
             <div class="flex flex-col gap-3 lg:gap-5 {{ $colClass }}">
