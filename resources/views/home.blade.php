@@ -67,14 +67,14 @@
 </section>
 
 {{-- 2. PROMISES: cream band, line icons --}}
-<section class="hidden bg-[#f7f2eb] md:block" aria-label="Why book with us">
+<section class="hidden bg-[#f7f2e6] md:block" aria-label="Why book with us">
     <div class="container-x grid grid-cols-2 gap-6 py-7 lg:grid-cols-4">
-        @foreach([['shield', 'Best Value', 'Quality and transparent pricing for all tours.'],
-                  ['shield', 'Trusted Expertise', 'Switzerland travel specialists crafting seamless journeys.'],
-                  ['user', 'Expert Guides', 'Knowledgeable guides showcasing Switzerland.'],
-                  ['headset', '24/7 Support', 'Dedicated support for your Switzerland journey.']] as [$ic, $t, $s])
+        @foreach([[0, 'Best Value', 'Quality and transparent pricing for all tours.'],
+                  [1, 'Trusted Expertise', 'Switzerland travel specialists crafting seamless journeys.'],
+                  [2, 'Expert Guides', 'Knowledgeable guides showcasing Switzerland.'],
+                  [3, '24/7 Support', 'Dedicated support for your Switzerland journey.']] as [$ic, $t, $s])
             <div class="flex items-center gap-4">
-                <x-icon :name="$ic" class="size-10 shrink-0 text-brand-navy" style="stroke-width:1.2"/>
+                @include('partials.gst.promise-icon', ['i' => $ic, 'class' => 'size-[50px] shrink-0'])
                 <div><h2 class="font-[family-name:var(--font-ui)] text-[1.25rem] font-medium leading-[1.2] tracking-[.06em]">{{ $t }}</h2><p class="mt-1 font-[family-name:var(--font-nav)] text-[0.875rem] leading-[1.6] tracking-[.02em] text-ink-soft">{{ $s }}</p></div>
             </div>
         @endforeach
@@ -82,7 +82,7 @@
 </section>
 
 {{-- 3. ABOUT: photo left, text right --}}
-<section class="bg-white py-14 lg:py-24" aria-labelledby="about-title">
+<section class="bg-[#f8f7f0] py-14 lg:py-24" aria-labelledby="about-title">
     <div class="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div class="aspect-[4/3] overflow-hidden bg-brand-sky-light lg:aspect-[1/1]">
             @if($about)<x-picture :path="$about->path" sizes="(min-width: 1024px) 42rem, 100vw" class="h-full w-full object-cover"/>@endif
@@ -106,7 +106,7 @@
 </x-discount-band>
 
 {{-- 5. THREE WAYS TO TRAVEL: full-width photo cards --}}
-<section class="bg-[#f8f7f0] pt-14 lg:pt-20" aria-labelledby="sig-title">
+<section class="bg-[#faf7f0] pt-14 lg:pt-20" aria-labelledby="sig-title">
     <div class="container-x max-w-4xl text-center">
         <p class="gst-eyebrow">Experience the Alps in Style</p>
         <h2 id="sig-title" class="gst-h2 mt-4">The Perfect Way to Explore Switzerland</h2>

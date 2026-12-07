@@ -8,12 +8,12 @@
 @section('after')
     <h2 class="sr-only">About Go Swiss Tours</h2>
     {{-- PROMISES --}}
-    <section class="bg-[#f7f2eb] max-md:hidden" aria-label="Why travelers book with us">
+    <section class="bg-[#f7f2e6] max-md:hidden" aria-label="Why travelers book with us">
         <div class="container-x grid grid-cols-2 gap-6 py-7 lg:grid-cols-4">
-            @foreach([['diamond', 'Best Value', 'Quality and transparent pricing for all tours.'], ['shield', 'Trusted Expertise', 'Switzerland travel specialists crafting seamless journeys.'],
-                      ['user', 'Expert Guides', 'Knowledgeable guides showcasing Switzerland.'], ['headset', '24/7 Support', 'Dedicated support for your Switzerland journey.']] as [$ic, $t, $s])
+            @foreach([[0, 'Best Value', 'Quality and transparent pricing for all tours.'], [1, 'Trusted Expertise', 'Switzerland travel specialists crafting seamless journeys.'],
+                      [2, 'Expert Guides', 'Knowledgeable guides showcasing Switzerland.'], [3, '24/7 Support', 'Dedicated support for your Switzerland journey.']] as [$ic, $t, $s])
                 <div class="flex items-center gap-4">
-                    <x-icon :name="$ic" class="size-10 shrink-0 text-brand-navy" style="stroke-width:1.2"/>
+                    @include('partials.gst.promise-icon', ['i' => $ic, 'class' => 'size-[50px] shrink-0'])
                     <div><h3 class="font-[family-name:var(--font-ui)] text-[1.25rem] font-medium leading-[1.2] tracking-[.06em]">{{ $t }}</h3><p class="mt-1 font-[family-name:var(--font-nav)] text-[0.875rem] leading-[1.6] tracking-[.02em] text-ink-soft">{{ $s }}</p></div>
                 </div>
             @endforeach
@@ -35,7 +35,7 @@
     </section>
 
     {{-- WHAT SETS US APART --}}
-    <section class="bg-[#f6f3ee] py-14 lg:py-20" aria-labelledby="apart-title">
+    <section class="bg-[#f8f5f0] py-14 lg:py-20" aria-labelledby="apart-title">
         <div class="container-x">
             <h2 id="apart-title" class="gst-h2 text-center">What Sets Us Apart</h2>
             <div class="mt-10 grid gap-4 md:grid-cols-3">

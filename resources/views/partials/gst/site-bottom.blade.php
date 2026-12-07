@@ -7,7 +7,11 @@
 @endphp
 {{-- 10. REVIEWS --}}
 @if($testimonials->isNotEmpty())
-<section class="{{ $reviewsLight ? 'bg-[#f8f7f0] text-ink' : 'bg-brand-navy bg-[linear-gradient(#41507d,#222b52)] text-white' }} py-14 lg:py-20" aria-labelledby="reviews-title">
+@php $reviewsPhoto = $reviewsLight ? null : \App\Models\Media::byStem('gst-reviews'); @endphp
+{{-- Dark variant as on goswisstours.com: photo (gst-reviews) under a #253667 overlay at 63% --}}
+<section class="{{ $reviewsLight ? 'bg-[#f8f7f0] text-ink' : 'relative isolate overflow-hidden bg-[#253667] text-white' }} py-14 lg:py-20" aria-labelledby="reviews-title">
+    @if($reviewsPhoto)<x-picture :path="$reviewsPhoto->path" alt="" sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover"/>@endif
+    @unless($reviewsLight)<span class="absolute inset-0 -z-10 bg-[#253667]/[.63]" aria-hidden="true"></span>@endunless
     <div class="container-x">
         <div class="text-center">
             <p class="gst-eyebrow {{ $reviewsLight ? '' : 'on-dark' }}">Journey Highlights</p>
@@ -39,13 +43,14 @@
         <p class="gst-eyebrow">Travel Made Easy</p>
         <h2 id="how-title" class="gst-h2 mx-auto mt-4 max-w-3xl">Stress-Free Payments with Our Simple Online Booking System</h2>
         <p class="mx-auto mt-5 max-w-2xl text-[1.125rem] leading-[1.8] text-ink-soft">Planning a group trip should be fun, not stressful. Our easy-to-use payment system eliminates the hassle of chasing down payments from your group, making booking smooth and simple.</p>
-        <ol data-carousel="md" data-carousel-light class="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 text-left [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
+        <ol data-carousel="md" class="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 text-left [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
             @foreach([['wallet', 'No More Payment Hassles', 'Each traveler pays individually online, so managing payments is easy and hassle-free.'],
                       ['shield', 'Fast & Secure Payments', 'Enjoy fast, safe, and secure transactions from anywhere with ease and confidence.'],
                       ['check', 'Instant Booking Confirmation', 'Once your group is ready, booking confirmations are sent instantly for your convenience.'],
                       ['dollar', 'Flexible Payment Confirmation', 'Choose the best payment option for everyone, ensuring a smooth, flexible process.']] as $n => [$ic, $t, $s])
-                <li class="w-[85%] shrink-0 snap-center rounded bg-brand-navy px-5 py-6 text-white shadow-md md:w-auto">
-                    <span class="grid size-11 place-items-center rounded {{ $n % 2 ? 'bg-[#41507d]' : 'bg-[#f7f2eb] text-brand-navy' }}"><x-icon :name="$ic" class="size-6"/></span>
+                {{-- As on goswisstours.com: the first card navy (#253667) with a cream icon box, the others white with a navy border and navy icon box --}}
+                <li @class(['w-[85%] shrink-0 snap-center border px-[30px] py-[30px] md:w-auto', 'border-[#253667] bg-[#253667] text-white' => $n === 0, 'border-[#253667] bg-white text-brand-navy' => $n > 0])>
+                    <span @class(['grid size-[71px] place-items-center', 'bg-[#f7f2e6] text-brand-navy' => $n === 0, 'bg-[#253667] text-white' => $n > 0])><x-icon :name="$ic" class="size-9" style="stroke-width:1.4"/></span>
                     <h3 class="mt-4 text-[1.375rem] font-medium leading-[1.2] tracking-[.06em]">{{ $t }}</h3>
                     <p class="mt-2 text-[1.0625rem] leading-[1.6] tracking-[.03em] [.gst-home_&]:text-[1rem] [.gst-home_&]:leading-[1.5] [.gst-home_&]:tracking-normal">{{ $s }}</p>
                 </li>
@@ -64,7 +69,7 @@
         <h2 id="articles-title" class="gst-h2 text-center uppercase !leading-[1.2] [.gst-home_&]:normal-case [.gst-home_&]:!leading-[1.3]">Our Articles</h2>
         <div data-carousel="md" class="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
             @foreach($posts->take(3) as $post)
-                <a href="{{ route('blog.show', $post->slug) }}" class="block w-[85%] shrink-0 snap-center bg-[#f8f7f0] shadow-md md:w-auto">
+                <a href="{{ route('blog.show', $post->slug) }}" class="block w-[85%] shrink-0 snap-center bg-[#f8f7f0]/65 shadow-md md:w-auto">
                     <span class="block aspect-[16/8] overflow-hidden bg-brand-sky-light">@if($post->image)<x-picture :path="$post->image" sizes="(min-width: 768px) 24rem, 85vw" class="h-full w-full object-cover"/>@endif</span>
                     <span class="block p-4">
                         <span class="flex items-center gap-3 text-[0.875rem]"><span>{{ $post->category ?: 'Travel Guide' }}</span><span class="text-brand-navy/40">|</span><span>{{ $post->published_at?->format('F j, Y') }}</span></span>

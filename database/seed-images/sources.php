@@ -28,6 +28,7 @@ return [
     'about-story' => ['2026/02/untitled-design-2026-02-17t171831546-6994326fdcec9.webp', 'Swiss alpine scenery, Our Story section of the About page'],
     'about-story-2' => ['2026/02/untitled-design-2026-02-17t171355871-69943158271bb.webp', 'Switzerland travel scene, About page'],
     'gst-offer' => ['2025/12/swiss-special_offer.png', 'Cable car over the Swiss Alps with a Get $1,000 Off badge'],
+    'gst-reviews' => ['2026/02/untitled-design-2026-02-18t223303339-6995cdab6c29d-1-scaled.webp', 'Swiss alpine scenery behind the home page reviews'],
     'gst-mega-self' => ['2026/07/hero-image-1.webp', 'A car on an alpine road, Self Drive tours'],
     'gst-mega-chauffeur' => ['2025/10/hero-image-3.webp', 'A private chauffeur tour in Switzerland'],
     'gst-mega-coach' => ['2026/07/hero-image-1-scaled.webp', 'A coach tour through Switzerland'],
