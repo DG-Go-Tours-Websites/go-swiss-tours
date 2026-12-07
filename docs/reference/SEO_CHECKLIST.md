@@ -8,7 +8,7 @@
 - Images: WebP, `srcset`, width/height set (no layout shift), lazy below the fold, hero preloaded, alt text mandatory in admin. Fonts self-hosted, `font-display: swap`, preloaded. About 30 KB gzipped JS and 15 KB CSS (brotli) on public pages. reCAPTCHA loads only when a form is used.
 - Security headers, HTTPS HSTS header when served over HTTPS, `.htaccess` compression and long caching for `/build`.
 
-## Lighthouse (Go Scottish Tours, first run 2026-11-30, Lighthouse 12, Chrome headless)
+## Lighthouse (Go Swiss Tours, first run 2026-11-30, Lighthouse 12, Chrome headless)
 **Nothing below 90.** Local copy behind `scripts/lighthouse-proxy.mjs`, seeded with the 37 Commons photos.
 
 | Page | Size | Perf | A11y | Best practices | SEO | LCP |
@@ -18,7 +18,7 @@
 | `/packages/isle-of-skye-and-west-highlands-self-drive` | Mobile | 99 | 100 | 100** | 100 | |
 | `/packages/isle-of-skye-and-west-highlands-self-drive` | Desktop | 99 | 100 | 100** | 100 | |
 
-** 96 through the proxy (CORS noise for assets linked to `APP_URL`), 100 when tested against `php artisan serve` directly. Home mobile LCP element is the hero sub-heading text; CLS 0.02 (quiz card). The Go Germany history of earlier runs and fixes is below for reference.
+** 96 through the proxy (CORS noise for assets linked to `APP_URL`), 100 when tested against `php artisan serve` directly. Home mobile LCP element is the hero sub-heading text; CLS 0.02 (quiz card). The Go Switzerland history of earlier runs and fixes is below for reference.
 
 **How it was measured.** The live host (Hostinger CDN) answers Lighthouse with `403`, so the live site cannot be audited with it (use PageSpeed Insights or Chrome DevTools on the live site instead). The numbers above are from a local copy behind `scripts/lighthouse-proxy.mjs`, which serves `public/` files directly with brotli and the production cache headers (`php artisan serve` alone is single-threaded and uncompressed: it scored 77 and 86 on mobile purely because of that). Best practices reads 96 if you test through the proxy because assets are linked to `APP_URL` (:8000) and Chrome logs CORS errors; test `php artisan serve` directly for that category, or set `APP_URL=http://127.0.0.1:8001`.
 ```
@@ -31,7 +31,7 @@ MySQL must be running (XAMPP) for the local copy to render. Run each mobile test
 **What was fixed (everything that scored under 90 or lost points):**
 - Accessibility (home 96): the "Itineraries" and counter blocks were `<dl>`s with the `<dd>` before the `<dt>`. Now `<dt>` then `<dd>`, shown value-over-label with `flex-col-reverse`.
 - SEO (home 92): 21 "More info" links had no descriptive text. They now read "Explore Self Drive" (tour types) and "View details" (packages).
-- Header logo link: `aria-label` ("Go Scottish Tours home") did not contain the visible text; it is now the plain brand name.
+- Header logo link: `aria-label` ("Go Swiss Tours home") did not contain the visible text; it is now the plain brand name.
 - Signature cards: image `sizes` match the new mobile carousel width.
 - Package page: preload for the first gallery photo.
 - Gotcha found on the way: do **not** put `sr-only` (absolutely positioned) text inside the home page carousels. It made Chrome report an off-screen card photo as the LCP element and the mobile score fell to 61-88. Use visible descriptive text or `aria-label` for names instead (but Lighthouse `link-text` only reads visible text).
@@ -41,7 +41,7 @@ MySQL must be running (XAMPP) for the local copy to render. Run each mobile test
 ## Before launch
 - [ ] Replace every `[CONFIRM: ...]`, SAMPLE and PLACEHOLDER item (CONTENT_TO_CONFIRM.md).
 - [ ] Real **reCAPTCHA keys** (domain registered), test keys removed.
-- [ ] Legal company name confirmed (default "Go Scottish Tours"; it appears in the consent text).
+- [ ] Legal company name confirmed (default "Go Swiss Tours"; it appears in the consent text).
 - [ ] Terms and Privacy **reviewed by a lawyer**; bump the terms version.
 - [ ] Phone/email/address set; notification emails set and a real enquiry email received.
 - [ ] GTM ID set; conversion fires once on `/thank-you` (Tag Assistant). GHL: `ghl:setup`, `ghl:test`, one live enquiry appears with UTMs.

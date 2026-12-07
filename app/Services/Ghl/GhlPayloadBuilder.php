@@ -55,7 +55,7 @@ class GhlPayloadBuilder
         return array_filter($v, fn ($x) => $x !== null && $x !== '');
     }
 
-    /** Which form on which page, e.g. "Hero quiz (/)" or "Package enquiry (/packages/isle-of-skye-chauffeur)". */
+    /** Which form on which page, e.g. "Hero quiz (/)" or "Package enquiry (/packages/swiss-highlights-self-drive)". */
     public function formSource(Enquiry $e): string
     {
         $path = $e->page_url ? (parse_url($e->page_url, PHP_URL_PATH) ?: '/') : null;

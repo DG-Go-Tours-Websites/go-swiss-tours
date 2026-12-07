@@ -167,7 +167,7 @@
     </section>
 @endforeach
 
-{{-- 9. START YOUR SCOTLAND ADVENTURE: fixed photo (lg+), dark navy overlay, glass counters --}}
+{{-- 9. EMBARK ON YOUR NEXT ADVENTURE: fixed photo (lg+), dark navy overlay, glass counters --}}
 @php $adv = $media('gst-band-adventure'); @endphp
 {{-- Fixed background (like background-attachment: fixed) from lg up: the photo is position:fixed and the section's
      clip-path clips it to the band. Phones keep a normal scrolling photo (cheaper, iOS ignores fixed backgrounds). --}}
@@ -243,7 +243,7 @@
 </section>
 @endif
 
-{{-- 12. DISCOVER THE BEST OF SCOTLAND: photo strip --}}
+{{-- 12. THE ESSENCE OF SWITZERLAND: photo strip --}}
 <section class="bg-white py-16 lg:py-24" aria-labelledby="places-title">
     <div class="container-x text-center">
         <p class="gst-eyebrow justify-center"><span class="dot"></span>Journey Highlights</p>

@@ -28,7 +28,7 @@ class SeoTitleBrandTest extends TestCase
         $this->assertSame('Saxon Switzerland and Dresden Small-Group Coach Tour', $this->cleaned("Saxon Switzerland and Dresden Small-Group Coach Tour | {$brand}"));
         $this->assertSame('Quedlinburg tours', $this->cleaned("Quedlinburg tours - {$brand}"));
         $this->assertSame('A title without the name', $this->cleaned('A title without the name'));
-        $this->assertSame("About {$brand} in Germany", $this->cleaned("About {$brand} in Germany"));
+        $this->assertSame("About {$brand} in Switzerland", $this->cleaned("About {$brand} in Switzerland"));
         $this->assertNull($this->cleaned(null));
     }
 }

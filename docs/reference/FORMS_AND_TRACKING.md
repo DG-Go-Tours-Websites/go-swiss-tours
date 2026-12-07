@@ -14,7 +14,7 @@ Fields: first/last name*, email*, country (dial code) + phone*, preferred travel
 
 ## Rules enforced on every submission (browser AND server)
 1. **reCAPTCHA v2 checkbox**, verified server-side only after the other fields are valid. Explicit rendering handles several widgets on a page and inside the modal. The script loads lazily on first interaction (keeps pages fast). Unreachable Google or a bad token = rejected (**fails closed**). No JS: a `<noscript>` fallback iframe is included.
-2. **Consent checkbox**: required, unticked, exact wording in `config/goscottish.php`, "Terms and Conditions" and "Privacy Policy" link (new tab) to the pages, `{company}` = legal company name (Admin > Site settings).
+2. **Consent checkbox**: required, unticked, exact wording in `config/goswiss.php`, "Terms and Conditions" and "Privacy Policy" link (new tab) to the pages, `{company}` = legal company name (Admin > Site settings).
 3. **Stored with each enquiry**: `consent_given`, `consent_text` (exact wording as rendered), `terms_version`, `consented_at`, `ip_address`, `user_agent`, `page_url`.
 4. CSRF, validation, **honeypot** (`contact_url`), **rate limit** (3/min, 10/hour per IP), text sanitising (tags stripped), inline errors (`aria-live`), success state then redirect to `/thank-you`.
 5. Phone stored **E.164** from the selected country code (leading trunk zeros removed); 8-15 digits total.

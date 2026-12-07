@@ -26,15 +26,15 @@ Check with `C:\xampp\php\php.exe -m`. (On this machine `gd`, `intl`, `zip` and `
 Start **MySQL** in the XAMPP control panel, then either use phpMyAdmin (http://localhost/phpmyadmin) or run:
 
 ```powershell
-C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS go_scottish_tours CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS go_swiss_tours CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 ```
 
-`.env.example` already matches XAMPP defaults: `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_DATABASE=go_scottish_tours`, `DB_USERNAME=root`, empty `DB_PASSWORD`. (For a non-root user: `CREATE USER 'ggt'@'localhost' IDENTIFIED BY 'a-password'; GRANT ALL ON go_scottish_tours.* TO 'ggt'@'localhost';` and put them in `.env`.)
+`.env.example` already matches XAMPP defaults: `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_DATABASE=go_swiss_tours`, `DB_USERNAME=root`, empty `DB_PASSWORD`. (For a non-root user: `CREATE USER 'ggt'@'localhost' IDENTIFIED BY 'a-password'; GRANT ALL ON go_swiss_tours.* TO 'ggt'@'localhost';` and put them in `.env`.)
 
 ## 3. Install and build
 
 ```powershell
-cd "F:\Work\DG Ventures\code\go-scottish-tours"
+cd "F:\Work\DG Ventures\code\go-swiss-tours"
 composer install
 copy .env.example .env          # skip if .env exists
 php artisan key:generate
@@ -55,16 +55,16 @@ npm run build                    # production assets; use "npm run dev" while ed
 php -S 127.0.0.1:8000 -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
 ```
 
-**(b) Apache virtual host `goscottishtours.test`** (needs an administrator editor because it changes system files):
+**(b) Apache virtual host `goswisstours.test`** (needs an administrator editor because it changes system files):
 
 1. `C:\xampp\apache\conf\httpd.conf`: make sure `Include conf/extra/httpd-vhosts.conf` is **not** commented out, and `LoadModule rewrite_module modules/mod_rewrite.so` is enabled.
 2. Add to `C:\xampp\apache\conf\extra\httpd-vhosts.conf`:
 
 ```apache
 <VirtualHost *:80>
-    ServerName goscottishtours.test
-    DocumentRoot "F:/Work/DG Ventures/code/go-scottish-tours/public"
-    <Directory "F:/Work/DG Ventures/code/go-scottish-tours/public">
+    ServerName goswisstours.test
+    DocumentRoot "F:/Work/DG Ventures/code/go-swiss-tours/public"
+    <Directory "F:/Work/DG Ventures/code/go-swiss-tours/public">
         AllowOverride All
         Require all granted
     </Directory>
@@ -74,10 +74,10 @@ php -S 127.0.0.1:8000 -t public vendor/laravel/framework/src/Illuminate/Foundati
 3. Add this line to `C:\Windows\System32\drivers\etc\hosts` (open Notepad **as Administrator**):
 
 ```
-127.0.0.1   goscottishtours.test
+127.0.0.1   goswisstours.test
 ```
 
-4. Restart Apache, set `APP_URL=http://goscottishtours.test` in `.env`, run `php artisan config:clear`, open http://goscottishtours.test.
+4. Restart Apache, set `APP_URL=http://goswisstours.test` in `.env`, run `php artisan config:clear`, open http://goswisstours.test.
 
 ## 5. Mail, reCAPTCHA, queue
 
@@ -90,7 +90,7 @@ php -S 127.0.0.1:8000 -t public vendor/laravel/framework/src/Illuminate/Foundati
 
 | Problem | Fix |
 |---|---|
-| Apache will not start, port 80 in use | Stop IIS/Skype/World Wide Web Publishing, or change Apache's `Listen 80` to `8080` (then use `http://goscottishtours.test:8080`) |
+| Apache will not start, port 80 in use | Stop IIS/Skype/World Wide Web Publishing, or change Apache's `Listen 80` to `8080` (then use `http://goswisstours.test:8080`) |
 | MySQL port 3306 busy | Another MySQL is running; stop it or change `DB_PORT` |
 | `could not find driver` / `Class "Intervention..."` / GD errors | An extension in section 1 is off. Run `php -m`, edit php.ini, restart `artisan serve` |
 | `SQLSTATE[HY000] [1049] Unknown database` | Create the database (section 2) |

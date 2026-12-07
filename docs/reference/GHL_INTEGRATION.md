@@ -8,7 +8,7 @@ After each enquiry is saved, a queued job (`SyncEnquiryToGhl`) **upserts the con
 **It is OFF** whenever `GHL_API_TOKEN` or `GHL_LOCATION_ID` is empty (status `off`, no HTTP calls).
 
 ## 1. Create the Private Integration Token (PIT)
-In GHL: switch to the **sub-account** > **Settings > Private Integrations > Create new integration**. Name it "Go Scottish Tours website". Tick these scopes:
+In GHL: switch to the **sub-account** > **Settings > Private Integrations > Create new integration**. Name it "Go Swiss Tours website". Tick these scopes:
 
 | Scope | Why |
 |---|---|
