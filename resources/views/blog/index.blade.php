@@ -23,7 +23,7 @@
                 @foreach($side as $p)
                     <li class="group grid grid-cols-[7rem_1fr] items-center gap-4">
                         <a href="{{ route('blog.show', $p->slug) }}" class="block aspect-square overflow-hidden rounded-xl bg-brand-sky" tabindex="-1" aria-hidden="true">@if($p->image)<x-picture :path="$p->image" sizes="7rem" class="h-full w-full object-cover"/>@endif</a>
-                        <div><h2 class="font-bold leading-snug"><a href="{{ route('blog.show', $p->slug) }}" class="hover:text-brand-blue">{{ $p->title }}</a></h2>
+                        <div><h2 class="text-[1.05rem] leading-snug tracking-[.03em]"><a href="{{ route('blog.show', $p->slug) }}" class="hover:text-brand-blue">{{ $p->title }}</a></h2>
                             <p class="mt-1 text-xs text-ink-soft">{{ $p->published_at->format('M j, Y') }}</p></div>
                     </li>
                 @endforeach

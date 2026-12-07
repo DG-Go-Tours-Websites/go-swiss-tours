@@ -96,6 +96,14 @@ class PageController extends Controller
             return self::landing($page, $crumbs);
         }
 
+        // Why Us has its own section layout copied from the source page (text in the view)
+        if ($slug === 'why-us') {
+            return view('pages.why-us', [
+                'page' => $page,
+                'seo' => Seo::make($page->seo_title ?: $page->title, $page->meta_description, ['image' => $page->og_image, 'noindex' => $page->noindex, 'breadcrumbs' => $crumbs]),
+            ]);
+        }
+
         $slugs = $page->data['packages'] ?? [];
         $packages = Package::published()->whereIn('slug', $slugs)->with(['tourType', 'images'])->get()
             ->sortBy(fn ($p) => array_search($p->slug, $slugs, true))->values();

@@ -362,6 +362,8 @@ class SourceImport extends Command
                 'sort' => $n + 1, 'is_active' => true,
             ])->save();
         }
+        // the platform's starter rows ([PLACEHOLDER: ...]) are hidden once the real team is in
+        TeamMember::where('name', 'like', '[PLACEHOLDER%')->update(['is_active' => false]);
         $this->line('  '.count($team).' people');
     }
 
