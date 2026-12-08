@@ -6,6 +6,8 @@
 @php
     $media = fn (string $stem) => \App\Models\Media::byStem($stem);
     $hero = $media('gst-hero') ?? \App\Models\Media::forPath($page->data['hero_image'] ?? null);
+    // Phones get the source's mobile hero photo (swiss-hero-1, imported as gst-about-3)
+    $heroMobile = $hero ? $media('gst-about-3') : null;
     $byType = $packages->groupBy(fn ($p) => $p->tourType?->slug);
     $typesBySlug = $tourTypes->keyBy('slug');
     $cardIcons = ['self-drive' => 'car', 'coach-tours' => 'bus', 'chauffeur-driven' => 'chauffeur', 'rail-tours' => 'train'];
@@ -28,7 +30,8 @@
 
 @if($hero)
     @push('head')
-        <link rel="preload" as="image" href="{{ $hero->url(1280) }}" imagesrcset="{{ $hero->srcset() }}" imagesizes="100vw" fetchpriority="high">
+        @if($heroMobile)<link rel="preload" as="image" href="{{ $heroMobile->url(1280) }}" imagesrcset="{{ $heroMobile->srcset() }}" imagesizes="1540px" media="(max-width: 639px)" fetchpriority="high">@endif
+        <link rel="preload" as="image" href="{{ $hero->url(1280) }}" imagesrcset="{{ $hero->srcset() }}" imagesizes="100vw" @if($heroMobile) media="(min-width: 640px)" @endif fetchpriority="high">
     @endpush
 @endif
 
@@ -36,26 +39,27 @@
 {{-- .gst-home: section titles use the home page sizes of the source (45px, letter-spacing .1em, line-height 1.3) --}}
 <div class="gst-home">
 {{-- 1. HERO --}}
-<section class="relative isolate flex flex-col overflow-hidden pb-6 pt-[5.25rem] text-center text-white sm:min-h-[min(100svh,62.5rem)] sm:pt-28 lg:pt-32" aria-labelledby="hero-title">
-    @if($hero)<x-picture :path="$hero->path" priority hires sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover"/>@endif
+<section class="relative isolate flex min-h-[54.125rem] flex-col overflow-hidden pb-[55px] pt-[8.75rem] sm:pb-6 text-center text-white sm:min-h-[min(100svh,62.5rem)] sm:pt-28 lg:pt-32" aria-labelledby="hero-title">
+    @if($hero)<picture>@if($heroMobile)<source media="(max-width: 639px)" srcset="{{ $heroMobile->srcset() }}" sizes="1540px">@endif<x-picture :path="$hero->path" priority hires sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover"/></picture>@endif
     <x-video-bg src="hero.mp4" class="absolute inset-0 -z-[15] h-full w-full object-cover"/>
-    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-brand-navy/70 via-brand-navy/15 to-brand-navy/35" aria-hidden="true"></div>
-    <div class="container-x flex flex-1 flex-col items-center justify-center max-w-6xl">
-        <ul class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 font-[family-name:var(--font-nav)] text-[0.62rem] font-medium uppercase leading-[1.5] tracking-wide sm:text-[0.875rem]">
+    <div class="absolute inset-0 -z-10 hidden bg-gradient-to-b from-brand-navy/70 via-brand-navy/15 to-brand-navy/35 sm:block" aria-hidden="true"></div>
+    <div class="absolute inset-0 -z-10 bg-[linear-gradient(156deg,rgb(24_52_72/.82)_0%,rgb(24_52_72/.18)_100%)] opacity-[.71] sm:hidden" aria-hidden="true"></div>
+    <div class="container-x flex flex-1 flex-col items-center justify-start max-w-6xl max-sm:px-[15px] sm:justify-center">
+        <ul class="hidden flex-wrap items-center justify-center gap-x-6 gap-y-1 font-[family-name:var(--font-nav)] text-[0.62rem] font-medium uppercase leading-[1.5] tracking-wide sm:flex sm:text-[0.875rem]">
             <li class="inline-flex items-center gap-1.5"><x-icon name="pin" class="size-3.5"/>120 Switzerland Locations</li>
             <li class="inline-flex items-center gap-1.5"><x-icon name="car" class="size-3.5"/>89 Personalized Tours</li>
             <li class="inline-flex items-center gap-1.5"><x-icon name="user" class="size-3.5"/>15 Professional Guides</li>
         </ul>
-        <h1 id="hero-title" class="mt-3 text-[1.35rem] font-bold uppercase leading-[1.2] tracking-[.1em] sm:text-[2.875rem]">Find the best value vacation</h1>
-        <p class="mt-2 bg-brand-red px-4 py-1 font-display text-[1.45rem] font-bold uppercase leading-[1.2] tracking-[.1em] sm:px-6 sm:text-[3.25rem]">Trip to Switzerland</p>
-        <p class="mx-auto mt-4 max-w-md font-[family-name:var(--font-ui)] text-[1rem] font-semibold capitalize leading-tight tracking-[.05em] sm:mt-5 sm:text-[1.375rem]">Complete the survey below for exclusive access to our top package deals</p>
-        <div class="mx-auto mt-4 w-full max-w-[42.5rem] text-left sm:mt-5"><x-hero-survey/></div>
-        <p class="mt-5 font-[family-name:var(--font-ui)] text-[1.05rem] font-semibold uppercase leading-[1.2] tracking-[.06em] sm:mt-6 sm:text-[1.7rem]">Search 100s of deals now</p>
+        <h1 id="hero-title" class="max-w-[360px] text-[1.25rem] max-sm:[text-wrap:wrap] font-bold uppercase leading-[26px] tracking-[2px] sm:mt-3 sm:max-w-none sm:text-[2.875rem] sm:leading-[1.2] sm:tracking-[.1em]">Find the best value vacation</h1>
+        <p class="mt-[10px] rounded-[5px] bg-brand-red px-2.5 py-[5px] font-display text-[1.25rem] font-bold uppercase leading-[24px] tracking-[2px] sm:mt-2 sm:px-6 sm:text-[3.25rem] sm:leading-[1.2] sm:tracking-[.1em]">Trip to Switzerland</p>
+        <p class="mx-auto mt-[15px] max-w-[274px] font-[family-name:var(--font-ui)] text-[1rem] font-semibold capitalize leading-[1.2] tracking-[.8px] sm:mt-5 sm:max-w-md sm:text-[1.375rem] sm:leading-tight sm:tracking-[.05em]">Complete the survey below for exclusive access to our top package deals</p>
+        <div class="mx-auto mt-[5px] w-full max-w-[42.5rem] text-left sm:mt-5"><x-hero-survey/></div>
+        <p class="mt-5 hidden font-[family-name:var(--font-ui)] text-[1.05rem] font-semibold uppercase leading-[1.2] tracking-[.06em] sm:mt-6 sm:block sm:text-[1.7rem]">Search 100s of deals now</p>
         @if(($site['google_rating_enabled'] ?? '0') === '1' && ($site['google_rating'] ?? ''))
-            <a @if($site['google_reviews_url'] ?? '') href="{{ $site['google_reviews_url'] }}" target="_blank" rel="noopener" @endif class="mt-3 inline-flex items-center gap-2 bg-white/15 px-4 py-1.5 text-[0.7rem] backdrop-blur-sm sm:text-[0.9375rem]"><span class="text-brand-gold" aria-hidden="true">★★★★★</span> Excellent • {{ $site['google_reviews_count'] ?? '182' }}+ Reviews on Google</a>
+            <a @if($site['google_reviews_url'] ?? '') href="{{ $site['google_reviews_url'] }}" target="_blank" rel="noopener" @endif class="mt-3 hidden items-center gap-2 bg-white/15 sm:inline-flex px-4 py-1.5 text-[0.7rem] backdrop-blur-sm sm:text-[0.9375rem]"><span class="text-brand-gold" aria-hidden="true">★★★★★</span> Excellent • {{ $site['google_reviews_count'] ?? '182' }}+ Reviews on Google</a>
         @endif
     </div>
-    <div class="relative mt-6 hidden overflow-hidden whitespace-nowrap text-[0.8rem] font-semibold sm:block" aria-hidden="true">
+    <div class="relative mt-[30px] overflow-hidden whitespace-nowrap font-[family-name:var(--font-ui)] text-[1rem] sm:mt-6 sm:font-sans sm:text-[0.8rem] sm:font-semibold" aria-hidden="true">
         <div class="marquee-track items-center gap-8 pr-8" style="animation-duration: 50s">
             @foreach([1, 2, 3, 4] as $_)
                 @foreach($ticker as $title)<span class="inline-flex items-center gap-8">{{ $title }}<span class="size-2 rounded-full bg-white"></span></span>@endforeach

@@ -117,10 +117,11 @@
             <a href="{{ route('contact') }}" class="px-2 py-2 hover:text-brand-red aria-[current=page]:text-brand-red xl:px-[15px]" @if(request()->routeIs('contact')) aria-current="page" @endif>Contact Us</a>
         </nav>
 
-        <button type="button" class="lg:hidden flex shrink-0 items-center gap-2 rounded-full border-2 border-current py-1.5 pl-4 pr-3 text-xs font-extrabold uppercase tracking-[0.14em]" :aria-expanded="mobile" aria-controls="mobile-menu" @click="mobile = !mobile">
-            <span x-text="mobile ? 'Close' : 'Menu'">Menu</span>
-            <x-icon name="menu" class="size-6" x-show="!mobile"/>
-            <x-icon name="x" class="size-6" x-show="mobile" x-cloak/>
+        {{-- Phones/tablets: a 32px outlined menu icon, as on the source --}}
+        <button type="button" class="relative grid size-8 shrink-0 place-items-center rounded-[3px] border-2 border-current lg:hidden" :aria-expanded="mobile" aria-controls="mobile-menu" @click="mobile = !mobile">
+            <span class="sr-only" x-text="mobile ? 'Close menu' : 'Menu'">Menu</span>
+            <x-icon name="menu" class="size-5" x-show="!mobile"/>
+            <x-icon name="x" class="size-5" x-show="mobile" x-cloak/>
         </button>
     </div>
 

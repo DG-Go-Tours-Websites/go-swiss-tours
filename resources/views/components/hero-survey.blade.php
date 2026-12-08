@@ -5,10 +5,10 @@
      Same Alpine logic (heroQuiz) and the same <x-enquiry-form> as <x-hero-quiz>, so every answer still posts to POST /enquiry. --}}
 @props(['large' => false, 'quiz' => 'main'])
 @php $steps = \App\Models\QuizStep::forQuiz($quiz); $first = $steps[0] ?? null; @endphp
-<section id="quote" aria-labelledby="quiz-title" class="scroll-mt-28 border-y-[6px] border-[#183448] bg-white text-[#333] sm:border-y-[10px]"
+<section id="quote" aria-labelledby="quiz-title" class="scroll-mt-28 border-y-[10px] border-[#183448] bg-white text-[#333]"
          x-data="heroQuiz(@js($steps))" x-ref="card">
     <h2 id="quiz-title" class="sr-only">Find your Switzerland vacation: quick survey</h2>
-    <div class="px-4 py-4 sm:px-10 sm:py-5 [&_.tile_svg]:!size-9 sm:[&_.tile_svg]:!size-[50px]">
+    <div class="px-4 py-5 min-[380px]:px-10 [&_.tile_svg]:!size-[50px]">
         <noscript>
             <p class="text-center text-sm font-bold">Tell us about your trip and we will send a quote.</p>
             <div class="mt-3"><x-enquiry-form form-id="hero-plain" form-name="hero_quiz" :extras="true" :in-noscript="true"/></div>
@@ -17,12 +17,12 @@
         {{-- First question rendered on the server (fast first paint); Alpine swaps in the live version, which looks the same --}}
         @if($first)
             <div x-show="!ready" x-ref="ssr" inert aria-hidden="true">
-                <p class="text-center font-[family-name:var(--font-nav)] text-[1.05rem] font-medium leading-[1.5] sm:text-[1.25rem]">{{ $first['question'] }}</p>
+                <p class="text-center font-[family-name:var(--font-nav)] text-[1.25rem] font-medium leading-[1.5]">{{ $first['question'] }}</p>
                 @if($first['type'] === 'tiles')
-                    <div class="tiles mx-auto mt-2.5 flex max-w-[600px] flex-wrap justify-center gap-2 sm:mt-[22px] sm:gap-[5px]">
+                    <div class="tiles mx-auto mt-[17px] flex max-w-[600px] flex-wrap justify-center gap-x-2.5 gap-y-[5px] sm:mt-[22px] sm:gap-[5px]">
                         @foreach($first['options'] as $o)
-                            <span class="tile flex w-[calc(50%-4px)] min-h-[4.75rem] flex-col items-center justify-center gap-1.5 border bg-white px-[5px] pb-3 pt-2 text-center [font-family:-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,sans-serif] text-sm leading-none text-[#333] sm:min-h-[122px] sm:w-[138px] sm:gap-2 sm:pb-5 sm:pt-2.5 sm:text-[1rem] border-black/20">
-                                @if($o['img'])<img src="{{ $o['img'] }}" alt="" width="50" height="50" class="size-9 object-contain sm:size-[50px]">@elseif($o['svg'])<span class="text-brand-navy">{!! $o['svg'] !!}</span>@else<span class="text-3xl">{{ $o['icon'] }}</span>@endif
+                            <span class="tile flex w-[126px] min-h-[130px] flex-col items-center justify-center gap-2 border bg-white px-[5px] pb-5 pt-2.5 text-center [font-family:-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,sans-serif] text-[1rem] leading-none text-[#333] sm:min-h-[122px] sm:w-[138px] border-black/20">
+                                @if($o['img'])<img src="{{ $o['img'] }}" alt="" width="50" height="50" class="size-[50px] object-contain">@elseif($o['svg'])<span class="text-brand-navy">{!! $o['svg'] !!}</span>@else<span class="text-3xl">{{ $o['icon'] }}</span>@endif
                                 {{ $o['label'] }}
                             </span>
                         @endforeach
@@ -34,14 +34,14 @@
         <div x-cloak :style="!touched && holdH ? 'min-height:' + holdH + 'px' : ''">
             <template x-if="!onForm && step">
                 <fieldset :class="touched && 'animate-fade-up'" :key="i">
-                    <legend class="w-full text-center font-[family-name:var(--font-nav)] text-[1.05rem] font-medium leading-[1.5] sm:text-[1.25rem]" x-text="step.question"></legend>
+                    <legend class="w-full text-center font-[family-name:var(--font-nav)] text-[1.25rem] font-medium leading-[1.5]" x-text="step.question"></legend>
                     <p class="mt-0.5 text-center text-[0.65rem] font-bold uppercase tracking-[0.16em] text-ink-soft" x-show="i > 0" x-text="'Question ' + (i + 1) + ' of ' + total"></p>
-                    <div x-show="step.type === 'tiles'" class="tiles mx-auto mt-2.5 flex max-w-[600px] flex-wrap justify-center gap-2 sm:mt-[22px] sm:gap-[5px]">
+                    <div x-show="step.type === 'tiles'" class="tiles mx-auto mt-[17px] flex max-w-[600px] flex-wrap justify-center gap-x-2.5 gap-y-[5px] sm:mt-[22px] sm:gap-[5px]">
                         <template x-for="(o, idx) in step.options" :key="o.label">
                             <button type="button" @click="pick(o.label)" :data-autofocus="idx === 0 ? '' : null"
-                                    class="tile flex w-[calc(50%-4px)] min-h-[4.75rem] flex-col items-center justify-center gap-1.5 border bg-white px-[5px] pb-3 pt-2 text-center [font-family:-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,sans-serif] text-sm leading-none text-[#333] sm:min-h-[122px] sm:w-[138px] sm:gap-2 sm:pb-5 sm:pt-2.5 sm:text-[1rem] cursor-pointer transition-colors hover:border-brand-red"
+                                    class="tile flex w-[126px] min-h-[130px] flex-col items-center justify-center gap-2 border bg-white px-[5px] pb-5 pt-2.5 text-center [font-family:-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,sans-serif] text-[1rem] leading-none text-[#333] sm:min-h-[122px] sm:w-[138px] cursor-pointer transition-colors hover:border-brand-red"
                                     :class="answers[step.key] === o.label ? 'border-brand-red' : 'border-black/20'" :aria-pressed="answers[step.key] === o.label">
-                                <img x-show="o.img" :src="o.img" alt="" width="50" height="50" class="size-9 object-contain sm:size-[50px]">
+                                <img x-show="o.img" :src="o.img" alt="" width="50" height="50" class="size-[50px] object-contain">
                                 <span x-show="!o.img && o.svg" class="text-brand-navy" x-html="o.svg" aria-hidden="true"></span>
                                 <span x-show="!o.img && !o.svg" class="text-3xl" x-text="o.icon" aria-hidden="true"></span>
                                 <span x-text="o.label"></span>

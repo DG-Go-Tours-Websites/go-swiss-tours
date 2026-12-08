@@ -307,3 +307,7 @@
     .gst-eyebrow::before { width: 1.1rem; }
 }
 
+
+/* Snap-scroll rows clip what they hold. Without a positioned row, an absolute child (e.g. a card's sr-only text) escapes the
+   row's overflow and widens the whole page on phones (the header's menu button was pushed off-screen). */
+[data-carousel], [data-track] { position: relative; }
