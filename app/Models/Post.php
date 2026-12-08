@@ -23,4 +23,12 @@ class Post extends Model
     {
         return $q->where('is_published', true)->where('published_at', '<=', now())->orderByDesc('published_at');
     }
+
+    /** "Our Articles" cards (home and inner pages): the newest Travel Guide posts, as goswisstours.com shows; else the newest posts. */
+    public static function featuredArticles(int $n = 3)
+    {
+        $guides = static::published()->where('category', 'Travel Guide')->take($n)->get();
+
+        return $guides->count() >= $n ? $guides : static::published()->take($n)->get();
+    }
 }

@@ -17,7 +17,7 @@ class HomeController extends Controller
 
         return view('home', [
             'page' => $page,
-            'posts' => Post::published()->take(6)->get(),
+            'posts' => Post::featuredArticles(),
             'testimonials' => Testimonial::forPage(),
             'tourTypes' => TourType::active()->get(),
             'packages' => Package::published()->orderByDesc('is_featured')->orderBy('sort')->with(['tourType', 'destination', 'images'])->get(),
