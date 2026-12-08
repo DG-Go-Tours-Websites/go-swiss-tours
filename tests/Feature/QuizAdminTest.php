@@ -54,7 +54,8 @@ class QuizAdminTest extends TestCase
     {
         $this->seedContent();
         $this->assertSame('Which season would you like to book your Rail Travel?', QuizStep::forQuiz('rail')[0]['question']);
-        $this->assertSame(['time_of_year', 'nights', 'budget', 'likelihood'], array_column(QuizStep::forQuiz('rail'), 'key'));
+        $this->assertSame(['time_of_year', 'group_size', 'nights', 'budget', 'likelihood', 'age_range'], array_column(QuizStep::forQuiz('rail'), 'key'));
+        $this->assertNotContains('By train', array_column(collect(QuizStep::forQuiz())->firstWhere('key', 'travel_style')['options'], 'label'));
         $this->assertSame('What time of year do you want to travel?', QuizStep::forQuiz()[0]['question']);
 
         $this->get('/')->assertOk()->assertSee('What time of year do you want to travel?')->assertDontSee('book your Rail Travel');
@@ -69,9 +70,9 @@ class QuizAdminTest extends TestCase
     {
         $this->seedContent();
         $admin = AdminUser::create(['name' => 'A', 'email' => 'a@example.com', 'password' => 'correct-horse-battery']);
-        $this->actingAs($admin, 'admin')->post('/admin/quiz', ['quiz' => 'rail', 'key' => 'group_size', 'question' => 'How many?', 'type' => 'dropdown'])->assertSessionHas('status');
-        $this->assertTrue(QuizStep::where(['quiz' => 'rail', 'key' => 'group_size'])->exists());
-        $this->actingAs($admin, 'admin')->post('/admin/quiz', ['quiz' => 'rail', 'key' => 'group_size', 'question' => 'Again?', 'type' => 'dropdown'])->assertSessionHasErrors('key');
+        $this->actingAs($admin, 'admin')->post('/admin/quiz', ['quiz' => 'rail', 'key' => 'flights_booked', 'question' => 'How many?', 'type' => 'dropdown'])->assertSessionHas('status');
+        $this->assertTrue(QuizStep::where(['quiz' => 'rail', 'key' => 'flights_booked'])->exists());
+        $this->actingAs($admin, 'admin')->post('/admin/quiz', ['quiz' => 'rail', 'key' => 'flights_booked', 'question' => 'Again?', 'type' => 'dropdown'])->assertSessionHasErrors('key');
         $this->actingAs($admin, 'admin')->get('/admin/quiz')->assertOk()->assertSee('Rail Tours page');
     }
 }

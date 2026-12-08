@@ -2,6 +2,8 @@
      photo (392:300) with a red "% Off" ribbon, "N people booked this month", title (on its own line), reviews,
      2x2 package inclusions, Customer Reviews with the crossed-out price and price on the right (on the More Info row when
      there is no review count), and a red Get a Quote button.
+     Rail packages (with a `route`) follow the source's rail card instead: title with the price on its right, Customer Reviews, "Tour Locations:"
+     (the route with pin icons and arrows, two lines at most) in place of the inclusions, and a red More Info.
      Used everywhere a package is listed as a card. --}}
 @props(['package'])
 @php
@@ -9,6 +11,7 @@
     $cover = $p->coverPath();
     $off = ($p->price_was && $p->price_from && $p->price_was > $p->price_from) ? (int) round(100 - $p->price_from / $p->price_was * 100) : null;
     $incl = $p->tourType?->inclusionList() ?? [];
+    $route = $p->route ?: null;
 @endphp
 <article {{ $attributes->merge(['class' => 'relative flex flex-col bg-white text-brand-navy shadow-[0_5px_20px_-3px_rgb(0_0_0/.18)]']) }}>
     <a href="{{ $p->url() }}" class="relative block aspect-[392/300] overflow-hidden bg-brand-sky-light" tabindex="-1" aria-hidden="true">
@@ -25,6 +28,25 @@
                 {{ $p->booked_month }} people booked this month
             </p>
         @endif
+        @if($route)
+            {{-- rail card: title left, price right --}}
+            <div @class(['flex items-center justify-between gap-4', 'mt-[33px]' => $p->booked_month])>
+                <h3 class="min-w-0 flex-1 text-[1.25rem] font-semibold capitalize leading-[1.5] tracking-[.06em] text-[#1f2a44]"><a href="{{ $p->url() }}" class="hover:text-brand-red">{{ \Illuminate\Support\Str::title($p->title) }}</a></h3>
+                <x-gst-package-price :package="$p" :off="$off"/>
+            </div>
+            @if($p->review_count)
+                <p class="mt-[30px] flex items-center gap-1 text-[0.875rem] capitalize leading-[1.5] tracking-[.06em] text-[#1f2a44]">
+                    <svg viewBox="0 0 576 512" class="size-4 shrink-0 text-[#e7ac22]" fill="currentColor" aria-hidden="true"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"/></svg>
+                    {{ $p->review_count }} Customer Reviews
+                </p>
+            @endif
+            <p class="mt-[25px] text-[1rem] font-semibold leading-[1.2] tracking-[.06em]">Tour Locations:</p>
+            <p class="mt-5 line-clamp-2 text-[1.125rem] leading-[27px] text-brand-navy" aria-label="Tour locations: {{ implode(', ', $route) }}">
+                @foreach($route as $place)
+                    <span class="whitespace-nowrap"><img src="/images/site/pkg-route-pin.svg" alt="" width="12" height="16" class="mr-[5px] inline-block align-[-2px]">{{ $place }}@unless($loop->last)<img src="/images/site/pkg-route-arrow.svg" alt="" width="22" height="15" class="ml-px inline-block align-[-1px]">@endunless</span>
+                @endforeach
+            </p>
+        @else
         {{-- title on its own full-width line; the price sits on the right of the Customer Reviews row --}}
         <h3 @class(['text-[1.25rem] font-semibold capitalize leading-[1.5] tracking-[.06em] text-[#1f2a44]', 'mt-[33px]' => $p->booked_month])><a href="{{ $p->url() }}" class="hover:text-brand-red">{{ \Illuminate\Support\Str::title($p->title) }}</a></h3>
         @if($p->review_count)
@@ -45,10 +67,11 @@
                 @endforeach
             </ul>
         @endif
+        @endif
         <div class="mt-auto flex items-end justify-between gap-4 pt-[25px]">
-        <a href="{{ $p->url() }}" class="inline-flex items-center gap-1 pb-0.5 text-[0.875rem] font-semibold leading-none tracking-[.06em] text-[#7f858d] hover:text-brand-red">More Info
+        <a href="{{ $p->url() }}" class="inline-flex items-center gap-1 pb-0.5 text-[0.875rem] font-semibold leading-none tracking-[.06em] {{ $route ? 'text-brand-red hover:text-brand-red-dark' : 'text-[#7f858d] hover:text-brand-red' }}">More Info
             <svg viewBox="0 0 24 24" class="size-[15px]" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17M16 8l4 4-4 4"/></svg></a>
-        @unless($p->review_count)<x-gst-package-price :package="$p" :off="$off"/>@endunless
+        @unless($p->review_count || $route)<x-gst-package-price :package="$p" :off="$off"/>@endunless
         </div>
         <button type="button" class="btn btn-primary mt-7 w-full !py-[14px] !text-[1.25rem] !font-light" data-title="Get a quote: {{ $p->title }}"
                 @click="$store.modal.show({form:'package_quote', packageId: {{ $p->id }}, ...$el.dataset})">Get a Quote</button>
