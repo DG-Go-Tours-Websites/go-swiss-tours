@@ -91,6 +91,8 @@
 @layer components {
     .container-x { width: 100%; max-width: 1390px; margin-inline: auto; padding-inline: 1rem; }
     @media (min-width: 40rem) { .container-x { padding-inline: 1.5rem; } }
+    /* tour type pages: the source's boxed width (1290px content, 75..1365 at 1440px) */
+    .gst-boxed .container-x { max-width: calc(1290px + 3rem); }
 
     .prose-ggt { max-width: 65ch; }
     .prose-ggt > * + * { margin-top: 1rem; }

@@ -1,9 +1,9 @@
 {{-- Special offer band, as on goswisstours.com: #fcfbf8 section, navy card with the offer photo on the left (cable car, torn-paper right edge,
      anchored right so the tear shows) and the red "Get $1000 Off" badge (public/images/site/offer-badge.png),
      title, text and an outlined button on the right. Used on the home page and the landing pages. --}}
-@props(['id', 'eyebrow' => null, 'title' => '', 'accent' => null, 'stacked' => false, 'button' => 'Claim Your Discount', 'modalTitle', 'prefill'])
+@props(['id', 'eyebrow' => null, 'title' => '', 'accent' => null, 'stacked' => false, 'button' => 'Claim Your Discount', 'modalTitle', 'prefill', 'pad' => 'py-10 lg:py-14'])
 @php $offer = \App\Models\Media::byStem('gst-offer'); @endphp
-<section {{ $attributes->class('discount-band relative z-[1] bg-[#fcfbf8] py-10 lg:py-14') }} aria-labelledby="{{ $id }}">
+<section {{ $attributes->class('discount-band relative z-[1] bg-[#fcfbf8] '.$pad) }} aria-labelledby="{{ $id }}">
     <div class="container-x">
         <div class="grid items-center overflow-hidden bg-brand-navy text-white md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             <div class="relative aspect-[16/10] md:aspect-auto md:h-full md:min-h-[17rem]">

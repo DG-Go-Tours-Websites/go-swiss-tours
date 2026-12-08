@@ -24,10 +24,10 @@ class Post extends Model
         return $q->where('is_published', true)->where('published_at', '<=', now())->orderByDesc('published_at');
     }
 
-    /** "Our Articles" cards (home and inner pages): the newest Travel Guide posts, as goswisstours.com shows; else the newest posts. */
-    public static function featuredArticles(int $n = 3)
+    /** "Our Articles" cards: the newest posts of $category (home: Travel Guide; tour type pages: their own category, as goswisstours.com shows); else the newest posts. */
+    public static function featuredArticles(int $n = 3, string $category = 'Travel Guide')
     {
-        $guides = static::published()->where('category', 'Travel Guide')->take($n)->get();
+        $guides = static::published()->where('category', $category)->take($n)->get();
 
         return $guides->count() >= $n ? $guides : static::published()->take($n)->get();
     }
