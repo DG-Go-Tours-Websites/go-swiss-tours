@@ -1,6 +1,7 @@
 @extends('admin.layout')
 @section('title', 'Enquiries')
 @section('heading', 'Enquiries')
+@section('actions')<a class="btn btn-outline btn-sm" href="#export" onclick="document.getElementById('export').open = true">Export CSV</a>@endsection
 @section('content')
 @if(session('export_error'))<div class="mb-4 rounded-lg border border-brand-red bg-red-50 p-3 font-bold text-brand-red-dark" role="alert">{{ session('export_error') }}</div>@endif
 @error('to')<div class="mb-4 rounded-lg border border-brand-red bg-red-50 p-3 font-bold text-brand-red-dark" role="alert">{{ $message }}</div>@enderror
@@ -18,24 +19,36 @@
     <div class="sm:col-span-2 lg:col-span-6 flex gap-2"><button class="btn btn-primary btn-sm">Filter</button><a class="btn btn-outline btn-sm" href="{{ route('admin.enquiries.index') }}">Reset</a></div>
 </form>
 
-{{-- Export to CSV: one button per form, using the filters and search above (App\Support\EnquiryExport; loading state: csvExport in admin.js) --}}
-@php $filtering = collect(request()->only(['q', 'status', 'source', 'from', 'to']))->filter()->isNotEmpty() || $picked; @endphp
-<section class="mt-5 rounded-xl bg-white p-4 shadow" aria-labelledby="export-title">
-    <h2 id="export-title" class="font-bold">Export to CSV</h2>
-    <p class="mt-1 text-sm text-ink-soft">{{ $filtering ? 'Only the enquiries matching the filters and search above are exported.' : 'No filter applied: every enquiry of the form is exported.' }} The file opens in Excel, Numbers and Google Sheets.</p>
-    <div class="mt-3 flex flex-wrap gap-2">
-        @foreach($exports as $key => $count)
-            <a href="{{ route('admin.enquiries.export', array_merge(request()->only(['q', 'status', 'source', 'from', 'to', 'form']), ['group' => $key])) }}"
-               x-data="csvExport" @click.prevent="download()" :aria-busy="busy ? 'true' : 'false'"
-               @class(['btn btn-sm inline-flex items-center gap-2', 'btn-outline' => $count, 'btn-outline pointer-events-none opacity-50' => ! $count]) @if(! $count) aria-disabled="true" tabindex="-1" @endif>
-                <svg x-show="busy" x-cloak class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-                <svg x-show="!busy" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>
-                <span x-text="busy ? 'Preparing file…' : $el.dataset.label" data-label="Export {{ \App\Support\EnquiryExport::label($key) }} ({{ $count }})">Export {{ \App\Support\EnquiryExport::label($key) }} ({{ $count }})</span>
-            </a>
-        @endforeach
+{{-- Export to CSV: a fold-out card with its own dates and one row per form (+ All forms). The search, status, source and form filters
+     above also apply. App\Support\EnquiryExport; download with spinner: csvExport in admin.js (reads the From/To boxes here). --}}
+@php $exportTotal = array_sum($exports); @endphp
+<details id="export" data-export class="mt-5 rounded-xl border border-gray-200 bg-white shadow-sm" @if(session('export_error')) open @endif>
+    <summary class="cursor-pointer select-none px-6 py-5 font-bold">Export to CSV&hellip; <span class="font-normal text-ink-soft">(choose the dates and forms)</span></summary>
+    <div class="px-6 pb-6">
+        <div class="grid max-w-2xl gap-4 sm:grid-cols-2">
+            <div><label class="field-label" for="x-from">From</label><input id="x-from" type="date" data-export-from value="{{ request('from') }}" class="field-input"></div>
+            <div><label class="field-label" for="x-to">To</label><input id="x-to" type="date" data-export-to value="{{ request('to') }}" class="field-input"></div>
+        </div>
+        <p class="mt-4 text-sm text-ink-soft">Leave the dates empty to export everything. Each file has only the columns that form fills in. Counts are for the filters now applied.</p>
+        <p class="mt-2 text-sm font-bold text-brand-red-dark" role="alert" x-data x-show="$store.csvError" x-text="$store.csvError" x-cloak></p>
+
+        @php $rows = collect($exports)->map(fn ($n, $form) => [$forms[$form] ?? $form, $n, ['only' => $form]])->values()->push(['All forms', $exportTotal, ['group' => 'all']]); @endphp
+        <ul class="mt-3 divide-y divide-gray-200 overflow-hidden rounded-lg border border-gray-200">
+            @foreach($rows as [$label, $count, $param])
+                @php $all = isset($param['group']); @endphp
+                <li @class(['flex items-center justify-between gap-4 px-4 py-2.5', 'bg-gray-50' => $all])>
+                    <p><span class="font-bold">{{ $label }}</span> <span class="text-ink-soft">{{ $count }} {{ Str::plural('enquiry', $count) }}</span></p>
+                    <a href="{{ route('admin.enquiries.export', array_merge(request()->only(['q', 'status', 'source', 'form']), $param)) }}"
+                       x-data="csvExport" @click.prevent="download()" :aria-busy="busy ? 'true' : 'false'" aria-label="Export {{ $label }} as CSV"
+                       @class(['btn btn-sm inline-flex shrink-0 items-center gap-2', 'btn-primary' => $all, 'btn-outline' => ! $all, 'pointer-events-none opacity-50' => ! $count]) @if(! $count) aria-disabled="true" tabindex="-1" @endif>
+                        <svg x-show="busy" x-cloak class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                        <span x-text="busy ? 'Preparing…' : 'Export CSV'">Export CSV</span>
+                    </a>
+                </li>
+            @endforeach
+        </ul>
     </div>
-    <p class="mt-2 text-sm font-bold text-brand-red-dark" role="alert" x-data x-text="$store.csvError"></p>
-</section>
+</details>
 
 <div class="mt-5 bg-white rounded-xl shadow overflow-x-auto">
     <table class="w-full text-sm">

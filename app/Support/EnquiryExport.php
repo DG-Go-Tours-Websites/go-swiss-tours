@@ -15,14 +15,27 @@ use Illuminate\Support\Str;
  */
 class EnquiryExport
 {
-    /** key => [label, form_names]. Forms not listed here fall into "other". */
+    /** key => [label, form_names]. Forms not listed here fall into "other"; "all" is every form in one file. */
     public const GROUPS = [
         'quiz' => ['Quiz form', ['hero_quiz']],
         'quote' => ['Quote form', ['header_modal', 'package_quote']],
         'question' => ['Ask a question form', ['package_question']],
         'contact' => ['Contact form', ['contact']],
         'other' => ['Other forms', []],
+        'all' => ['All forms', []],
     ];
+
+    /** The group whose columns a form's export uses. */
+    public static function groupFor(string $form): string
+    {
+        foreach (self::GROUPS as $key => [, $forms]) {
+            if (in_array($form, $forms, true)) {
+                return $key;
+            }
+        }
+
+        return 'other';
+    }
 
     public static function label(string $group): string
     {
@@ -34,13 +47,17 @@ class EnquiryExport
     {
         $known = collect(self::GROUPS)->pluck(1)->flatten()->all();
 
-        return $group === 'other' ? $query->whereNotIn('form_name', $known) : $query->whereIn('form_name', self::GROUPS[$group][1]);
+        return match ($group) {
+            'all' => $query,
+            'other' => $query->whereNotIn('form_name', $known),
+            default => $query->whereIn('form_name', self::GROUPS[$group][1]),
+        };
     }
 
-    /** e.g. quiz-form-enquiries-2026-12-08.csv */
-    public static function filename(string $group): string
+    /** e.g. quiz-form-enquiries-2026-12-08.csv, or hero-quiz-enquiries-2026-12-08.csv for one form ($label = that form's name) */
+    public static function filename(string $group, ?string $label = null): string
     {
-        return Str::slug(self::label($group)).'-enquiries-'.now()->format('Y-m-d').'.csv';
+        return Str::slug($label ?? self::label($group)).'-enquiries-'.now()->format('Y-m-d').'.csv';
     }
 
     /** header => value callback, in column order. */
@@ -51,7 +68,7 @@ class EnquiryExport
             "Submitted ({$tz})" => fn (Enquiry $e) => $e->created_at?->format('Y-m-d H:i:s'),
             'Status' => fn (Enquiry $e) => config('goswiss.statuses')[$e->status] ?? $e->status,
         ];
-        if (in_array($group, ['quote', 'other'], true)) {
+        if (in_array($group, ['quote', 'other', 'all'], true)) {
             $cols['Form'] = fn (Enquiry $e) => $e->formLabel();
         }
         $cols += [
@@ -72,6 +89,17 @@ class EnquiryExport
             $cols['Other answers'] = fn (Enquiry $e) => collect($e->quiz_answers ?: [])->except($keys)->map(fn ($v, $k) => self::title($k).': '.$v)->implode('; ');
             $cols['Preferred travel date'] = fn (Enquiry $e) => $e->travel_date;
             $cols['Special request'] = fn (Enquiry $e) => $e->special_request;
+        } elseif ($group === 'all') {
+            // every form in one file: the shared fields, and the survey answers in one column
+            $cols += [
+                'Package' => fn (Enquiry $e) => $e->package_name,
+                'Season' => fn (Enquiry $e) => $e->time_of_year,
+                'Group size' => fn (Enquiry $e) => $e->group_size,
+                'Nights' => fn (Enquiry $e) => $e->nights,
+                'Preferred travel date' => fn (Enquiry $e) => $e->travel_date,
+                'Message' => fn (Enquiry $e) => $e->special_request,
+                'Survey answers' => fn (Enquiry $e) => collect($e->quiz_answers ?: [])->map(fn ($v, $k) => self::title($k).': '.$v)->implode('; '),
+            ];
         } elseif ($group === 'quote' || $group === 'other') {
             $cols += [
                 'Package' => fn (Enquiry $e) => $e->package_name,

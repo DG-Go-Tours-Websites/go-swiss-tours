@@ -33,9 +33,9 @@ class EnquiryController extends Controller
             'enquiries' => $this->filtered($request)->paginate(25)->withQueryString(),
             'sources' => Enquiry::whereNotNull('source')->distinct()->orderBy('source')->pluck('source'),
             'forms' => $this->formOptions(),
-            // per-form export buttons: how many enquiries each would contain with the current filters
-            'exports' => collect(EnquiryExport::GROUPS)->map(fn ($g, $key) => EnquiryExport::scope($this->filtered($request), $key)->count())
-                ->filter(fn ($n, $key) => $key !== 'other' || $n > 0)->all(),
+            // export rows: form_name => how many enquiries its file would hold with the current filters (forms with none are left out)
+            'exports' => $this->filtered($request)->reorder()->toBase()->selectRaw('form_name, count(*) as n')->groupBy('form_name')
+                ->pluck('n', 'form_name')->map(fn ($n) => (int) $n)->sortKeysUsing(fn ($a, $b) => $this->formOrder($a) <=> $this->formOrder($b))->all(),
         ]);
     }
 
@@ -95,6 +95,14 @@ class EnquiryController extends Controller
         return back()->with('status', 'Row added to the Google Sheet.');
     }
 
+    /** Configured forms first, in config order; unknown ones after. */
+    private function formOrder(string $form): int
+    {
+        $i = array_search($form, array_keys(config('goswiss.form_names')), true);
+
+        return $i === false ? 999 : $i;
+    }
+
     /** form_name => label, for every form that is configured or already has enquiries. */
     private function formOptions(): array
     {
@@ -110,21 +118,24 @@ class EnquiryController extends Controller
     public function export(Request $request)
     {
         $request->validate([
-            'group' => ['required', 'in:'.implode(',', array_keys(EnquiryExport::GROUPS))],
+            'group' => ['required_without:only', 'nullable', 'in:'.implode(',', array_keys(EnquiryExport::GROUPS))],
             'from' => ['nullable', 'date'], 'to' => ['nullable', 'date', 'after_or_equal:from'],
-            'form' => ['nullable', 'array'], 'form.*' => ['nullable', 'string', 'max:60'],
+            'form' => ['nullable', 'array'], 'form.*' => ['nullable', 'string', 'max:60'], 'only' => ['nullable', 'string', 'max:60'],
             'status' => ['nullable', 'string', 'max:30'], 'source' => ['nullable', 'string', 'max:100'], 'q' => ['nullable', 'string', 'max:100'],
         ], ['to.after_or_equal' => 'The end date must be on or after the start date.']);
 
-        $group = $request->input('group');
-        $query = EnquiryExport::scope($this->filtered($request), $group);
+        // ?only=<form_name> exports one form (with its group's columns); otherwise ?group= picks the group
+        $only = $request->input('only');
+        $group = $only ? EnquiryExport::groupFor($only) : $request->input('group');
+        $label = $only ? ($this->formOptions()[$only] ?? $only) : null;
+        $query = $only ? $this->filtered($request)->where('form_name', $only) : EnquiryExport::scope($this->filtered($request), $group);
         if (! (clone $query)->exists()) {
-            $message = 'No '.EnquiryExport::label($group).' enquiries match the current filters, so there is nothing to export.';
+            $message = 'No '.($label ?? EnquiryExport::label($group)).' enquiries match the current filters, so there is nothing to export.';
 
             return $request->expectsJson() ? response()->json(['message' => $message], 404) : back()->with('export_error', $message);
         }
 
-        return response()->streamDownload(fn () => EnquiryExport::stream($query, $group), EnquiryExport::filename($group), [
+        return response()->streamDownload(fn () => EnquiryExport::stream($query, $group), EnquiryExport::filename($group, $label), [
             'Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'no-store', 'X-Accel-Buffering' => 'no',
         ]);
     }

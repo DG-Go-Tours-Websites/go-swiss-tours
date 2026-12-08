@@ -25,7 +25,14 @@ Alpine.data('csvExport', () => ({
         if (this.busy) return;
         this.busy = true;
         Alpine.store('csvError', '');
-        const url = this.$el.href;
+        // the export card has its own From/To boxes: they replace the list dates in the link
+        const u = new URL(this.$el.href);
+        const box = this.$el.closest("[data-export]");
+        for (const [name, sel] of [["from", "[data-export-from]"], ["to", "[data-export-to]"]]) {
+            const v = box?.querySelector(sel)?.value;
+            if (v) u.searchParams.set(name, v); else u.searchParams.delete(name);
+        }
+        const url = u.toString();
         try {
             const res = await fetch(url, { headers: { Accept: 'application/json, text/csv', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
             const type = res.headers.get('content-type') || '';

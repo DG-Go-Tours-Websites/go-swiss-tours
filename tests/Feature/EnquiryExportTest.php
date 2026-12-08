@@ -53,12 +53,33 @@ class EnquiryExportTest extends TestCase
         $this->enquiry('hero_quiz', 'Dan', '2026-11-20');
     }
 
-    public function test_the_list_shows_one_export_button_per_form_with_its_count(): void
+    public function test_the_export_card_lists_each_form_with_its_count_and_all_forms(): void
     {
-        $this->get('/admin/enquiries')->assertOk()->assertSee('Export Quiz form (2)')->assertSee('Export Quote form (2)')
-            ->assertSee('Export Contact form (1)')->assertSee('Export Ask a question form (0)')->assertSee('group=quiz', false);
+        $this->get('/admin/enquiries')->assertOk()->assertSee('Export to CSV')->assertSeeInOrder(['Hero quiz', '2 enquiries', 'Header modal', '1 enquiry', 'Package quote', '1 enquiry', 'Contact page', '1 enquiry', 'All forms', '5 enquiries'])
+            ->assertSee('only=hero_quiz', false)->assertSee('group=all', false)->assertDontSee('only=package_question', false);
         // counts follow the filters
-        $this->get('/admin/enquiries?q=Dan')->assertSee('Export Quiz form (1)')->assertSee('Export Contact form (0)');
+        $this->get('/admin/enquiries?q=Dan')->assertSeeInOrder(['Hero quiz', '1 enquiry', 'All forms', '1 enquiry'])->assertDontSee('only=contact', false);
+    }
+
+    public function test_one_form_exports_with_its_groups_columns_and_its_own_file_name(): void
+    {
+        $res = $this->get('/admin/enquiries/export?only=package_quote');
+        $rows = $this->rows($this->csv($res));
+        $this->assertStringContainsString('package-quote-enquiries-'.now()->format('Y-m-d').'.csv', $res->headers->get('content-disposition'));
+        $this->assertContains('Package', $rows[0]);
+        $this->assertCount(2, $rows);   // header + Cara only (not the header_modal quote)
+        $this->assertSame('Cara', $rows[1][array_search('First name', $rows[0])]);
+    }
+
+    public function test_all_forms_export_has_every_enquiry_and_the_survey_answers(): void
+    {
+        $res = $this->get('/admin/enquiries/export?group=all&from=2026-11-01&to=2026-11-15');
+        $rows = $this->rows($this->csv($res));
+        $this->assertStringContainsString('all-forms-enquiries-', $res->headers->get('content-disposition'));
+        $this->assertCount(4, $rows);   // Alice, Bob, Cara (dates inclusive)
+        $alice = $rows[3];
+        $this->assertSame('Time of year: Summer; Budget: 2k pp', $alice[array_search('Survey answers', $rows[0])]);
+        $this->assertSame('Hero quiz', $alice[array_search('Form', $rows[0])]);
     }
 
     public function test_each_form_exports_only_its_own_enquiries_with_its_own_columns(): void
