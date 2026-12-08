@@ -27,9 +27,12 @@ return [
     'hero-terms' => ['2025/11/Jungfrau-Region.webp', 'The Jungfrau region'],
     'hero-privacy' => ['2025/09/Lucerne-1.webp', 'Lucerne'],
     'hero-testimonials' => ['2026/02/hero-image-15.webp', 'Travelers in Switzerland, Testimonials page header'],
-    'hero-team' => ['2026/02/hero-image-13.webp', 'Meet Our Team page header'],
+    'hero-team' => ['2025/10/team-4-scaled.webp', 'The Go Swiss Tours travel consultants in Zurich, Meet Our Team page header'],
     'hero-whyus' => ['2026/03/Hero-Image-16.webp', 'Why Us page header'],
     'hero-blog' => ['2026/02/untitled-design-2026-02-18t215402208-6995c480b65ee-1-scaled.webp', 'A car on a Swiss road, blog page header'],
+    // Why Us page: "The Difference Is In The Details" and "Our Simple Travel Formula" photos
+    'whyus-details' => ['2025/11/Engelberg–Titlis.jpg', 'A mountain river through Engelberg below the Titlis'],
+    'whyus-formula' => ['2025/09/Bernina-Express.webp', 'The Bernina Express crossing a stone viaduct'],
     'about-story' => ['2026/02/untitled-design-2026-02-17t171831546-6994326fdcec9.webp', 'Swiss alpine scenery, Our Story section of the About page'],
     'about-story-2' => ['2026/02/untitled-design-2026-02-17t171355871-69943158271bb.webp', 'Switzerland travel scene, About page'],
     'gst-offer' => ['2025/12/swiss-special_offer.png', 'Cable car over the Swiss Alps with a Get $1,000 Off badge'],

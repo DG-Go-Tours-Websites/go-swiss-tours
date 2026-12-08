@@ -5,7 +5,8 @@
      pages, Blog): page hero (photo, uppercase title = the h1, subtitle, survey on some pages), full-width content, then the shared
      lower sections (reviews, payments, partners, articles, quote band).
      Hero texts and photos per page are in $heroes below (copied from the source pages); other pages get $heroTitle / $heroText.
-     Data (pass with @extends): heroTitle, heroText, heroStem, survey (bool), bottom (bool, default true). Sections: main, after. --}}
+     Data (pass with @extends): heroTitle, heroText, heroStem, survey (bool), bottom (bool, default true), reviewsDark (bool: the
+     photo reviews band, as on the source's Why Us), quoteOnly (bool: only the quote band, as on Meet Our Team). Sections: main, after. --}}
 @php
     $heroes = [
         'about' => ['hero-about', 'About Us', 'We’re here to make your Switzerland journey smooth, inspiring, and truly unforgettable — thoughtfully planned from start to finish.', true],
@@ -19,19 +20,21 @@
         'blog.index' => ['hero-blog', 'Our Blog', null, true],
     ];
     // Title sizes that differ from the default (46px bold uppercase) on the source pages
+    // Pages whose source hero shows the large survey card (680px, 138x122 tiles)
+    $largeSurvey = ['team', 'why-us'];
     $titleClasses = ['contact' => 'text-[1.9rem] font-semibold uppercase sm:text-[3.125rem]', 'terms' => 'text-[2.2rem] font-semibold sm:text-[4.6875rem]', 'privacy' => 'text-[2.2rem] font-semibold sm:text-[4.6875rem]'];
     $routeName = request()->route()?->getName();
     $key = $routeName === 'pages.show' ? request()->route('slug') : $routeName;
     [$hStem, $hTitle, $hText, $hSurvey] = $heroes[$key] ?? ['gst-hero', $heroTitle ?? ($page->title ?? 'Go Swiss Tours'), $heroText ?? null, true];
 @endphp
 @section('content')
-    @include('partials.gst.page-hero', ['stem' => $heroStem ?? $hStem, 'title' => $hTitle, 'subtitle' => $hText, 'survey' => $survey ?? $hSurvey, 'titleClass' => $titleClasses[$key] ?? null])
+    @include('partials.gst.page-hero', ['stem' => $heroStem ?? $hStem, 'title' => $hTitle, 'subtitle' => $hText, 'survey' => $survey ?? $hSurvey, 'titleClass' => $titleClasses[$key] ?? null, 'large' => in_array($key, $largeSurvey, true)])
     @hasSection('main')
         <div class="bg-white">
             <div class="container-x py-14 lg:py-20">@yield('main')</div>
         </div>
     @endif
     @yield('after')
-    @if($bottom ?? true)@include('partials.gst.site-bottom', ['reviewsLight' => true])@endif
+    @if($bottom ?? true)@include('partials.gst.site-bottom', ['reviewsLight' => ! ($reviewsDark ?? false), 'quoteOnly' => $quoteOnly ?? false])@endif
 @endsection
 @section('flush_footer', '1')

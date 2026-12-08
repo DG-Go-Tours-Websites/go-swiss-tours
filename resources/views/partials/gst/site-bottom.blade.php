@@ -1,10 +1,12 @@
 {{-- Lower sections shared by the home page and the inner pages, as on goswisstours.com: reviews, travel made easy (payments),
-     partners, our articles and the custom quote band. Optional: $testimonials, $posts, $reviewsLight (cream reviews band, as on package pages). --}}
+     partners, our articles and the custom quote band. Optional: $testimonials, $posts, $reviewsLight (cream reviews band, as on package pages),
+     $quoteOnly (only the custom quote band, as on the source's Meet Our Team page). --}}
 @php
     $testimonials = $testimonials ?? \App\Models\Testimonial::forPage();
     $posts = $posts ?? \App\Models\Post::featuredArticles();
     $reviewsLight = $reviewsLight ?? false;
 @endphp
+@unless($quoteOnly ?? false)
 {{-- 10. REVIEWS --}}
 @if($testimonials->isNotEmpty())
 @php $reviewsPhoto = $reviewsLight ? null : \App\Models\Media::byStem('gst-reviews'); @endphp
@@ -98,6 +100,7 @@
     </div>
 </section>
 @endif
+@endunless
 {{-- 14. CUSTOM QUOTE BAND --}}
 <section class="bg-[#f8f7f0] py-12 text-center" aria-label="Request a quote">
     <div class="container-x">
