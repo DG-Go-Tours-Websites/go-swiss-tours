@@ -13,7 +13,8 @@
         @if($cover)<x-picture :path="$cover" sizes="(min-width: 1024px) 25rem, 90vw" class="h-full w-full object-cover"/>@endif
     </a>
     @if($off)
-        <span class="absolute left-0 top-[22px] inline-flex items-center gap-1.5 bg-brand-red py-1.5 pl-3 pr-5 font-[family-name:var(--font-nav)] text-[1.125rem] font-medium leading-[1.5] text-white [clip-path:polygon(0_0,100%_0,calc(100%-10px)_50%,100%_100%,0_100%)]"><x-icon name="tag" class="size-3.5"/>{{ $off }}% Off</span>
+        {{-- ribbon as on the source: 6px 18px padding, Inter 18px/27px, 16px filled tag icon, 14px arrow point on the right --}}
+        <span class="absolute left-0 top-[22px] inline-flex items-center gap-1.5 bg-brand-red py-1.5 pl-[18px] pr-[32px] font-[family-name:var(--font-nav)] text-[1.125rem] font-medium leading-[27px] text-white [clip-path:polygon(0_0,calc(100%-14px)_0,100%_50%,calc(100%-14px)_100%,0_100%)]"><svg viewBox="0 0 512 512" class="size-4 shrink-0" fill="currentColor" aria-hidden="true"><circle cx="256" cy="346.9" r="17.1"/><circle cx="256" cy="165.1" r="17.1"/><path d="M498.2 13.8C489.3 4.9 477.5 0 464.9 0H285.4c-12.6 0-24.4 4.9-33.3 13.8L13.8 252C4.9 261 0 272.8 0 285.4s4.9 24.4 13.8 33.3l179.5 179.5c8.9 8.9 20.7 13.8 33.3 13.8s24.4-4.9 33.3-13.8L498.2 260c8.9-8.9 13.8-20.8 13.8-33.4V47.1c0-12.6-4.9-24.4-13.8-33.3zM256 118c26 0 47.1 21.1 47.1 47.1s-21.1 47.1-47.1 47.1-47.1-21.1-47.1-47.1S230 118 256 118zm0 276c-26 0-47.1-21.1-47.1-47.1s21.1-47.1 47.1-47.1 47.1 21.1 47.1 47.1S282 394 256 394zm96.4-123H159.6c-8.3 0-15-6.7-15-15s6.7-15 15-15h192.8c8.3 0 15 6.7 15 15s-6.7 15-15 15zm64.3-160.7c-8.3 0-15-6.7-15-15s6.7-15 15-15 15 6.7 15 15-6.7 15-15 15z"/></svg>{{ $off }}% Off</span>
     @endif
     <div class="flex flex-1 flex-col p-5">
         @if($p->booked_month)
