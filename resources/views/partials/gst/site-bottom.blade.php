@@ -2,12 +2,14 @@
      partners, our articles and the custom quote band. Optional: $testimonials, $posts, $reviewsLight (cream reviews band, as on package pages),
      $quoteOnly (only the custom quote band, as on the source's Meet Our Team page), $reviewsSlider (the reviews as a looping carousel,
      three 413px cards with 15px gaps and a soft shadow, as on the source's Testimonials page), $afterReviews (a view included right
-     after the reviews, e.g. partials.gst.embark), $noArticles (no Our Articles section). --}}
+     after the reviews, e.g. partials.gst.embark), $noArticles (no Our Articles section), $reviewsBoxed (as on the source's Rail Tours page:
+     45px heading with 1px tracking and 1.1 line height, cards in a 1250px row keeping their own height). --}}
 @php
     $testimonials = $testimonials ?? \App\Models\Testimonial::forPage();
     $posts = $posts ?? \App\Models\Post::featuredArticles();
     $reviewsLight = $reviewsLight ?? false;
     $reviewsSlider = $reviewsSlider ?? false;
+    $reviewsBoxed = $reviewsBoxed ?? false;
 @endphp
 @unless($quoteOnly ?? false)
 {{-- 10. REVIEWS --}}
@@ -20,11 +22,11 @@
     <div class="container-x">
         <div class="text-center">
             <p class="gst-eyebrow {{ $reviewsLight ? '' : 'on-dark' }}">Journey Highlights</p>
-            <h2 id="reviews-title" class="gst-h2 mx-auto mt-4 max-w-3xl {{ $reviewsLight ? '' : '!text-white' }} {{ $reviewsSlider ? 'max-w-[44rem] lg:!leading-[1.1] lg:!tracking-[1px]' : '' }}">What Travelers Are Saying About Our Tours</h2>
+            <h2 id="reviews-title" class="gst-h2 mx-auto mt-4 max-w-3xl {{ $reviewsLight ? '' : '!text-white' }} {{ $reviewsSlider || $reviewsBoxed ? 'max-w-[44rem] lg:!leading-[1.1] lg:!tracking-[1px]' : '' }} {{ $reviewsBoxed ? 'lg:!max-w-[42rem] lg:![text-wrap:wrap]' : '' }}">What Travelers Are Saying About Our Tours</h2>
         </div>
         @if($reviewsSlider)<div data-gst-slider class="relative mx-auto mt-10 max-w-[1269px] lg:mt-[30px]"><div data-track class="flex snap-x snap-mandatory items-start gap-[15px] overflow-x-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         @else
-        <div data-carousel="md" data-carousel-light class="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:gap-[30px] md:overflow-visible md:px-0 lg:mt-[50px]">
+        <div data-carousel="md" data-carousel-light class="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:gap-[30px] md:overflow-visible md:px-0 {{ $reviewsBoxed ? 'md:items-start lg:mx-auto lg:mt-[44px] lg:max-w-[1250px]' : 'lg:mt-[50px]' }}">
             {{-- review card as on goswisstours.com: white, 30px padding, five #fec42d stars, Lato 16px text, then round photo,
                  Gilda name + small source line (the source's fixed "3 days ago" is not copied) and the colour Google "G" --}}
         @endif
@@ -92,7 +94,7 @@
 <section class="bg-white py-14 lg:py-[90px]" aria-labelledby="articles-title">
     <div class="container-x">
         <h2 id="articles-title" class="gst-h2 text-center uppercase !leading-[1.2] [.gst-home_&]:normal-case [.gst-home_&]:!leading-[1.3]">Our Articles</h2>
-        <div data-carousel="md" class="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:gap-[30px] md:overflow-visible md:px-0 lg:mt-[50px]">
+        <div data-carousel="md" class="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:gap-[30px] md:overflow-visible md:px-0 {{ $reviewsBoxed ? 'md:items-start lg:mx-auto lg:mt-[44px] lg:max-w-[1250px]' : 'lg:mt-[50px]' }}">
             @foreach($posts->take(3) as $post)
                 @include('partials.gst.article-card', ['post' => $post, 'class' => 'w-[85%] shrink-0 snap-center md:w-auto'])
             @endforeach

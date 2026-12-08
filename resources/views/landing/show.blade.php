@@ -18,7 +18,8 @@
     @if($tour)
         @if($tour === 'coach-tours')@include('partials.gst.why-choose')@endif
         @include('partials.gst.embark', ['toursLabel' => ['self-drive' => 'Self Drive Tours', 'coach-tours' => 'Coach Tours'][$tour] ?? 'Personalized Tours'])
-        @include('partials.gst.site-bottom', ['reviewsLight' => true,
+        @include('partials.gst.site-bottom', ['reviewsLight' => true, 'reviewsBoxed' => $tour === 'rail-tours',
+            'testimonials' => \App\Models\Testimonial::forPage('tour_type_id', \App\Models\TourType::where('slug', $tour)->value('id')),
             'posts' => \App\Models\Post::featuredArticles(3, ['self-drive' => 'Self Drive', 'coach-tours' => 'Coach Tours'][$tour] ?? 'Chauffeur Driven')])
     </div>
     @endif

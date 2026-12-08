@@ -415,7 +415,9 @@ class SourceImport extends Command
             if ($r->exists && ! $this->option('refresh') && $r->photo) {
                 continue;
             }
-            $r->fill(['quote' => $t['quote'], 'source' => $t['source'], 'photo' => $this->image($this->ref($t['photo']), $t['name']) ?? $r->photo, 'sort' => $n + 1, 'is_active' => true])->save();
+            // tour_type (slug): a review shown only on that tour type page (e.g. the three rail reviews of goswisstours.com/rail-tours)
+            $type = empty($t['tour_type']) ? null : \App\Models\TourType::where('slug', $t['tour_type'])->value('id');
+            $r->fill(['quote' => $t['quote'], 'source' => $t['source'], 'photo' => $this->image($this->ref($t['photo']), $t['name']) ?? $r->photo, 'sort' => $n + 1, 'is_active' => true, 'tour_type_id' => $type ?? $r->tour_type_id])->save();
         }
     }
 
