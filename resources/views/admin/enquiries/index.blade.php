@@ -6,23 +6,10 @@
 @if(session('export_error'))<div class="mb-4 rounded-lg border border-brand-red bg-red-50 p-3 font-bold text-brand-red-dark" role="alert">{{ session('export_error') }}</div>@endif
 @error('to')<div class="mb-4 rounded-lg border border-brand-red bg-red-50 p-3 font-bold text-brand-red-dark" role="alert">{{ $message }}</div>@enderror
 @php $picked = array_filter((array) request('form')); @endphp
-<form method="GET" class="bg-white rounded-xl shadow p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 items-end">
-    <div class="lg:col-span-2"><label class="field-label" for="q">Search</label><input id="q" name="q" value="{{ request('q') }}" class="field-input" placeholder="Name, email, phone, package"></div>
-    <div><label class="field-label" for="status">Status</label>
-        <select id="status" name="status" class="field-input"><option value="">All</option>@foreach(config('goswiss.statuses') as $k => $v)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $v }}</option>@endforeach</select></div>
-    <div><label class="field-label" for="source">Source</label>
-        <select id="source" name="source" class="field-input"><option value="">All</option>@foreach($sources as $s)<option @selected(request('source') === $s)>{{ $s }}</option>@endforeach</select></div>
-    <div><label class="field-label" for="form">Form</label>
-        <select id="form" name="form[]" class="field-input"><option value="">All forms</option>@foreach($forms as $k => $label)<option value="{{ $k }}" @selected(in_array($k, $picked, true))>{{ $label }}</option>@endforeach</select></div>
-    <div><label class="field-label" for="from">From</label><input id="from" type="date" name="from" value="{{ request('from') }}" class="field-input"></div>
-    <div><label class="field-label" for="to">To</label><input id="to" type="date" name="to" value="{{ request('to') }}" class="field-input"></div>
-    <div class="sm:col-span-2 lg:col-span-6 flex gap-2"><button class="btn btn-primary btn-sm">Filter</button><a class="btn btn-outline btn-sm" href="{{ route('admin.enquiries.index') }}">Reset</a></div>
-</form>
-
-{{-- Export to CSV: a fold-out card with its own dates and one row per form (+ All forms). The search, status, source and form filters
-     above also apply. App\Support\EnquiryExport; download with spinner: csvExport in admin.js (reads the From/To boxes here). --}}
+{{-- Export to CSV: a fold-out card with its own dates and one row per form (+ All forms). The search, status, source and form filters below
+     also apply. App\Support\EnquiryExport; download with spinner: csvExport in admin.js (reads the From/To boxes here). --}}
 @php $exportTotal = array_sum($exports); @endphp
-<details id="export" data-export class="mt-5 rounded-xl border border-gray-200 bg-white shadow-sm" @if(session('export_error')) open @endif>
+<details id="export" data-export class="mb-5 rounded-xl border border-gray-200 bg-white shadow-sm" @if(session('export_error')) open @endif>
     <summary class="cursor-pointer select-none px-6 py-5 font-bold">Export to CSV&hellip; <span class="font-normal text-ink-soft">(choose the dates and forms)</span></summary>
     <div class="px-6 pb-6">
         <div class="grid max-w-2xl gap-4 sm:grid-cols-2">
@@ -49,6 +36,19 @@
         </ul>
     </div>
 </details>
+<form method="GET" class="bg-white rounded-xl shadow p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 items-end">
+    <div class="lg:col-span-2"><label class="field-label" for="q">Search</label><input id="q" name="q" value="{{ request('q') }}" class="field-input" placeholder="Name, email, phone, package"></div>
+    <div><label class="field-label" for="status">Status</label>
+        <select id="status" name="status" class="field-input"><option value="">All</option>@foreach(config('goswiss.statuses') as $k => $v)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $v }}</option>@endforeach</select></div>
+    <div><label class="field-label" for="source">Source</label>
+        <select id="source" name="source" class="field-input"><option value="">All</option>@foreach($sources as $s)<option @selected(request('source') === $s)>{{ $s }}</option>@endforeach</select></div>
+    <div><label class="field-label" for="form">Form</label>
+        <select id="form" name="form[]" class="field-input"><option value="">All forms</option>@foreach($forms as $k => $label)<option value="{{ $k }}" @selected(in_array($k, $picked, true))>{{ $label }}</option>@endforeach</select></div>
+    <div><label class="field-label" for="from">From</label><input id="from" type="date" name="from" value="{{ request('from') }}" class="field-input"></div>
+    <div><label class="field-label" for="to">To</label><input id="to" type="date" name="to" value="{{ request('to') }}" class="field-input"></div>
+    <div class="sm:col-span-2 lg:col-span-6 flex gap-2"><button class="btn btn-primary btn-sm">Filter</button><a class="btn btn-outline btn-sm" href="{{ route('admin.enquiries.index') }}">Reset</a></div>
+</form>
+
 
 <div class="mt-5 bg-white rounded-xl shadow overflow-x-auto">
     <table class="w-full text-sm">

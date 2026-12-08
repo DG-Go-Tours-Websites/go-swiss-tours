@@ -120,7 +120,7 @@
 
     <p class="field-error" x-show="generalError" x-text="generalError" role="alert" x-cloak></p>
 
-    <button type="submit" class="btn btn-primary btn-lg w-full {{ $modal ? 'max-sm:!min-h-11 max-sm:!py-2.5' : '' }}" :disabled="sending || success">
+    <button type="submit" class="btn btn-primary btn-lg w-full {{ $modal ? 'max-sm:!min-h-11 max-sm:!py-2.5 max-sm:!px-3 max-sm:whitespace-nowrap max-sm:!text-[clamp(.95rem,4.6vw,1.125rem)] max-sm:!tracking-[.08em]' : '' }}" :disabled="sending || success">
         <span x-show="!sending && !success">{{ $submitLabel }}</span>
         <span x-show="sending" x-cloak>Sending...</span>
         <span x-show="success" x-cloak>Thank you!</span>
