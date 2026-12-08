@@ -1,6 +1,6 @@
 # Deployment: Hostinger shared / Business web hosting (hPanel)
 
-> Not yet performed: nothing here has been run against a real Hostinger account. Hostinger options vary by plan, so check each step against your hPanel. Hosting for this site is not set up yet. Note: goswisstours.com currently serves the existing WordPress site, so decide where this Laravel site goes (new hosting, a subdomain or a replacement of the WordPress site) before the first deploy.
+> Hostinger options vary by plan, so check each step against your hPanel. First installed on 2026-12-08 (see "Current Hostinger deployment" below). Note: goswisstours.com currently serves the existing WordPress site, so decide where this Laravel site goes (new hosting, a subdomain or a replacement of the WordPress site) before the first deploy.
 
 ## Go Swiss Tours on Hostinger (quick path)
 Server: not set up yet for Go Swiss Tours (put the host, domain and database names in the git-ignored `.deploy.env`; never write passwords into the repository). Layout when it is: app in `~/domains/<domain>/app`, `public_html` symlinked to `app/public` (the Hostinger default folder is kept as `public_html.hostinger-default-<date>`). Details (no passwords) in the git-ignored `.deploy.env`.
@@ -90,6 +90,7 @@ Use the PHP binary path hPanel shows for your PHP version. Enquiry emails and GH
 - GHL: add the token/location to `.env`, `php artisan config:cache`, `php artisan ghl:setup`, `php artisan ghl:test`.
 
 ## Current Hostinger deployment (shared hosting, SSH port 65002)
+- **Go Swiss Tours (2026-12-08):** https://romantic-lightseagreen-camel-94.hostingersite.com/ (temporary Hostinger domain), app in `~/domains/romantic-lightseagreen-camel-94.hostingersite.com/app`. The hosting account also runs other live sites (including the WordPress goswisstours.com): only touch this folder. The GitHub repo is private and the server has no access to it, so `.deploy.env` sets `GST_SERVER_REPO=repos/go-swiss-tours.git`: both scripts push `main` over SSH to that bare repository on the server and the app clones/pulls from it (`push_server_repo` in the scripts). Database on `127.0.0.1`, names in `.deploy.env`, passwords only in the environment when running the scripts.
 - Site: (your Hostinger site, set in `.deploy.env`). App in `~/domains/<site>/app` (git clone of GitHub `main`); `public_html` is a **symlink to `app/public`**. Old folder backup: `~/domains/_old_public_html_mediumturquoise_backup`.
 - DB host on the server is `127.0.0.1` (the `srv*.hstgr.io` host rejects non-whitelisted IPs). `.env` exists only on the server.
 - `deploy.sh` restarts the LiteSpeed PHP workers (`pkill -f '[l]sphp'`) after caching: otherwise they keep serving stale OPcache code and every route except `/` can 404 (happened 2026-11-30). The `[l]` matters: a plain `pkill -f lsphp` also matched the deploy's own remote shell and killed it before the background `source:import` started (2026-11-30 to 2026-12-02 no import ran on deploy; FAQs, team, testimonials and posts were then imported by hand). The import is started with `setsid nohup` so it survives the SSH session.

@@ -7,7 +7,7 @@
 # here and printed once at the end (change it in Admin > Admin users).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source .deploy.env   # GST_SSH_HOST, GST_SSH_PORT, GST_SSH_USER, GST_REMOTE_APP, GST_URL, GST_REPO, GST_DB_*
+source .deploy.env   # GST_SSH_HOST, GST_SSH_PORT, GST_SSH_USER, GST_REMOTE_APP, GST_URL, GST_REPO, GST_SERVER_REPO (optional), GST_DB_*
 : "${GST_SSH_PASSWORD:?Set GST_SSH_PASSWORD}" "${GST_DB_PASSWORD:?Set GST_DB_PASSWORD}"
 
 ASK="$(mktemp)"; trap 'rm -f "$ASK"' EXIT
@@ -15,6 +15,13 @@ printf '#!/bin/sh\necho "$GST_SSH_PASSWORD"\n' > "$ASK"; chmod +x "$ASK"
 export SSH_ASKPASS="$ASK" SSH_ASKPASS_REQUIRE=force DISPLAY=x GST_SSH_PASSWORD
 SSH=(ssh -p "$GST_SSH_PORT" -o PubkeyAuthentication=no "$GST_SSH_USER@$GST_SSH_HOST")
 PHP=/opt/alt/php84/usr/bin/php
+# Private GitHub repo: when GST_SERVER_REPO is set (a path under the server home, e.g. repos/go-swiss-tours.git), the code is
+# also pushed over SSH to a bare repository on the server and the app pulls from there, so the server needs no GitHub access.
+push_server_repo() {
+  [ -n "${GST_SERVER_REPO:-}" ] || return 0
+  "${SSH[@]}" "mkdir -p ~/$GST_SERVER_REPO && cd ~/$GST_SERVER_REPO && { [ -f HEAD ] || { git init -q --bare && git symbolic-ref HEAD refs/heads/main; }; }"
+  GIT_SSH_COMMAND="ssh -p $GST_SSH_PORT -o PubkeyAuthentication=no" git push -q "ssh://$GST_SSH_USER@$GST_SSH_HOST:$GST_SSH_PORT/~/$GST_SERVER_REPO" main
+}
 URL="${GST_URL%/}"
 DOMAIN_DIR="${GST_REMOTE_APP%/app}"
 ADMIN_EMAIL="${GST_ADMIN_EMAIL:-admin@goswisstours.com}"
@@ -23,12 +30,14 @@ ADMIN_PASSWORD="$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-20)"
 echo "== build assets"; npm run build >/dev/null
 [ -z "$(git status --porcelain)" ] || { echo "Commit your changes first (the server installs what is on GitHub)."; exit 1; }
 git push -q origin main
+push_server_repo
+REPO="$GST_REPO"; [ -z "${GST_SERVER_REPO:-}" ] || REPO="\$HOME/$GST_SERVER_REPO"   # \$HOME is expanded on the server
 
 echo "== clone, configure, install (server)"
 # The production .env goes over stdin and is written on the server only.
 cat <<ENV | "${SSH[@]}" "set -e
   if [ -e $GST_REMOTE_APP/.git ]; then echo 'App already installed: use scripts/deploy.sh'; exit 1; fi
-  mkdir -p $DOMAIN_DIR && git clone -q $GST_REPO $GST_REMOTE_APP
+  mkdir -p $DOMAIN_DIR && git clone -q $REPO $GST_REMOTE_APP
   cd $GST_REMOTE_APP && umask 077 && cat > .env && chmod 600 .env
   $PHP \$(which composer) install --no-dev -o -n -q
   $PHP artisan key:generate --force
