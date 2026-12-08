@@ -337,6 +337,13 @@ class SourceImport extends Command
         $faqs = $this->json('swiss-content.json')['faqs'];
         $general = fn () => Faq::whereNull('package_id')->whereNull('tour_type_id')->whereNull('destination_id')->whereNull('travel_style_id');
         if ($general()->where('question', $faqs[0]['q'] ?? '')->exists() && ! $this->option('refresh')) {
+            // already imported (or seeded by ContentSeeder): only fill in the FAQs page group headings that are still empty
+            foreach ($faqs as $f) {
+                if (! empty($f['group'])) {
+                    $general()->where('question', $f['q'])->whereNull('group')->get()->each(fn ($faq) => $faq->update(['group' => $f['group']]));
+                }
+            }
+
             return;
         }
         $general()->update(['is_active' => false]);

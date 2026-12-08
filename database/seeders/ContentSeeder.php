@@ -27,7 +27,7 @@ class ContentSeeder extends Seeder
         $general = fn () => Faq::whereNull('package_id')->whereNull('tour_type_id')->whereNull('destination_id')->whereNull('travel_style_id');
         if (! $general()->exists()) {
             foreach ($c['faqs'] as $i => $f) {
-                Faq::create(['question' => $f['q'], 'answer' => '<p>'.e($f['a']).'</p>', 'sort' => $i + 1, 'is_active' => true]);
+                Faq::create(['question' => $f['q'], 'answer' => '<p>'.e($f['a']).'</p>', 'group' => $f['group'] ?? null, 'sort' => $i + 1, 'is_active' => true]);
             }
         }
 
