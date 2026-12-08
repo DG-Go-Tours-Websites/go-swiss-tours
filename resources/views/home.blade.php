@@ -175,7 +175,7 @@
 {{-- 8. EMBARK ON YOUR NEXT ADVENTURE --}}
 @include('partials.gst.embark')
 
-{{-- 9. GALLERY, as on goswisstours.com: centred heading on #fcfbf8, then a full-width photo mosaic on white: five columns
+{{-- 9. GALLERY, as on goswisstours.com: centred heading on #fcfbf8, then a full-width photo mosaic on the same #fcfbf8 (one colour for the whole section): five columns
      (257 / 257 / 290 / 257 / 257 at 1440px, 20px gaps): St. Moritz | Lucerne over Lake Geneva | tall Matterhorn | Jungfrau over Bern | Wengen,
      250px tiles (520px tall middle), captions over a navy fade. Two columns on phones and tablets. --}}
 <section class="bg-[#fcfbf8] px-4 pb-5 pt-14 text-center lg:pt-[90px]" aria-labelledby="places-title">
@@ -199,7 +199,7 @@
         ['justify-center', [$tile('place-wengen', 'Wengen', 'h-56 lg:h-[250px]')]],
     ];
 @endphp
-<div class="bg-white px-3 pb-14 pt-8 lg:px-5 lg:pb-[90px] lg:pt-[42px]">
+<div class="bg-[#fcfbf8] px-3 pb-14 pt-8 lg:px-5 lg:pb-[90px] lg:pt-[42px]">
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1.127fr_1fr_1fr] lg:gap-5">
         @foreach($galleryCols as [$colClass, $tiles])
             <div class="flex flex-col gap-3 lg:gap-5 {{ $colClass }}">
