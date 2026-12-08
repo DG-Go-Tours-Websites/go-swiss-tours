@@ -89,8 +89,30 @@ class SourcePagesTest extends TestCase
             'overnights' => [['place' => 'Zurich', 'nights' => 5]], 'inclusions' => ['Daily Breakfast'], 'highlights' => ['Walk the old town.']]);
 
         $this->get($pkg->url())->assertOk()->assertSee('Icons of Switzerland (6 Days)')->assertSee('Day 1')->assertSee('HISTORIC ZURICH')
-            ->assertSee('Zurich – 5 Nights')->assertSee('Daily Breakfast')->assertSee('Walk the old town.')->assertSee('Enquire Now');
+            ->assertSee('5 nights in Zurich')->assertSee('Daily Breakfast')->assertSee('Walk the old town.')->assertSee('Enquire Now');
         $this->get('/packages')->assertOk()->assertSee('Icons of Switzerland');
+    }
+
+    public function test_package_tabs_show_highlights_per_day_grouped_includes_and_the_map(): void
+    {
+        $this->seedContent();
+        $map = \App\Models\Media::create(['path' => 'media/route-map-test', 'original_name' => 'test', 'alt' => 'Route map', 'width' => 1000, 'height' => 1300, 'widths' => [480]]);
+        $pkg = Package::create(['tour_type_id' => TourType::first()->id, 'region' => 'switzerland', 'title' => 'Lakes Test Tour', 'slug' => 'lakes-test-tour', 'nights' => 2,
+            'is_published' => true, 'tagline' => 'Lakes, peaks and charm', 'itinerary' => [['title' => 'ZURICH', 'body' => 'Old town.']],
+            'day_highlights' => [['title' => 'DAY 1 – ARRIVAL IN ZURICH', 'items' => ['Explore Zurich Old Town'], 'images' => []]],
+            'accommodations' => ['2 nights hotel accommodation in Zurich'], 'accommodation_note' => 'Upgrades on request.',
+            'inclusion_groups' => [['heading' => 'Chauffeur-Driven', 'items' => ['Private driver']]], 'inclusions' => ['Private driver'], 'map_image' => $map->path]);
+
+        $this->get($pkg->url())->assertOk()->assertSee('Lakes, peaks and charm')->assertSee('DAY 1 – ARRIVAL IN ZURICH')->assertSee('Explore Zurich Old Town')
+            ->assertSee('2 nights hotel accommodation in Zurich')->assertSee('Upgrades on request.')->assertSee('Chauffeur-Driven:')->assertSee('id="panel-map"', false);
+
+        $pkg->update(['map_image' => null]);
+        $this->get($pkg->url())->assertOk()->assertDontSee('id="panel-map"', false)->assertDontSee('pkg-route-pin', false);
+
+        // rail packages: subtitle + route (pin icons, arrows) under Package Itinerary instead of the description
+        $pkg->update(['route_title' => 'A Panoramic Rail Journey', 'route' => ['Lucerne', 'St. Moritz', 'Zermatt']]);
+        $this->get($pkg->url())->assertOk()->assertSee('A Panoramic Rail Journey')->assertSee('pkg-route-pin', false)
+            ->assertSeeInOrder(['Lucerne', 'pkg-route-arrow', 'St. Moritz', 'pkg-route-arrow', 'Zermatt'], false);
     }
 
     public function test_sanitiser_keeps_site_hosted_images_only(): void

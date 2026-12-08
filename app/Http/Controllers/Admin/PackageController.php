@@ -122,6 +122,50 @@ class PackageController extends AdminController
         return back()->with('status', 'Order saved.');
     }
 
+    /** Package Includes as editable text: group headings end in a colon, one item per line. */
+    public static function groupsText(Package $package): string
+    {
+        if (! $package->inclusion_groups) {
+            return implode(PHP_EOL, $package->inclusions ?? []);
+        }
+
+        return collect($package->inclusion_groups)->map(fn ($g) => implode(PHP_EOL, array_merge($g['heading'] !== '' ? [rtrim($g['heading'], ':').':'] : [], $g['items'])))->implode(PHP_EOL.PHP_EOL);
+    }
+
+    /** Text -> [['heading' => .., 'items' => [..]]]: a line ending in a colon starts a group. */
+    public static function parseGroups(?string $text): array
+    {
+        $groups = [];
+        foreach (array_filter(array_map('trim', preg_split('/\R/', (string) $text))) as $line) {
+            if (str_ends_with($line, ':') && mb_strlen($line) <= 80) {
+                $groups[] = ['heading' => rtrim($line, ': '), 'items' => []];
+            } else {
+                $groups || $groups[] = ['heading' => '', 'items' => []];
+                $groups[array_key_last($groups)]['items'][] = $line;
+            }
+        }
+
+        return array_values(array_filter($groups, fn ($g) => $g['items']));
+    }
+
+    /** Tour Highlights per day as editable text: blocks separated by an empty line, first line = day title. */
+    public static function daysText(Package $package): string
+    {
+        return collect($package->day_highlights ?? [])->map(fn ($d) => implode(PHP_EOL, array_merge([$d['title'] ?: 'Tour Highlights'], $d['items'] ?? [])))->implode(PHP_EOL.PHP_EOL);
+    }
+
+    /** Text -> day highlights; each day keeps its photos while its title is unchanged. */
+    public static function parseDays(?string $text, array $old): array
+    {
+        $photos = collect($old)->mapWithKeys(fn ($d) => [$d['title'] => $d['images'] ?? []]);
+
+        return collect(preg_split('/\R\s*\R/', trim((string) $text)))
+            ->map(fn ($block) => array_values(array_filter(array_map('trim', preg_split('/\R/', $block)))))
+            ->filter()
+            ->map(fn ($l) => ['title' => $l[0], 'items' => array_slice($l, 1), 'images' => $photos[$l[0]] ?? []])
+            ->values()->all();
+    }
+
     private function formData(Package $package): array
     {
         return [
@@ -162,7 +206,14 @@ class PackageController extends AdminController
             'highlights.*.title' => ['nullable', 'string', 'max:150'],
             'highlights.*.text' => ['nullable', 'string', 'max:500'],
             'highlights.*.image' => ['nullable', 'string', 'max:255', 'exists:media,path'],
-            'inclusions' => ['nullable', 'string', 'max:5000'],
+            'inclusions' => ['nullable', 'string', 'max:8000'],
+            'tagline' => ['nullable', 'string', 'max:500'],
+            'accommodations' => ['nullable', 'string', 'max:5000'],
+            'accommodation_note' => ['nullable', 'string', 'max:1000'],
+            'day_highlights' => ['nullable', 'string', 'max:20000'],
+            'map_image' => ['nullable', 'string', 'max:255', 'exists:media,path'],
+            'route_title' => ['nullable', 'string', 'max:1000'],
+            'route' => ['nullable', 'string', 'max:2000'],
             'exclusions' => ['nullable', 'string', 'max:5000'],
             'sort' => ['nullable', 'integer', 'min:0'],
             'seo_title' => ['nullable', 'string', 'max:70'],
@@ -193,7 +244,15 @@ class PackageController extends AdminController
             'description' => $this->clean($data['description'] ?? null),
             'highlights' => collect($data['highlights'] ?? [])->filter(fn ($h) => filled($h['title'] ?? null))
                 ->map(fn ($h) => ['title' => trim($h['title']), 'text' => trim((string) ($h['text'] ?? '')), 'image' => ($h['image'] ?? null) ?: null])->values()->all(),
-            'inclusions' => $this->lines($data['inclusions'] ?? ''),
+            'inclusions' => collect($groups = self::parseGroups($data['inclusions'] ?? ''))->pluck('items')->flatten()->all(),
+            'inclusion_groups' => collect($groups)->contains(fn ($g) => $g['heading'] !== '') ? $groups : null,
+            'tagline' => $data['tagline'] ?? null,
+            'accommodations' => $this->lines($data['accommodations'] ?? '') ?: null,
+            'accommodation_note' => $data['accommodation_note'] ?? null,
+            'day_highlights' => self::parseDays($data['day_highlights'] ?? '', $package->day_highlights ?? []) ?: null,
+            'map_image' => ($data['map_image'] ?? null) ?: null,
+            'route_title' => $data['route_title'] ?? null,
+            'route' => $this->lines($data['route'] ?? '') ?: null,
             'exclusions' => $this->lines($data['exclusions'] ?? ''),
             // day photos (copied from goswisstours.com) are not edited in the form: keep them when the day keeps its title
             'itinerary' => collect($data['itinerary'] ?? [])->filter(fn ($d) => filled($d['title'] ?? null))

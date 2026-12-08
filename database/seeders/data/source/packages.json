@@ -145,7 +145,9 @@
     "price_was": 3887,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/08/Featured-Image-10.webp",
     "rating": 4.9,
-    "review_count": 89
+    "review_count": 89,
+    "booked_month": 189,
+    "home_reviews": 89
   },
   {
     "source_id": 10126,
@@ -278,7 +280,9 @@
     "price_was": 4665,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/08/Featured-Image-9.webp",
     "rating": 4.8,
-    "review_count": 127
+    "review_count": 127,
+    "booked_month": 117,
+    "home_reviews": 127
   },
   {
     "source_id": 10064,
@@ -498,7 +502,9 @@
     "price_was": 4443,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/08/Featured-Image-8.webp",
     "rating": 4.8,
-    "review_count": 149
+    "review_count": 149,
+    "booked_month": 138,
+    "home_reviews": 149
   },
   {
     "source_id": 10031,
@@ -658,7 +664,9 @@
     "price_was": 5432,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/08/Featured-Image-6.webp",
     "rating": 4.9,
-    "review_count": 87
+    "review_count": 87,
+    "booked_month": 122,
+    "home_reviews": 87
   },
   {
     "source_id": 9990,
@@ -763,7 +771,9 @@
     "price_was": 2556,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/08/Featured-Image-5.webp",
     "rating": 4.9,
-    "review_count": 104
+    "review_count": 104,
+    "booked_month": 134,
+    "home_reviews": 104
   },
   {
     "source_id": 9945,
@@ -972,7 +982,9 @@
     "price_was": 11554,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/08/Featured-Image-3.webp",
     "rating": 4.7,
-    "review_count": 151
+    "review_count": 151,
+    "booked_month": 165,
+    "home_reviews": 151
   },
   {
     "source_id": 9881,
@@ -1135,7 +1147,9 @@
     "price_was": 5667,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/08/Featured-Image-2.webp",
     "rating": 4.7,
-    "review_count": 128
+    "review_count": 128,
+    "booked_month": 165,
+    "home_reviews": 128
   },
   {
     "source_id": 9841,
@@ -1297,7 +1311,9 @@
     "price_was": 5124,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/08/Featured-Image-1.webp",
     "rating": 4.9,
-    "review_count": 99
+    "review_count": 99,
+    "booked_month": 165,
+    "home_reviews": 99
   },
   {
     "source_id": 9800,
@@ -1441,7 +1457,9 @@
     "price_was": 4266,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/08/untitled-design-2026-08-17t164415714-6a82c9e56e15b.webp",
     "rating": 4.7,
-    "review_count": 107
+    "review_count": 107,
+    "booked_month": 89,
+    "home_reviews": 107
   },
   {
     "source_id": 9774,
@@ -1593,7 +1611,9 @@
     "price_was": 5748,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/08/Featured-Image.webp",
     "rating": null,
-    "review_count": 95
+    "review_count": 95,
+    "booked_month": 79,
+    "home_reviews": 95
   },
   {
     "source_id": 7457,
@@ -2436,7 +2456,9 @@
     "price_was": 4280,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-26.webp",
     "rating": null,
-    "review_count": 161
+    "review_count": 161,
+    "booked_month": 155,
+    "home_reviews": 161
   },
   {
     "source_id": 7428,
@@ -2580,7 +2602,9 @@
     "price_was": 4311,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-25.webp",
     "rating": null,
-    "review_count": 151
+    "review_count": 151,
+    "booked_month": 139,
+    "home_reviews": 151
   },
   {
     "source_id": 7427,
@@ -2718,7 +2742,9 @@
     "price_was": 4905,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-24.webp",
     "rating": null,
-    "review_count": 157
+    "review_count": 157,
+    "booked_month": 150,
+    "home_reviews": 157
   },
   {
     "source_id": 7426,
@@ -2856,7 +2882,9 @@
     "price_was": 4275,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-23.webp",
     "rating": null,
-    "review_count": 147
+    "review_count": 147,
+    "booked_month": 148,
+    "home_reviews": 147
   },
   {
     "source_id": 7425,
@@ -3004,7 +3032,9 @@
     "price_was": 5518,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-22.webp",
     "rating": null,
-    "review_count": 151
+    "review_count": 151,
+    "booked_month": 137,
+    "home_reviews": 151
   },
   {
     "source_id": 7423,
@@ -3115,7 +3145,9 @@
     "price_was": 4270,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-21.webp",
     "rating": null,
-    "review_count": 137
+    "review_count": 137,
+    "booked_month": 128,
+    "home_reviews": 137
   },
   {
     "source_id": 7422,
@@ -3229,7 +3261,9 @@
     "modified": "2026-11-02T11:39:11",
     "price_from": null,
     "price_was": null,
-    "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-20.webp"
+    "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-20.webp",
+    "booked_month": 114,
+    "home_reviews": 106
   },
   {
     "source_id": 7421,
@@ -3351,7 +3385,9 @@
     "price_was": 4558,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-19.webp",
     "rating": null,
-    "review_count": 134
+    "review_count": 134,
+    "booked_month": 128,
+    "home_reviews": 134
   },
   {
     "source_id": 7420,
@@ -3491,7 +3527,9 @@
     "price_was": 5096,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-18.webp",
     "rating": null,
-    "review_count": 95
+    "review_count": 95,
+    "booked_month": 131,
+    "home_reviews": 95
   },
   {
     "source_id": 7419,
@@ -3660,7 +3698,9 @@
     "price_was": 5542,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-15.webp",
     "rating": null,
-    "review_count": 136
+    "review_count": 136,
+    "booked_month": 142,
+    "home_reviews": 136
   },
   {
     "source_id": 7410,
@@ -4926,7 +4966,9 @@
     "price_was": 2549,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-5.webp",
     "rating": null,
-    "review_count": 125
+    "review_count": 125,
+    "booked_month": 104,
+    "home_reviews": 125
   },
   {
     "source_id": 7385,
@@ -5067,7 +5109,9 @@
     "price_was": 2924,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-4.webp",
     "rating": null,
-    "review_count": 114
+    "review_count": 114,
+    "booked_month": 110,
+    "home_reviews": 114
   },
   {
     "source_id": 7384,
@@ -5195,7 +5239,9 @@
     "price_was": 3050,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-3.webp",
     "rating": null,
-    "review_count": 102
+    "review_count": 102,
+    "booked_month": 91,
+    "home_reviews": 102
   },
   {
     "source_id": 7377,
@@ -5358,7 +5404,9 @@
     "price_was": 3105,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-2.webp",
     "rating": null,
-    "review_count": 87
+    "review_count": 87,
+    "booked_month": 53,
+    "home_reviews": 87
   },
   {
     "source_id": 7376,
@@ -5525,7 +5573,9 @@
     "price_was": 3480,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image-1.webp",
     "rating": null,
-    "review_count": 62
+    "review_count": 62,
+    "booked_month": 68,
+    "home_reviews": 62
   },
   {
     "source_id": 7375,
@@ -5650,6 +5700,8 @@
     "price_was": 2099,
     "cover": "https://goswisstours.com/wp-content/uploads/2026/03/hero-image.webp",
     "rating": null,
-    "review_count": 84
+    "review_count": 84,
+    "booked_month": 52,
+    "home_reviews": 84
   }
 ]

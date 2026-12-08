@@ -15,6 +15,13 @@ class Media extends Model
 
     private static ?array $byPath = null;
 
+    protected static function booted(): void
+    {
+        // the forPath()/byStem() lookup is memoised per process: forget it when a photo is added, changed or removed
+        static::saved(fn () => self::$byPath = null);
+        static::deleted(fn () => self::$byPath = null);
+    }
+
     /** Look up by stem path; one query per request. */
     public static function forPath(?string $path): ?self
     {

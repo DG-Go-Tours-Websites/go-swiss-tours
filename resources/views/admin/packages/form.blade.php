@@ -77,10 +77,19 @@
 
     <section class="bg-white rounded-xl shadow p-5 space-y-4">
         <h2 class="text-xl">Content</h2>
+        <x-admin.field name="tagline" label="Tagline (under the title in the package page hero)" :value="$package->tagline" maxlength="500" help="Blank shows the overnight places."/>
         <x-admin.rich name="description" label="Full description" :value="$package->description"/>
         <div class="grid gap-4 sm:grid-cols-2">
-            <x-admin.field name="inclusions" label="Included (one per line)" type="textarea" :rows="5" :value="implode(PHP_EOL, $package->inclusions ?? [])"/>
-            <x-admin.field name="exclusions" label="Not included (one per line)" type="textarea" :rows="5" :value="implode(PHP_EOL, $package->exclusions ?? [])"/>
+            <x-admin.field name="inclusions" label="Package Includes tab (one per line)" type="textarea" :rows="8" :value="\App\Http\Controllers\Admin\PackageController::groupsText($package)" help="A line ending in a colon starts a group, e.g. Accommodation:"/>
+            <x-admin.field name="exclusions" label="Not included (one per line)" type="textarea" :rows="8" :value="implode(PHP_EOL, $package->exclusions ?? [])"/>
+            <x-admin.field name="accommodations" label="Overnights tab: accommodations (one per line)" type="textarea" :rows="5" :value="implode(PHP_EOL, $package->accommodations ?? [])" help="Blank lists the overnight places."/>
+            <x-admin.field name="accommodation_note" label="Overnights tab: note under the list" type="textarea" :rows="5" :value="$package->accommodation_note" maxlength="1000"/>
+        </div>
+        <x-admin.field name="day_highlights" label="Tour Highlights tab, per day" type="textarea" :rows="10" :value="\App\Http\Controllers\Admin\PackageController::daysText($package)" help="One block per day, blocks separated by an empty line: the first line is the day title (e.g. DAY 1 – ARRIVAL IN ZURICH), the next lines are its points. The two photos copied from goswisstours.com stay with a day while its title is unchanged. Blank uses the Highlights cards below."/>
+        <x-admin.field name="map_image" label="Map tab: route map (from the Media library; blank hides the tab)" type="select" :options="['' => 'No map'] + collect($mediaOptions)->pluck('alt', 'path')->all()" :value="$package->map_image"/>
+        <div class="grid gap-4 sm:grid-cols-2">
+            <x-admin.field name="route_title" label="Route: subtitle under Package Itinerary" type="textarea" :rows="4" :value="$package->route_title" maxlength="1000" help="Shown with the route instead of the description (rail packages, as on goswisstours.com)."/>
+            <x-admin.field name="route" label="Route: places (one per line)" type="textarea" :rows="4" :value="implode(PHP_EOL, $package->route ?? [])" help="Shown with pin icons and arrows under Package Itinerary. Blank shows the description."/>
         </div>
     </section>
 

@@ -17,6 +17,7 @@ class Package extends Model
 
     protected $casts = [
         'highlights' => 'array', 'itinerary' => 'array', 'inclusions' => 'array', 'exclusions' => 'array', 'overnights' => 'array',
+        'day_highlights' => 'array', 'accommodations' => 'array', 'inclusion_groups' => 'array', 'route' => 'array',
         'is_published' => 'boolean', 'is_featured' => 'boolean', 'is_sample' => 'boolean', 'noindex' => 'boolean',
         'price_from' => 'decimal:2',
         'price_was' => 'decimal:2',

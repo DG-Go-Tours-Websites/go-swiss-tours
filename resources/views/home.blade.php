@@ -41,7 +41,7 @@
     <x-video-bg src="hero.mp4" class="absolute inset-0 -z-[15] h-full w-full object-cover"/>
     <div class="absolute inset-0 -z-10 bg-gradient-to-b from-brand-navy/70 via-brand-navy/15 to-brand-navy/35" aria-hidden="true"></div>
     <div class="container-x flex flex-1 flex-col items-center justify-center max-w-6xl">
-        <ul class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 font-[family-name:var(--font-nav)] text-[0.62rem] uppercase leading-[1.5] tracking-wide sm:text-[0.875rem]">
+        <ul class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 font-[family-name:var(--font-nav)] text-[0.62rem] font-medium uppercase leading-[1.5] tracking-wide sm:text-[0.875rem]">
             <li class="inline-flex items-center gap-1.5"><x-icon name="pin" class="size-3.5"/>120 Switzerland Locations</li>
             <li class="inline-flex items-center gap-1.5"><x-icon name="car" class="size-3.5"/>89 Personalized Tours</li>
             <li class="inline-flex items-center gap-1.5"><x-icon name="user" class="size-3.5"/>15 Professional Guides</li>

@@ -61,6 +61,31 @@ class AdminAccessTest extends TestCase
         $this->assertSame(1, AdminUser::count());
     }
 
+    public function test_admin_edits_package_tabs_as_text(): void
+    {
+        $this->seedContent();
+        $admin = AdminUser::create(['name' => 'A', 'email' => 'a@example.com', 'password' => 'correct-horse-battery']);
+        $p = \App\Models\Package::whereNotNull('day_highlights')->first() ?? \App\Models\Package::first();
+        $p->update(['day_highlights' => [['title' => 'DAY 1 – ZURICH', 'items' => ['Old town'], 'images' => ['media/keep-me']]]]);
+
+        $this->actingAs($admin, 'admin')->get(route('admin.packages.edit', $p))->assertOk()->assertSee('Tour Highlights tab, per day');
+        $this->actingAs($admin, 'admin')->put(route('admin.packages.update', $p), [
+            'title' => $p->title, 'slug' => $p->slug, 'tour_type_id' => $p->tour_type_id, 'destination_id' => $p->destination_id, 'nights' => $p->nights, 'currency' => 'USD',
+            'tagline' => 'A new tagline', 'inclusions' => "Chauffeur-Driven:\nPrivate driver\n\nAccommodation:\n8 nights",
+            'day_highlights' => "DAY 1 – ZURICH\nOld town\nLake walk\n\nDAY 2 – LUCERNE\nChapel Bridge",
+            'accommodations' => "2 nights in Zurich\n1 night in Lucerne", 'accommodation_note' => 'Upgrades on request.',
+        ])->assertRedirect()->assertSessionHasNoErrors()->assertSessionHas('status');
+
+        $p->refresh();
+        $this->assertSame('A new tagline', $p->tagline);
+        $this->assertSame([['heading' => 'Chauffeur-Driven', 'items' => ['Private driver']], ['heading' => 'Accommodation', 'items' => ['8 nights']]], $p->inclusion_groups);
+        $this->assertSame(['Private driver', '8 nights'], $p->inclusions);
+        $this->assertSame(['Old town', 'Lake walk'], $p->day_highlights[0]['items']);
+        $this->assertSame(['media/keep-me'], $p->day_highlights[0]['images']);
+        $this->assertSame('DAY 2 – LUCERNE', $p->day_highlights[1]['title']);
+        $this->assertSame(['2 nights in Zurich', '1 night in Lucerne'], $p->accommodations);
+    }
+
     public function test_admin_can_view_and_update_an_enquiry(): void
     {
         $this->seedContent();

@@ -190,10 +190,21 @@ class SourceImport extends Command
         $styleIds = TravelStyle::pluck('id', 'slug');
         $styleMembers = $this->styleMembers($swiss['styles']);
         $created = 0;
+        $tabs = File::exists(base_path(self::DATA.'package-tabs.json')) ? $this->json('package-tabs.json') : [];
 
         foreach ($this->json('packages.json') as $i => $p) {
             $existing = Package::withTrashed()->where('slug', $p['slug'])->first();
+            $tab = $this->packageTabs($tabs[$p['slug']] ?? null, $p['title']);
             if ($existing && ! $this->option('refresh')) {
+                // tab data added later (tagline, Tour Highlights per day, Overnights, grouped includes, map): fill what is still empty
+                $existing->update(array_filter($tab, fn ($v, $k) => $v !== null && $v !== [] && blank($existing->{$k}), ARRAY_FILTER_USE_BOTH));
+                // fill in card figures added to the data later (People Booked This Month, Customer Reviews); admin values are kept
+                $fill = array_filter([
+                    'booked_month' => $existing->booked_month === null ? ($p['booked_month'] ?? null) : null,
+                    'review_count' => $existing->review_count === null && ! ($p['rating'] ?? null) ? ($p['home_reviews'] ?? null) : null,
+                ], fn ($v) => $v !== null);
+                $fill && $existing->update($fill);
+
                 continue;
             }
             $typeSlug = collect(['self-drive', 'chauffeur-driven', 'coach-tours', 'rail-tours'])->first(fn ($t) => in_array($t, $p['tour_type'], true)) ?? 'coach-tours';
@@ -222,6 +233,7 @@ class SourceImport extends Command
                 'highlights' => $p['highlights'], 'itinerary' => $itinerary, 'overnights' => $p['overnights'],
                 'inclusions' => $p['includes'], 'exclusions' => [],
                 'is_published' => true, 'is_sample' => false, 'is_featured' => false, 'sort' => 100 + $i,
+                ...$tab,
                 'seo_title' => preg_replace('/\s*\(\d+ Days?\)\s*$/i', '', $p['title']).' | Go Swiss Tours',
                 'meta_description' => Str::limit($paras[0] ?? $p['title'], 155), 'source_url' => $p['url'],
             ];
@@ -267,6 +279,27 @@ class SourceImport extends Command
         }
 
         return $out;
+    }
+
+    /** package-tabs.json entry (scripts/source-import/extract-package-tabs.mjs) -> package columns; photos are downloaded once. */
+    private function packageTabs(?array $t, string $title): array
+    {
+        if (! $t) {
+            return [];
+        }
+        $days = array_map(fn ($d) => ['title' => $d['title'], 'items' => $d['items'],
+            'images' => array_values(array_filter(array_map(fn ($u) => $this->image($this->ref($u), "{$title}, ".mb_strtolower($d['title'] ?: 'tour highlights')), array_slice($d['images'], 0, 2))))], $t['highlights'] ?? []);
+
+        return [
+            'tagline' => ($t['tagline'] ?? '') ?: null,
+            'day_highlights' => $days ?: null,
+            'accommodations' => ($t['accommodations'] ?? []) ?: null,
+            'accommodation_note' => ($t['accommodation_note'] ?? '') ?: null,
+            'inclusion_groups' => ($t['includes'] ?? []) ?: null,
+            'map_image' => empty($t['map']) ? null : $this->image($this->ref($t['map']), "Route map: {$title}"),
+            'route_title' => (($t['route'] ?? []) && ($t['route_title'] ?? '')) ? $t['route_title'] : null,
+            'route' => ($t['route'] ?? []) ?: null,
+        ];
     }
 
     /** Full upload URL -> "src:" reference. */
