@@ -3,8 +3,8 @@
      (duration / price / people going with the source's line icons and dashed dividers), "Package Itinerary" + description,
      five tabs: Itinerary Details (timeline, one photo per day), Tour Highlights (per-day accordion: ticked points + two photos),
      Overnights ("Accommodations" lines + note), Package Includes (groups with a heading) and Map (route map image; tab hidden
-     when the package has none), "Enquire Now" form on navy, the shared lower sections, and a "Consult with our Travel
-     Specialists" bar fixed to the bottom of the screen on desktop. Tab data: Admin > Packages (copied by `source:import`). --}}
+     when the package has none), "Enquire Now" form on navy, the shared lower sections (the "Consult with our Travel
+     Specialists" bar is `partials/sticky-cta`, on every page). Tab data: Admin > Packages (copied by `source:import`). --}}
 @extends('layouts.app')
 @section('light_header', '1')
 
@@ -222,15 +222,5 @@
 @endphp
 @include('partials.gst.site-bottom', ['reviewsLight' => true, 'posts' => \App\Models\Post::featuredArticles(3, $articleCategory)])
 
-{{-- "Consult with our Travel Specialists" bar, fixed to the bottom of the screen on desktop once the hero is scrolled past (as on the source) --}}
-<div x-data="{ on: false }" @scroll.window.throttle.100ms="on = window.scrollY > 600" x-show="on" x-cloak x-transition.opacity
-     class="fixed inset-x-0 bottom-0 z-40 hidden bg-[#f5f5f5] shadow-[0_-2px_8px_rgb(0_0_0/.08)] lg:block">
-    <div class="container-x flex h-[70px] max-w-[calc(1290px+3rem)] items-center justify-between gap-6">
-        <p class="font-display text-[1.375rem] leading-none tracking-[1.32px] text-brand-navy">Consult with our Travel Specialists at
-            @if(! empty($site['phone']))<a href="tel:{{ preg_replace('/[^+\d]/', '', $site['phone']) }}" class="whitespace-nowrap font-semibold hover:text-brand-red">{{ $site['phone_display'] ?: $site['phone'] }}</a>@endif</p>
-        <button type="button" class="btn btn-primary shrink-0 !px-[30px] !py-4 uppercase !tracking-[2.16px]" data-title="Get a quote: {{ $package->title }}"
-                @click="$store.modal.show({form:'package_quote', packageId: {{ $package->id }}, ...$el.dataset})">Request a Quote <x-icon name="arrow-right" class="ml-2 size-5"/></button>
-    </div>
-</div>
 @endsection
 @section('flush_footer', '1')

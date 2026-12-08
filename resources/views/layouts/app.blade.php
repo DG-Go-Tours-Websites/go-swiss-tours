@@ -72,6 +72,7 @@
 
 @include('partials.footer')
 @include('partials.mobile-cta')
+@include('partials.sticky-cta')
 @include('partials.modal')
 
 @stack('scripts')
