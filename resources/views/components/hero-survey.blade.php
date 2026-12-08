@@ -1,13 +1,14 @@
-{{-- Home hero survey, styled like goswisstours.com: white card with a thick red border, centred question, bordered tiles
-     (flag images when the option icon is an image path). Same Alpine logic (heroQuiz) and the same <x-enquiry-form> as
-     <x-hero-quiz>, so every answer still posts to POST /enquiry. --}}
-@props(['large' => false])
-{{-- $large (tour type pages, as the source shows there): 30px / 40px padding, 582px tile row 20px under the question with 10px gaps, 138x122 tiles, 50px icons --}}
-@php $steps = \App\Models\QuizStep::forQuiz(); $first = $steps[0] ?? null; @endphp
-<section id="quote" aria-labelledby="quiz-title" class="scroll-mt-28 border-b-4 border-brand-navy bg-white text-brand-navy shadow-2xl"
+{{-- Hero survey, as on goswisstours.com (`.main-quiz`, measured 2026-12-08): white card with 10px #183448 rules top and bottom, 20px / 40px
+     padding, the question in Inter 20px medium #333, then 138x122 tiles (1px rgba(0,0,0,.2) border, red on hover, 10px / 5px / 20px padding,
+     50px icon 8px above a 16px system-font label) centred in a 600px row with 5px gaps, 22px under the question. The icons are our thin line SVGs in navy #222b52
+     (image icons when the option icon is a path). $quiz picks the survey set (Admin > Hero quiz: 'main', or 'rail' on the Rail Tours page).
+     Same Alpine logic (heroQuiz) and the same <x-enquiry-form> as <x-hero-quiz>, so every answer still posts to POST /enquiry. --}}
+@props(['large' => false, 'quiz' => 'main'])
+@php $steps = \App\Models\QuizStep::forQuiz($quiz); $first = $steps[0] ?? null; @endphp
+<section id="quote" aria-labelledby="quiz-title" class="scroll-mt-28 border-y-[6px] border-[#183448] bg-white text-[#333] sm:border-y-[10px]"
          x-data="heroQuiz(@js($steps))" x-ref="card">
     <h2 id="quiz-title" class="sr-only">Find your Switzerland vacation: quick survey</h2>
-    <div @class(['px-4 py-4', 'sm:px-8 sm:py-5' => ! $large, 'sm:px-10 sm:pb-[30px] sm:pt-[30px] [&_.tile]:sm:min-h-[122px] [&_.tile_svg]:sm:!size-[50px] [&_.tiles]:sm:mt-5 [&_.tiles]:sm:max-w-[582px] [&_.tiles]:sm:gap-2.5' => $large])>
+    <div class="px-4 py-4 sm:px-10 sm:py-5 [&_.tile_svg]:!size-9 sm:[&_.tile_svg]:!size-[50px]">
         <noscript>
             <p class="text-center text-sm font-bold">Tell us about your trip and we will send a quote.</p>
             <div class="mt-3"><x-enquiry-form form-id="hero-plain" form-name="hero_quiz" :extras="true" :in-noscript="true"/></div>
@@ -18,10 +19,10 @@
             <div x-show="!ready" x-ref="ssr" inert aria-hidden="true">
                 <p class="text-center font-[family-name:var(--font-nav)] text-[1.05rem] font-medium leading-[1.5] sm:text-[1.25rem]">{{ $first['question'] }}</p>
                 @if($first['type'] === 'tiles')
-                    <div class="tiles mx-auto mt-3 grid max-w-md gap-2 sm:gap-2.5 grid-cols-[repeat(var(--cols),minmax(0,1fr))] {{ count($first['options']) === 4 ? 'max-sm:!grid-cols-2' : '' }}" style="--cols: {{ min(4, count($first['options'])) }}">
+                    <div class="tiles mx-auto mt-2.5 flex max-w-[600px] flex-wrap justify-center gap-2 sm:mt-[22px] sm:gap-[5px]">
                         @foreach($first['options'] as $o)
-                            <span class="tile flex min-h-[4.75rem] flex-col items-center justify-center gap-1.5 sm:min-h-24 sm:gap-2 border border-gray-300 bg-white p-2 text-center text-sm leading-none sm:text-[1rem]">
-                                @if($o['img'])<img src="{{ $o['img'] }}" alt="" width="36" height="36" class="size-9">@elseif($o['svg'])<span class="text-brand-blue">{!! $o['svg'] !!}</span>@else<span class="text-3xl">{{ $o['icon'] }}</span>@endif
+                            <span class="tile flex w-[calc(50%-4px)] min-h-[4.75rem] flex-col items-center justify-center gap-1.5 border bg-white px-[5px] pb-3 pt-2 text-center [font-family:-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,sans-serif] text-sm leading-none text-[#333] sm:min-h-[122px] sm:w-[138px] sm:gap-2 sm:pb-5 sm:pt-2.5 sm:text-[1rem] border-black/20">
+                                @if($o['img'])<img src="{{ $o['img'] }}" alt="" width="50" height="50" class="size-9 object-contain sm:size-[50px]">@elseif($o['svg'])<span class="text-brand-navy">{!! $o['svg'] !!}</span>@else<span class="text-3xl">{{ $o['icon'] }}</span>@endif
                                 {{ $o['label'] }}
                             </span>
                         @endforeach
@@ -35,19 +36,19 @@
                 <fieldset :class="touched && 'animate-fade-up'" :key="i">
                     <legend class="w-full text-center font-[family-name:var(--font-nav)] text-[1.05rem] font-medium leading-[1.5] sm:text-[1.25rem]" x-text="step.question"></legend>
                     <p class="mt-0.5 text-center text-[0.65rem] font-bold uppercase tracking-[0.16em] text-ink-soft" x-show="i > 0" x-text="'Question ' + (i + 1) + ' of ' + total"></p>
-                    <div x-show="step.type === 'tiles'" class="tiles mx-auto mt-3 grid max-w-md gap-2 sm:gap-2.5 grid-cols-[repeat(var(--cols),minmax(0,1fr))]" :class="step.options.length === 4 && 'max-sm:!grid-cols-2'" :style="{ '--cols': Math.min(4, step.options.length) }">
+                    <div x-show="step.type === 'tiles'" class="tiles mx-auto mt-2.5 flex max-w-[600px] flex-wrap justify-center gap-2 sm:mt-[22px] sm:gap-[5px]">
                         <template x-for="(o, idx) in step.options" :key="o.label">
                             <button type="button" @click="pick(o.label)" :data-autofocus="idx === 0 ? '' : null"
-                                    class="tile flex min-h-[4.75rem] flex-col items-center justify-center gap-1.5 sm:min-h-24 sm:gap-2 border bg-white p-2 text-center text-sm leading-none sm:text-[1rem] transition hover:border-brand-blue hover:shadow-md"
-                                    :class="answers[step.key] === o.label ? 'border-brand-blue ring-2 ring-brand-blue/30' : 'border-gray-300'" :aria-pressed="answers[step.key] === o.label">
-                                <img x-show="o.img" :src="o.img" alt="" width="36" height="36" class="size-9">
-                                <span x-show="!o.img && o.svg" class="text-brand-blue" x-html="o.svg" aria-hidden="true"></span>
+                                    class="tile flex w-[calc(50%-4px)] min-h-[4.75rem] flex-col items-center justify-center gap-1.5 border bg-white px-[5px] pb-3 pt-2 text-center [font-family:-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,sans-serif] text-sm leading-none text-[#333] sm:min-h-[122px] sm:w-[138px] sm:gap-2 sm:pb-5 sm:pt-2.5 sm:text-[1rem] cursor-pointer transition-colors hover:border-brand-red"
+                                    :class="answers[step.key] === o.label ? 'border-brand-red' : 'border-black/20'" :aria-pressed="answers[step.key] === o.label">
+                                <img x-show="o.img" :src="o.img" alt="" width="50" height="50" class="size-9 object-contain sm:size-[50px]">
+                                <span x-show="!o.img && o.svg" class="text-brand-navy" x-html="o.svg" aria-hidden="true"></span>
                                 <span x-show="!o.img && !o.svg" class="text-3xl" x-text="o.icon" aria-hidden="true"></span>
                                 <span x-text="o.label"></span>
                             </button>
                         </template>
                     </div>
-                    <div x-show="step.type === 'dropdown'" class="mx-auto mt-3 max-w-md">
+                    <div x-show="step.type === 'dropdown'" class="mx-auto mt-2.5 max-w-[600px]">
                         <label class="sr-only" :for="'q-' + step.key" x-text="step.question"></label>
                         <select :id="'q-' + step.key" class="field-input" x-model="answers[step.key]" @change="$nextTick(() => next())" data-autofocus>
                             <option value="">Select...</option>

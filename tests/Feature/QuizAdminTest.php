@@ -49,4 +49,29 @@ class QuizAdminTest extends TestCase
         $labels = collect(QuizStep::forQuiz())->firstWhere('key', 'time_of_year')['options'];
         $this->assertNotContains($opts[0]->label, array_column($labels, 'label'));
     }
+
+    public function test_rail_tours_page_shows_its_own_survey_and_other_pages_the_main_one(): void
+    {
+        $this->seedContent();
+        $this->assertSame('Which season would you like to book your Rail Travel?', QuizStep::forQuiz('rail')[0]['question']);
+        $this->assertSame(['time_of_year', 'nights', 'budget', 'likelihood'], array_column(QuizStep::forQuiz('rail'), 'key'));
+        $this->assertSame('What time of year do you want to travel?', QuizStep::forQuiz()[0]['question']);
+
+        $this->get('/')->assertOk()->assertSee('What time of year do you want to travel?')->assertDontSee('book your Rail Travel');
+        $this->followingRedirects()->get('/rail-tours')->assertOk()->assertSee('Which season would you like to book your Rail Travel?');
+
+        // a rail set with no active steps falls back to the main survey
+        QuizStep::where('quiz', 'rail')->update(['is_active' => false]);
+        $this->assertSame('What time of year do you want to travel?', QuizStep::forQuiz('rail')[0]['question']);
+    }
+
+    public function test_admin_adds_a_step_to_the_rail_survey_with_a_key_the_main_survey_already_uses(): void
+    {
+        $this->seedContent();
+        $admin = AdminUser::create(['name' => 'A', 'email' => 'a@example.com', 'password' => 'correct-horse-battery']);
+        $this->actingAs($admin, 'admin')->post('/admin/quiz', ['quiz' => 'rail', 'key' => 'group_size', 'question' => 'How many?', 'type' => 'dropdown'])->assertSessionHas('status');
+        $this->assertTrue(QuizStep::where(['quiz' => 'rail', 'key' => 'group_size'])->exists());
+        $this->actingAs($admin, 'admin')->post('/admin/quiz', ['quiz' => 'rail', 'key' => 'group_size', 'question' => 'Again?', 'type' => 'dropdown'])->assertSessionHasErrors('key');
+        $this->actingAs($admin, 'admin')->get('/admin/quiz')->assertOk()->assertSee('Rail Tours page');
+    }
 }

@@ -6,23 +6,26 @@ use App\Models\QuizOption;
 use App\Models\QuizStep;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class QuizController extends AdminController
 {
     public function index()
     {
-        return view('admin.quiz.index', ['steps' => QuizStep::with('options')->orderBy('sort')->get()]);
+        return view('admin.quiz.index', ['sets' => QuizStep::with('options')->orderBy('sort')->get()->groupBy('quiz')]);
     }
 
     public function store(Request $request)
     {
+        $quiz = in_array($request->input('quiz'), array_keys(QuizStep::QUIZZES), true) ? $request->input('quiz') : 'main';
         $data = $request->validate([
-            'key' => ['required', 'string', 'max:40', 'regex:/^[a-z][a-z0-9_]*$/', 'unique:quiz_steps,key'],
+            'quiz' => ['nullable', Rule::in(array_keys(QuizStep::QUIZZES))],
+            'key' => ['required', 'string', 'max:40', 'regex:/^[a-z][a-z0-9_]*$/', Rule::unique('quiz_steps', 'key')->where('quiz', $quiz)],
             'question' => ['required', 'string', 'max:200'],
             'type' => ['required', 'in:tiles,dropdown'],
         ], ['key.regex' => 'The answer key may only use lowercase letters, numbers and underscores.']);
 
-        QuizStep::create($data + ['sort' => (int) QuizStep::max('sort') + 1, 'is_active' => false]);
+        QuizStep::create(['quiz' => $quiz] + $data + ['sort' => (int) QuizStep::where('quiz', $quiz)->max('sort') + 1, 'is_active' => false]);
 
         return back()->with('status', 'Step added (inactive). Add its answer options, then switch it on.');
     }

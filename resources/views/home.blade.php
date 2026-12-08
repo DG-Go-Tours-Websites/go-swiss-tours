@@ -49,7 +49,7 @@
         <h1 id="hero-title" class="mt-3 text-[1.35rem] font-bold uppercase leading-[1.2] tracking-[.1em] sm:text-[2.875rem]">Find the best value vacation</h1>
         <p class="mt-2 bg-brand-red px-4 py-1 font-display text-[1.45rem] font-bold uppercase leading-[1.2] tracking-[.1em] sm:px-6 sm:text-[3.25rem]">Trip to Switzerland</p>
         <p class="mx-auto mt-4 max-w-md font-[family-name:var(--font-ui)] text-[1rem] font-semibold capitalize leading-tight tracking-[.05em] sm:mt-5 sm:text-[1.375rem]">Complete the survey below for exclusive access to our top package deals</p>
-        <div class="mx-auto mt-4 w-full max-w-[34rem] text-left sm:mt-5"><x-hero-survey/></div>
+        <div class="mx-auto mt-4 w-full max-w-[42.5rem] text-left sm:mt-5"><x-hero-survey/></div>
         <p class="mt-5 font-[family-name:var(--font-ui)] text-[1.05rem] font-semibold uppercase leading-[1.2] tracking-[.06em] sm:mt-6 sm:text-[1.7rem]">Search 100s of deals now</p>
         @if(($site['google_rating_enabled'] ?? '0') === '1' && ($site['google_rating'] ?? ''))
             <a @if($site['google_reviews_url'] ?? '') href="{{ $site['google_reviews_url'] }}" target="_blank" rel="noopener" @endif class="mt-3 inline-flex items-center gap-2 bg-white/15 px-4 py-1.5 text-[0.7rem] backdrop-blur-sm sm:text-[0.9375rem]"><span class="text-brand-gold" aria-hidden="true">★★★★★</span> Excellent • {{ $site['google_reviews_count'] ?? '182' }}+ Reviews on Google</a>

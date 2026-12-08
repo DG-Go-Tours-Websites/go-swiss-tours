@@ -7,6 +7,10 @@
     The <strong>answer key</strong> names the answer in enquiries and in GoHighLevel, so it cannot be changed after creation.</p>
 
 <div class="space-y-6">
+@foreach(\App\Models\QuizStep::QUIZZES as $quizKey => $quizName)
+    @php $steps = $sets[$quizKey] ?? collect(); @endphp
+    <h2 class="pt-2 text-xl font-bold">{{ $quizName }}</h2>
+    @if($quizKey !== 'main')<p class="-mt-4 text-sm text-ink-soft">Replaces the main survey on that page only. Use the same answer keys as the main survey (e.g. time_of_year, nights, budget, likelihood) so the answers land in the same GoHighLevel and Google Sheet fields. With no active steps here, that page shows the main survey.</p>@endif
 @foreach($steps as $step)
     <form method="POST" action="{{ route('admin.quiz.update', $step) }}" class="bg-white rounded-xl shadow p-5 {{ $step->is_active ? '' : 'opacity-80' }}"
           x-data="repeater(@js($step->options->map(fn ($o) => ['id' => $o->id, 'label' => $o->label, 'icon' => $o->icon, 'sort' => $o->sort, 'is_active' => (bool) $o->is_active])->values()))">
@@ -38,9 +42,11 @@
         <button class="text-sm underline" :class="sure && 'text-brand-red-dark font-bold'" x-text="sure ? 'Click again to delete this step' : 'Delete step {{ $loop->iteration }}'">Delete step</button>
     </form>
 @endforeach
+@endforeach
 
-    <form method="POST" action="{{ route('admin.quiz.store') }}" class="bg-brand-sky rounded-xl p-5 grid gap-3 sm:grid-cols-[12rem_1fr_9rem_auto] items-end">
+    <form method="POST" action="{{ route('admin.quiz.store') }}" class="bg-brand-sky rounded-xl p-5 grid gap-3 sm:grid-cols-[12rem_12rem_1fr_9rem_auto] items-end">
         @csrf
+        <div><label class="field-label" for="nz">Survey</label><select id="nz" name="quiz" class="field-input">@foreach(\App\Models\QuizStep::QUIZZES as $k => $n)<option value="{{ $k }}">{{ $n }}</option>@endforeach</select></div>
         <div><label class="field-label" for="nk">Answer key</label><input id="nk" name="key" class="field-input" placeholder="e.g. interests" pattern="[a-z][a-z0-9_]*" required></div>
         <div><label class="field-label" for="nq">New question</label><input id="nq" name="question" class="field-input" maxlength="200" required></div>
         <div><label class="field-label" for="nt">Style</label><select id="nt" name="type" class="field-input"><option value="tiles">Tiles</option><option value="dropdown">Dropdown</option></select></div>

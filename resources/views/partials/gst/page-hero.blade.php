@@ -15,7 +15,7 @@
         @if(! empty($subtitle))<p class="mx-auto mt-4 max-w-2xl text-[1.05rem] leading-[1.2] tracking-[.04em] sm:text-[1.5rem]">{{ $subtitle }}</p>@endif
         @if($survey ?? false)
             <p class="mx-auto mt-6 max-w-[38rem] bg-brand-red px-4 py-2 text-[0.9rem] font-semibold uppercase leading-tight tracking-[1px] sm:text-[1.1rem]">Complete the survey below for exclusive access to our top package deals</p>
-            <div class="mx-auto mt-5 {{ ! empty($large) ? 'max-w-[42.5rem]' : 'max-w-[42rem]' }} text-left"><x-hero-survey :large="! empty($large)"/></div>
+            <div class="mx-auto mt-5 max-w-[42.5rem] text-left"><x-hero-survey :large="! empty($large)"/></div>
         @endif
     </div>
 </section>

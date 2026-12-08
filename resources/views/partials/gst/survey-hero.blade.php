@@ -21,6 +21,6 @@
         @if(! empty($accent))<p @class(['mx-auto mt-2 w-fit bg-brand-red px-4 py-1 font-display text-[1.45rem] font-bold uppercase leading-[1.2] tracking-[1px] sm:px-6 sm:text-[3.25rem]', 'sm:mt-[25px]' => $large])>{{ $accent }}</p>@endif
         @if(! empty($titleAfter))<p class="mt-2 text-[1.2rem] uppercase tracking-[.1em] sm:text-[2rem]">{{ $titleAfter }}</p>@endif
         <p @class(['mx-auto mt-4 max-w-xl font-[family-name:var(--font-ui)] text-[1rem] font-semibold capitalize leading-[1.2] tracking-[1px] sm:text-[1.375rem]', 'sm:mt-9' => $large, 'sm:mt-6' => ! $large])>Complete The Survey Below For Exclusive Access To Our Top Package Deals</p>
-        <div @class(['mx-auto mt-4 text-left sm:mt-5', 'max-w-[42.5rem]' => $large, 'max-w-[42rem]' => ! $large])><x-hero-survey :large="$large"/></div>
+        <div @class(['mx-auto mt-4 text-left sm:mt-5', 'max-w-[42.5rem]'])><x-hero-survey :large="$large" :quiz="$quiz ?? 'main'"/></div>
     </div>
 </section>

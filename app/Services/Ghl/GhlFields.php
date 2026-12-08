@@ -77,7 +77,7 @@ class GhlFields
             }
         }
         try {
-            foreach (QuizStep::pluck('key') as $key) {
+            foreach (QuizStep::pluck('key')->unique() as $key) {
                 $fields[self::quiz($key)] = self::TEXT;
             }
         } catch (\Throwable) {
