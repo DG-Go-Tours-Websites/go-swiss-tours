@@ -29,7 +29,7 @@ return [
     'hero-testimonials' => ['2026/02/hero-image-15.webp', 'Travelers in Switzerland, Testimonials page header'],
     'hero-team' => ['2025/10/team-4-scaled.webp', 'The Go Swiss Tours travel consultants in Zurich, Meet Our Team page header'],
     'hero-whyus' => ['2026/03/Hero-Image-16.webp', 'Why Us page header'],
-    'hero-blog' => ['2026/02/untitled-design-2026-02-18t215402208-6995c480b65ee-1-scaled.webp', 'A car on a Swiss road, blog page header'],
+    'hero-blog' => ['2026/02/hero-image-14.webp', 'Mount Pilatus summit terraces above the clouds, blog page header'],
     // Why Us page: "The Difference Is In The Details" and "Our Simple Travel Formula" photos
     'whyus-details' => ['2025/11/Engelberg–Titlis.jpg', 'A mountain river through Engelberg below the Titlis'],
     'whyus-formula' => ['2025/09/Bernina-Express.webp', 'The Bernina Express crossing a stone viaduct'],

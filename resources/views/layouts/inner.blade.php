@@ -17,11 +17,11 @@
         'testimonials' => ['hero-testimonials', 'Testimonials', 'See what travelers from around the world are saying about their Switzerland journeys with us.', true],
         'team' => ['hero-team', 'Meet Our Team', 'Meet the passionate travel specialists who bring your Switzerland journey to life.', true],
         'why-us' => ['hero-whyus', 'Why Us?', 'Discover stress-free Switzerland travel, tailored itineraries, and expert support designed to make your journey seamless and unforgettable.', true],
-        'blog.index' => ['hero-blog', 'Our Blog', null, true],
+        'blog.index' => ['hero-blog', 'Blogs', 'Explore travel tips, destination guides, and inspiration for your Switzerland journey.', true],
     ];
     // Title sizes that differ from the default (46px bold uppercase) on the source pages
     // Pages whose source hero shows the large survey card (680px, 138x122 tiles)
-    $largeSurvey = ['team', 'why-us', 'testimonials'];
+    $largeSurvey = ['team', 'why-us', 'testimonials', 'blog.index'];
     $titleClasses = ['contact' => 'text-[1.9rem] font-semibold uppercase sm:text-[3.125rem]', 'terms' => 'text-[2.2rem] font-semibold sm:text-[4.6875rem]', 'privacy' => 'text-[2.2rem] font-semibold sm:text-[4.6875rem]'];
     $routeName = request()->route()?->getName();
     $key = $routeName === 'pages.show' ? request()->route('slug') : $routeName;

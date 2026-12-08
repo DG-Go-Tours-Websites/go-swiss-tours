@@ -10,7 +10,7 @@ class BlogController extends Controller
     public function index()
     {
         return view('blog.index', [
-            'posts' => Post::published()->paginate(17),
+            'posts' => Post::published()->paginate(12),
             'seo' => Seo::make('Switzerland Travel Blog', 'Travel guides, itineraries and ideas for planning a Switzerland vacation: scenic rail, self-drive, chauffeur and coach tours.', [
                 'canonical' => route('blog.index'),
                 'breadcrumbs' => [['name' => 'Home', 'url' => url('/')], ['name' => 'Travel guides', 'url' => route('blog.index')]],
