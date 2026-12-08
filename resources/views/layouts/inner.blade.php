@@ -21,7 +21,7 @@
     ];
     // Title sizes that differ from the default (46px bold uppercase) on the source pages
     // Pages whose source hero shows the large survey card (680px, 138x122 tiles)
-    $largeSurvey = ['team', 'why-us'];
+    $largeSurvey = ['team', 'why-us', 'testimonials'];
     $titleClasses = ['contact' => 'text-[1.9rem] font-semibold uppercase sm:text-[3.125rem]', 'terms' => 'text-[2.2rem] font-semibold sm:text-[4.6875rem]', 'privacy' => 'text-[2.2rem] font-semibold sm:text-[4.6875rem]'];
     $routeName = request()->route()?->getName();
     $key = $routeName === 'pages.show' ? request()->route('slug') : $routeName;
@@ -35,6 +35,7 @@
         </div>
     @endif
     @yield('after')
-    @if($bottom ?? true)@include('partials.gst.site-bottom', ['reviewsLight' => ! ($reviewsDark ?? false), 'quoteOnly' => $quoteOnly ?? false])@endif
+    @if($bottom ?? true)@include('partials.gst.site-bottom', ['reviewsLight' => ! ($reviewsDark ?? false), 'quoteOnly' => $quoteOnly ?? false,
+        'reviewsSlider' => $reviewsSlider ?? false, 'afterReviews' => $afterReviews ?? null, 'noArticles' => $noArticles ?? false])@endif
 @endsection
 @section('flush_footer', '1')
