@@ -102,7 +102,7 @@
 <section class="bg-[#f8f7f0] py-12 text-center" aria-label="Request a quote">
     <div class="container-x">
         <p class="mx-auto max-w-3xl font-[family-name:var(--font-ui)] text-[1.2rem] leading-snug tracking-[.06em] text-[#3a3a3a] sm:text-[1.75rem]">Request your custom quote today and start planning your dream trip!</p>
-        <button type="button" class="btn btn-primary mt-6" @click="$store.modal.show()">Request A Quote</button>
-        @if(!empty($site['phone']))<p class="mt-4"><a href="tel:{{ preg_replace('/[^+\d]/', '', $site['phone']) }}" class="font-display text-[1.6rem] tracking-[.1em] text-brand-navy">{{ $site['phone_display'] ?: $site['phone'] }}</a></p>@endif
+        <button type="button" class="btn btn-primary btn-lg mt-6" @click="$store.modal.show()">Request A Quote</button>
+        @if(!empty($site['phone']))<p class="mt-4"><a href="tel:{{ preg_replace('/[^+\d]/', '', $site['phone']) }}" class="font-display text-[1.75rem] font-medium leading-[1.2] tracking-[1px] text-brand-navy sm:text-[2.5rem]">{{ $site['phone_display'] ?: $site['phone'] }}</a></p>@endif
     </div>
 </section>
