@@ -1,33 +1,10 @@
 @extends('admin.layout')
 @section('title', 'Enquiries')
 @section('heading', 'Enquiries')
-@section('actions')<a class="btn btn-outline btn-sm" href="#export" onclick="document.getElementById('export').open = true">Export CSV</a>@endsection
-
 @section('content')
 @if(session('export_error'))<div class="mb-4 rounded-lg border border-brand-red bg-red-50 p-3 font-bold text-brand-red-dark" role="alert">{{ session('export_error') }}</div>@endif
+@error('to')<div class="mb-4 rounded-lg border border-brand-red bg-red-50 p-3 font-bold text-brand-red-dark" role="alert">{{ $message }}</div>@enderror
 @php $picked = array_filter((array) request('form')); @endphp
-<details id="export" class="mb-4 rounded-xl bg-white shadow" @if($errors->any() || session('export_error')) open @endif>
-    <summary class="cursor-pointer select-none p-4 font-bold">Export to CSV&hellip; <span class="font-normal text-ink-soft">(choose the dates and forms)</span></summary>
-    <form method="GET" action="{{ route('admin.enquiries.export') }}" class="grid gap-4 border-t p-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div><label class="field-label" for="x-from">From date</label><input id="x-from" type="date" name="from" value="{{ request('from') }}" class="field-input"></div>
-        <div><label class="field-label" for="x-to">To date</label><input id="x-to" type="date" name="to" value="{{ request('to') }}" class="field-input"></div>
-        <div><label class="field-label" for="x-status">Status</label>
-            <select id="x-status" name="status" class="field-input"><option value="">All statuses</option>@foreach(config('goswiss.statuses') as $k => $v)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $v }}</option>@endforeach</select></div>
-        <div><label class="field-label" for="x-source">Source</label>
-            <select id="x-source" name="source" class="field-input"><option value="">All sources</option>@foreach($sources as $s)<option @selected(request('source') === $s)>{{ $s }}</option>@endforeach</select></div>
-        <fieldset class="sm:col-span-2 lg:col-span-4">
-            <legend class="field-label">Forms to include</legend>
-            <div class="mt-1 flex flex-wrap gap-x-6 gap-y-2">
-                @foreach($forms as $key => $label)
-                    <label class="inline-flex items-center gap-2 font-semibold"><input type="checkbox" name="form[]" value="{{ $key }}" class="h-5 w-5 accent-brand-red" @checked(! $picked || in_array($key, $picked, true))> {{ $label }}</label>
-                @endforeach
-            </div>
-            <p class="mt-1 text-xs text-ink-soft">Leave all ticked to include every form. Dates are inclusive; leave them empty for no limit.</p>
-            @error('to')<p class="field-error">{{ $message }}</p>@enderror
-        </fieldset>
-        <div class="sm:col-span-2 lg:col-span-4"><button class="btn btn-primary btn-sm">Download CSV</button></div>
-    </form>
-</details>
 <form method="GET" class="bg-white rounded-xl shadow p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 items-end">
     <div class="lg:col-span-2"><label class="field-label" for="q">Search</label><input id="q" name="q" value="{{ request('q') }}" class="field-input" placeholder="Name, email, phone, package"></div>
     <div><label class="field-label" for="status">Status</label>
@@ -40,6 +17,25 @@
     <div><label class="field-label" for="to">To</label><input id="to" type="date" name="to" value="{{ request('to') }}" class="field-input"></div>
     <div class="sm:col-span-2 lg:col-span-6 flex gap-2"><button class="btn btn-primary btn-sm">Filter</button><a class="btn btn-outline btn-sm" href="{{ route('admin.enquiries.index') }}">Reset</a></div>
 </form>
+
+{{-- Export to CSV: one button per form, using the filters and search above (App\Support\EnquiryExport; loading state: csvExport in admin.js) --}}
+@php $filtering = collect(request()->only(['q', 'status', 'source', 'from', 'to']))->filter()->isNotEmpty() || $picked; @endphp
+<section class="mt-5 rounded-xl bg-white p-4 shadow" aria-labelledby="export-title">
+    <h2 id="export-title" class="font-bold">Export to CSV</h2>
+    <p class="mt-1 text-sm text-ink-soft">{{ $filtering ? 'Only the enquiries matching the filters and search above are exported.' : 'No filter applied: every enquiry of the form is exported.' }} The file opens in Excel, Numbers and Google Sheets.</p>
+    <div class="mt-3 flex flex-wrap gap-2">
+        @foreach($exports as $key => $count)
+            <a href="{{ route('admin.enquiries.export', array_merge(request()->only(['q', 'status', 'source', 'from', 'to', 'form']), ['group' => $key])) }}"
+               x-data="csvExport" @click.prevent="download()" :aria-busy="busy ? 'true' : 'false'"
+               @class(['btn btn-sm inline-flex items-center gap-2', 'btn-outline' => $count, 'btn-outline pointer-events-none opacity-50' => ! $count]) @if(! $count) aria-disabled="true" tabindex="-1" @endif>
+                <svg x-show="busy" x-cloak class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                <svg x-show="!busy" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>
+                <span x-text="busy ? 'Preparing file…' : $el.dataset.label" data-label="Export {{ \App\Support\EnquiryExport::label($key) }} ({{ $count }})">Export {{ \App\Support\EnquiryExport::label($key) }} ({{ $count }})</span>
+            </a>
+        @endforeach
+    </div>
+    <p class="mt-2 text-sm font-bold text-brand-red-dark" role="alert" x-data x-text="$store.csvError"></p>
+</section>
 
 <div class="mt-5 bg-white rounded-xl shadow overflow-x-auto">
     <table class="w-full text-sm">

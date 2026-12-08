@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Jobs\SyncEnquiryToGhl;
 use App\Models\Enquiry;
 use App\Services\Ghl\GhlClient;
+use App\Support\EnquiryExport;
 use Illuminate\Http\Request;
 
 class EnquiryController extends Controller
@@ -32,6 +33,9 @@ class EnquiryController extends Controller
             'enquiries' => $this->filtered($request)->paginate(25)->withQueryString(),
             'sources' => Enquiry::whereNotNull('source')->distinct()->orderBy('source')->pluck('source'),
             'forms' => $this->formOptions(),
+            // per-form export buttons: how many enquiries each would contain with the current filters
+            'exports' => collect(EnquiryExport::GROUPS)->map(fn ($g, $key) => EnquiryExport::scope($this->filtered($request), $key)->count())
+                ->filter(fn ($n, $key) => $key !== 'other' || $n > 0)->all(),
         ]);
     }
 
@@ -102,38 +106,26 @@ class EnquiryController extends Controller
         return $forms;
     }
 
+    /** One form group's enquiries as CSV (App\Support\EnquiryExport), limited by the filters and search applied to the list. */
     public function export(Request $request)
     {
         $request->validate([
+            'group' => ['required', 'in:'.implode(',', array_keys(EnquiryExport::GROUPS))],
             'from' => ['nullable', 'date'], 'to' => ['nullable', 'date', 'after_or_equal:from'],
-            'form' => ['nullable', 'array'], 'form.*' => ['string', 'max:60'],
+            'form' => ['nullable', 'array'], 'form.*' => ['nullable', 'string', 'max:60'],
             'status' => ['nullable', 'string', 'max:30'], 'source' => ['nullable', 'string', 'max:100'], 'q' => ['nullable', 'string', 'max:100'],
         ], ['to.after_or_equal' => 'The end date must be on or after the start date.']);
 
-        if (! $this->filtered($request)->exists()) {
-            return back()->withInput()->with('export_error', 'No enquiries match those dates and forms, so there is nothing to export.');
+        $group = $request->input('group');
+        $query = EnquiryExport::scope($this->filtered($request), $group);
+        if (! (clone $query)->exists()) {
+            $message = 'No '.EnquiryExport::label($group).' enquiries match the current filters, so there is nothing to export.';
+
+            return $request->expectsJson() ? response()->json(['message' => $message], 404) : back()->with('export_error', $message);
         }
 
-        $range = ($request->filled('from') ? '-from-'.$request->input('from') : '').($request->filled('to') ? '-to-'.$request->input('to') : '');
-        $cols = ['id', 'created_at', 'status', 'form_name', 'first_name', 'last_name', 'email', 'phone_e164', 'package_name', 'travel_date',
-            'time_of_year', 'group_size', 'nights', 'second_quote', 'special_request', 'source', 'ghl_status', 'consent_given', 'consented_at', 'terms_version', 'ip_address', 'page_url'];
-        $safe = fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'".$v : $v; // stop spreadsheet formula injection
-        $query = $this->filtered($request);
-
-        return response()->streamDownload(function () use ($query, $cols, $safe) {
-            $out = fopen('php://output', 'w');
-            fputcsv($out, array_merge($cols, ['quiz_answers', 'utm_source_last', 'utm_campaign_last', 'gclid_last']));
-            $query->chunk(500, function ($rows) use ($out, $cols, $safe) {
-                foreach ($rows as $e) {
-                    $line = array_map(fn ($c) => $safe(is_bool($e->$c) ? ($e->$c ? 'yes' : 'no') : (string) $e->$c), $cols);
-                    $line[] = $safe(json_encode($e->quiz_answers));
-                    $line[] = $safe($e->last_touch['utm_source'] ?? '');
-                    $line[] = $safe($e->last_touch['utm_campaign'] ?? '');
-                    $line[] = $safe($e->last_touch['gclid'] ?? '');
-                    fputcsv($out, $line);
-                }
-            });
-            fclose($out);
-        }, 'enquiries-'.now()->format('Y-m-d').$range.'.csv', ['Content-Type' => 'text/csv']);
+        return response()->streamDownload(fn () => EnquiryExport::stream($query, $group), EnquiryExport::filename($group), [
+            'Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'no-store', 'X-Accel-Buffering' => 'no',
+        ]);
     }
 }
