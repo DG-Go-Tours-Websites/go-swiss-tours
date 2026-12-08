@@ -296,10 +296,11 @@ Alpine.data('heroQuiz', (steps) => ({
 }));
 
 /* ------------------------------------------------------------------
- | Mobile carousels: any [data-carousel] row gets prev/next arrows and
- | dots under it so people can tell it swipes. data-carousel="md" = the
- | breakpoint where the row stops being a carousel; data-carousel-light
- | for dark backgrounds.
+ | Mobile carousels: any [data-carousel] row gets a row of dashes under it
+ | (as on goswisstours.com; the lit one is the card in view). The cards are
+ | narrower than the row so the next one peeks in on the right.
+ | data-carousel="md" = the breakpoint where the row stops being a carousel;
+ | data-carousel-light for dark backgrounds.
  * ------------------------------------------------------------------ */
 function initCarousels() {
     document.querySelectorAll('[data-carousel]').forEach((track) => {
@@ -308,41 +309,27 @@ function initCarousels() {
         const bp = track.dataset.carousel || 'md';
         const light = track.hasAttribute('data-carousel-light');
         const hide = bp === 'all' ? '' : bp === 'sm' ? 'sm:hidden' : 'md:hidden';
-        const arrow = (dir) => `<button type="button" data-dir="${dir}" aria-label="${dir < 0 ? 'Previous' : 'Next'}" class="grid size-10 place-items-center rounded-full border-2 transition ${light ? 'border-white text-white hover:bg-white hover:text-brand-navy' : 'border-brand-navy text-brand-navy hover:bg-brand-navy hover:text-white'}"><svg viewBox="0 0 24 24" class="size-4 ${dir < 0 ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
+        const off = light ? 'bg-white/40' : 'bg-brand-navy/20';
+        const on = light ? 'bg-white' : 'bg-brand-navy';
         const nav = document.createElement('div');
-        nav.className = `mt-4 flex items-center justify-center gap-4 ${hide}`;
+        nav.className = `mt-4 flex items-center justify-center gap-3 ${hide}`;
+        nav.setAttribute('aria-hidden', 'true');
         track.after(nav);
         // One "position" per card step; when several cards are visible (desktop) there are fewer positions than cards.
         const step = () => (items[1].offsetLeft - items[0].offsetLeft) || items[0].offsetWidth || 1;
         const positions = () => Math.max(1, items.length - Math.max(1, Math.round((track.clientWidth + 20) / step())) + 1);
-        let dots = [], cur = 0, count = 0;
+        let dots = [], count = 0;
         const build = () => {
             count = positions();
-            nav.innerHTML = arrow(-1)
-                + `<div class="flex items-center gap-2" aria-hidden="true">${Array.from({ length: count }, () => `<span class="h-2 w-2 rounded-full transition-all ${light ? 'bg-white/40' : 'bg-brand-navy/25'}"></span>`).join('')}</div>`
-                + arrow(1);
-            dots = [...nav.querySelectorAll('span')];
+            nav.innerHTML = Array.from({ length: count }, () => `<span class="h-1 w-10 transition-colors ${off}"></span>`).join('');
+            dots = [...nav.children];
             paint();
         };
         const paint = () => {
-            cur = Math.min(count - 1, Math.max(0, Math.round(track.scrollLeft / step())));
+            let cur = Math.min(count - 1, Math.max(0, Math.round(track.scrollLeft / step())));
             if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) cur = count - 1;
-            dots.forEach((d, i) => {
-                d.classList.toggle('w-6', i === cur);
-                d.classList.toggle('w-2', i !== cur);
-                d.classList.toggle(light ? 'bg-brand-gold' : 'bg-brand-red', i === cur);
-                d.classList.toggle(light ? 'bg-white/40' : 'bg-brand-navy/25', i !== cur);
-            });
+            dots.forEach((d, i) => { d.classList.toggle(on, i === cur); d.classList.toggle(off, i !== cur); });
         };
-        nav.addEventListener('click', (e) => {
-            const b = e.target.closest('button');
-            if (!b) return;
-            const to = Math.max(0, Math.min(count - 1, cur + Number(b.dataset.dir)));
-            const max = track.scrollWidth - track.clientWidth;
-            // centre the card on phones (one card visible), align it to the start when several are visible
-            const left = to === count - 1 ? max : count === items.length ? items[to].offsetLeft - (track.clientWidth - items[to].offsetWidth) / 2 : to * step();
-            track.scrollTo({ left: Math.max(0, Math.min(max, left)), behavior: 'smooth' });
-        });
         track.addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true });
         let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (positions() !== count) build(); else paint(); }, 150); });
         build();

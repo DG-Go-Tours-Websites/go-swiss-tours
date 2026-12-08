@@ -67,7 +67,7 @@
     <div class="container-x">
         <p class="gst-eyebrow">Travel Made Easy</p>
         <h2 id="how-title" class="gst-h2 mx-auto mt-4 max-w-3xl">Stress-Free Payments with Our Simple Online Booking System</h2>
-        <p class="mx-auto mt-5 max-w-2xl text-[1.125rem] leading-[1.8] text-ink-soft">Planning a group trip should be fun, not stressful. Our easy-to-use payment system eliminates the hassle of chasing down payments from your group, making booking smooth and simple.</p>
+        <p class="mx-auto mt-5 max-w-2xl text-[1rem] leading-[1.3] tracking-[.03em] text-ink-soft md:text-[1.125rem] md:leading-[1.8] md:tracking-normal">Planning a group trip should be fun, not stressful. Our easy-to-use payment system eliminates the hassle of chasing down payments from your group, making booking smooth and simple.</p>
         <ol data-carousel="md" class="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 text-left [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
             @foreach([['wallet', 'No More Payment Hassles', 'Each traveler pays individually online, so managing payments is easy and hassle-free.'],
                       ['shield', 'Fast & Secure Payments', 'Enjoy fast, safe, and secure transactions from anywhere with ease and confidence.'],
@@ -106,8 +106,8 @@
 {{-- 14. CUSTOM QUOTE BAND --}}
 <section class="bg-[#f8f7f0] py-12 text-center" aria-label="Request a quote">
     <div class="container-x">
-        <p class="mx-auto max-w-3xl font-[family-name:var(--font-ui)] text-[1.2rem] leading-snug tracking-[.06em] text-[#3a3a3a] sm:text-[1.75rem]">Request your custom quote today and start planning your dream trip!</p>
-        <button type="button" class="btn btn-primary btn-lg mt-6" @click="$store.modal.show()">Request A Quote</button>
+        <p class="mx-auto max-w-3xl font-[family-name:var(--font-ui)] text-[1.0625rem] leading-[1.5] tracking-[.06em] text-[#3a3a3a] sm:text-[1.75rem] sm:leading-snug">Request your custom quote today and start planning your dream trip!</p>
+        <button type="button" class="btn btn-primary btn-lg mt-6 max-md:min-w-[275px] max-md:!px-[15px]" @click="$store.modal.show()">Request A Quote</button>
         @if(!empty($site['phone']))<p class="mt-4"><a href="tel:{{ preg_replace('/[^+\d]/', '', $site['phone']) }}" class="font-display text-[1.75rem] font-medium leading-[1.2] tracking-[1px] text-brand-navy sm:text-[2.5rem]">{{ $site['phone_display'] ?: $site['phone'] }}</a></p>@endif
     </div>
 </section>

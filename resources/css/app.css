@@ -311,3 +311,9 @@
 /* Snap-scroll rows clip what they hold. Without a positioned row, an absolute child (e.g. a card's sr-only text) escapes the
    row's overflow and widens the whole page on phones (the header's menu button was pushed off-screen). */
 [data-carousel], [data-track] { position: relative; }
+
+/* Home page on phones, as on the source's mobile layout: 15px eyebrows, 30px section titles */
+@media (max-width: 47.99rem) {
+    .gst-home .gst-eyebrow { font-size: .9375rem; letter-spacing: .08em; }
+    .gst-home .gst-h2 { font-size: 1.875rem; line-height: 1.3; text-wrap: wrap; } /* the source breaks these lines normally (no balancing) */
+}
