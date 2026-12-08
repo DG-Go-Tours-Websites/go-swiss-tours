@@ -187,6 +187,83 @@ Alpine.data('enquiryForm', (opts = {}) => ({
 }));
 
 /* ------------------------------------------------------------------
+ | Date field (Preferred travel date, components/form-field): on
+ | desktop the native date input becomes a hidden value + a button that
+ | opens a larger calendar wherever the field is clicked; on touch
+ | screens the native picker stays and opens on a tap anywhere in it.
+ | Without JS the plain <input type="date"> works as before.
+ * ------------------------------------------------------------------ */
+const pad2 = (n) => String(n).padStart(2, '0');
+const isoDate = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const parseIso = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s || '') ? new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) : null);
+
+Alpine.data('datePicker', () => ({
+    custom: false,
+    open: false,
+    value: '',
+    min: null,
+    view: null,          // first day of the month shown
+    pos: '',
+    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    init() {
+        const input = this.$refs.native;
+        this.value = input.value;
+        this.min = parseIso(input.min);
+        if (!window.matchMedia('(pointer: fine)').matches) {
+            // touch: keep the native picker, open it from anywhere in the box
+            input.addEventListener('click', () => { try { input.type = 'date'; input.showPicker(); } catch (e) {} });
+            return;
+        }
+        this.custom = true;
+        const id = input.id;
+        input.removeAttribute('onfocus');
+        input.removeAttribute('onblur');
+        input.type = 'hidden';
+        input.id = id + '-value';
+        this.$refs.button.id = id;
+        this.$watch('value', (v) => { input.value = v; input.dispatchEvent(new Event('change', { bubbles: true })); });
+        const reposition = () => this.open && this.place();
+        window.addEventListener('scroll', reposition, { passive: true, capture: true });
+        window.addEventListener('resize', reposition, { passive: true });
+    },
+    get label() {
+        const d = parseIso(this.value);
+        return d ? `${this.months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : '';
+    },
+    get title() { return this.view ? `${this.months[this.view.getMonth()]} ${this.view.getFullYear()}` : ''; },
+    get days() {
+        if (!this.view) return [];
+        const y = this.view.getFullYear(), m = this.view.getMonth();
+        const out = Array.from({ length: new Date(y, m, 1).getDay() }, () => null);   // weeks start on Sunday (US)
+        const today = isoDate(new Date());
+        for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+            const date = new Date(y, m, d), iso = isoDate(date);
+            out.push({ d, iso, off: !!(this.min && date < this.min), today: iso === today });
+        }
+        return out;
+    },
+    get canPrev() { return !this.min || this.view > new Date(this.min.getFullYear(), this.min.getMonth(), 1); },
+    toggle() { this.open ? this.close() : this.show(); },
+    show() {
+        const d = parseIso(this.value) || (this.min && this.min > new Date() ? this.min : new Date());
+        this.view = new Date(d.getFullYear(), d.getMonth(), 1);
+        this.open = true;
+        this.$nextTick(() => { this.place(); this.$refs.panel.querySelector('[aria-pressed="true"], [data-today], button[data-day]:not([disabled])')?.focus(); });
+    },
+    close(refocus = false) { this.open = false; if (refocus) this.$refs.button.focus(); },
+    place() {
+        // fixed position so the calendar is never clipped by the hero or the modal
+        const r = this.$refs.button.getBoundingClientRect(), h = this.$refs.panel.offsetHeight, w = this.$refs.panel.offsetWidth;
+        const below = r.bottom + 6 + h <= window.innerHeight || r.top - 6 - h < 0;
+        const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+        this.pos = `left:${left}px;top:${below ? r.bottom + 6 : r.top - 6 - h}px`;
+    },
+    move(n) { this.view = new Date(this.view.getFullYear(), this.view.getMonth() + n, 1); },
+    pick(day) { if (day && !day.off) { this.value = day.iso; this.close(true); } },
+    clear() { this.value = ''; this.close(true); },
+}));
+
+/* ------------------------------------------------------------------
  | Hero quiz: data-driven steps (from the database), answers kept in
  | Alpine state and submitted with the contact form in ONE request.
  * ------------------------------------------------------------------ */

@@ -79,6 +79,7 @@ Live site (Hostinger) is updated with `GST_SSH_PASSWORD=... bash scripts/deploy.
 - Write files UTF-8 **without BOM** (a BOM corrupts JSON responses). Don't use `Set-Content -Encoding utf8` on Windows PowerShell 5.1 for PHP.
 - Keep JS small; no SPA. Update docs when behaviour changes.
 
+- Date fields (`<x-form-field type="date">`, e.g. Preferred travel date in the quiz contact step and the quote pop-up): Alpine `datePicker` (app.js). On desktop (fine pointer) the native input becomes a hidden value and a button opens a larger calendar (22rem, 40px day cells, Sunday first, US month names, past days disabled from `min`, Clear/Close) wherever the field is clicked; the panel is teleported to `<body>` with fixed positioning (a transformed ancestor would misplace it). Touch screens keep the native picker, opened by a tap anywhere in the box (`showPicker`). Without JS the plain date input works. No date library.
 - Number counters: add `data-count-to="N"` to an element that already contains N; `app.js` (`initCounters`) counts it up from 0 once when it scrolls into view (skipped for reduced motion).
 - Mobile carousels: add `data-carousel="md|sm|all"` (breakpoint where it stops being a carousel, `all` = carousel at every size; `data-carousel-light` on dark backgrounds) to a snap-scroll row and `app.js` adds arrows + dots under it.
 
