@@ -30,7 +30,7 @@
 
 @if($hero)
     @push('head')
-        @if($heroMobile)<link rel="preload" as="image" href="{{ $heroMobile->url(1280) }}" imagesrcset="{{ $heroMobile->srcset() }}" imagesizes="1540px" media="(max-width: 639px)" fetchpriority="high">@endif
+        @if($heroMobile)<link rel="preload" as="image" href="{{ $heroMobile->url(1280) }}" imagesrcset="{{ $heroMobile->srcset() }}" imagesizes="700px" media="(max-width: 639px)" fetchpriority="high">@endif
         <link rel="preload" as="image" href="{{ $hero->url(1280) }}" imagesrcset="{{ $hero->srcset() }}" imagesizes="100vw" @if($heroMobile) media="(min-width: 640px)" @endif fetchpriority="high">
     @endpush
 @endif
@@ -40,7 +40,7 @@
 <div class="gst-home">
 {{-- 1. HERO --}}
 <section class="relative isolate flex min-h-[54.125rem] flex-col overflow-hidden pb-[55px] pt-[8.75rem] sm:pb-6 text-center text-white sm:min-h-[min(100svh,62.5rem)] sm:pt-28 lg:pt-32" aria-labelledby="hero-title">
-    @if($hero)<picture>@if($heroMobile)<source media="(max-width: 639px)" srcset="{{ $heroMobile->srcset() }}" sizes="1540px">@endif<x-picture :path="$hero->path" priority hires sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover"/></picture>@endif
+    @if($hero)<picture>@if($heroMobile)<source media="(max-width: 639px)" srcset="{{ $heroMobile->srcset() }}" sizes="700px">@endif<x-picture :path="$hero->path" priority hires sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover"/></picture>@endif
     <x-video-bg src="hero.mp4" class="absolute inset-0 -z-[15] h-full w-full object-cover"/>
     <div class="absolute inset-0 -z-10 hidden bg-gradient-to-b from-brand-navy/70 via-brand-navy/15 to-brand-navy/35 sm:block" aria-hidden="true"></div>
     <div class="absolute inset-0 -z-10 bg-[linear-gradient(156deg,rgb(24_52_72/.82)_0%,rgb(24_52_72/.18)_100%)] opacity-[.71] sm:hidden" aria-hidden="true"></div>
@@ -84,7 +84,7 @@
 </section>
 
 {{-- 3. ABOUT: photo left, text right --}}
-<section class="relative isolate bg-[#f8f7f0] py-[45px] md:py-14 lg:py-[90px]" aria-labelledby="about-title">
+<section class="cv-auto relative isolate bg-[#f8f7f0] py-[45px] md:py-14 lg:py-[90px]" aria-labelledby="about-title">
     {{-- faded Matterhorn in the bottom right, 50% opacity (the source's section background layer) --}}
     <div class="absolute inset-0 -z-10 bg-[length:100%_auto] bg-bottom bg-no-repeat opacity-50 lg:bg-cover lg:bg-center" style="background-image:url('{{ asset('images/site/about-matterhorn.webp') }}')" aria-hidden="true"></div>
     {{-- from lg the photo stretches to the height of the text column (as on the source) --}}
@@ -113,7 +113,7 @@
 </div>
 
 {{-- 5. THREE WAYS TO TRAVEL: full-width photo cards; on phones a white band with a carousel of 300px cards, the next one peeking in (as on the source) --}}
-<section class="bg-white py-[45px] md:bg-[#faf7f0] md:pb-0 md:pt-14 lg:pt-20" aria-labelledby="sig-title">
+<section class="cv-auto bg-white py-[45px] md:bg-[#faf7f0] md:pb-0 md:pt-14 lg:pt-20" aria-labelledby="sig-title">
     <div class="container-x max-w-4xl text-center">
         <p class="gst-eyebrow">Experience the Alps in Style</p>
         <h2 id="sig-title" class="gst-h2 mt-[19px] md:mt-4">The Perfect Way to Explore Switzerland</h2>
@@ -125,7 +125,7 @@
         @foreach($ways as $slug)
             @php $t = $typesBySlug[$slug]; @endphp
             <article class="group relative isolate flex h-[300px] w-[calc(100%-54px)] shrink-0 snap-start flex-col justify-end overflow-hidden px-5 pb-6 text-white md:h-auto md:min-h-[31rem] md:w-auto md:px-6 md:pb-8 md:pt-24">
-                @if($m = $media($cardImg[$slug]))<x-picture :path="$m->path" sizes="(min-width: 768px) 34vw, 100vw" class="absolute inset-0 -z-20 h-full w-full object-cover transition duration-700 group-hover:scale-105"/>@endif
+                @if($m = $media($cardImg[$slug]))<x-picture :path="$m->path" defer sizes="(min-width: 768px) 34vw, 100vw" class="absolute inset-0 -z-20 h-full w-full object-cover transition duration-700 group-hover:scale-105"/>@endif
                 <span class="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/20 to-black/10"></span>
                 <h3 class="text-[1.375rem] font-semibold capitalize leading-[1.2] tracking-[.06em] md:text-[2.125rem]"><a href="{{ route('tours.show', $t->slug) }}" class="after:absolute after:inset-0">{{ $t->name }}</a></h3>
                 <p class="mt-2 max-w-[22rem] text-[1rem] leading-[1.3]">{{ $cardText[$slug] }}</p>
@@ -146,7 +146,7 @@
 {{-- 7. PACKAGE ROWS per tour type, as on goswisstours.com: one band per tour type (#f8f7f0 / #fcfbf8 / #f8f7f0), a tall photo tile
      (icon, title, tagline over a dark gradient; on the right in the chauffeur row) next to a 2-up card slider ([data-gst-slider] in app.js:
      grey chevrons outside the cards, dash pagination, loops, autoplays every 5 s). One card per view below lg; no arrows on phones. --}}
-<section class="bg-[#f8f7f0] pt-[45px] md:pt-14 lg:pt-[90px]" aria-labelledby="tours-title">
+<section class="cv-auto bg-[#f8f7f0] pt-[45px] md:pt-14 lg:pt-[90px]" aria-labelledby="tours-title">
     <div class="container-x max-md:text-center">
         <p class="gst-eyebrow">Discover Switzerland in Style</p>
         <h2 id="tours-title" class="gst-h2 mt-2.5 md:mt-4">Top All-Inclusive Switzerland Tours You’ll Love</h2>
@@ -156,10 +156,10 @@
 @foreach($rows as $r => [$slug, $tagline, $label, $rowPhoto, $rowIcon])
     @php $list = ($byType[$slug] ?? collect())->take(6); $tphoto = $media($rowPhoto); $right = $r === 1; @endphp
     @continue($list->isEmpty())
-    <section @class(['pb-[45px] md:pb-14 lg:pb-[90px]', 'bg-[#fcfbf8] pt-[60px] md:pt-14 lg:pt-[120px]' => $r % 2 === 1, 'bg-[#f8f7f0]' => $r % 2 === 0, 'pt-5 md:pt-10 lg:pt-[76px]' => $r === 0, 'pt-[60px] md:pt-14 lg:pt-[120px]' => $r > 0 && $r % 2 === 0]) aria-label="{{ $label }}">
+    <section @class(['cv-auto', 'pb-[45px] md:pb-14 lg:pb-[90px]', 'bg-[#fcfbf8] pt-[60px] md:pt-14 lg:pt-[120px]' => $r % 2 === 1, 'bg-[#f8f7f0]' => $r % 2 === 0, 'pt-5 md:pt-10 lg:pt-[76px]' => $r === 0, 'pt-[60px] md:pt-14 lg:pt-[120px]' => $r > 0 && $r % 2 === 0]) aria-label="{{ $label }}">
         <div class="container-x grid gap-5 md:gap-8 lg:gap-5 {{ $right ? 'lg:grid-cols-[1fr_33%]' : 'lg:grid-cols-[33%_1fr]' }}">
             <div @class(['relative isolate flex h-[200px] flex-col items-center justify-end overflow-hidden p-[25px] text-center text-white md:h-auto md:min-h-[26rem]', 'lg:order-2' => $right])>
-                @if($tphoto)<x-picture :path="$tphoto->path" sizes="(min-width: 1024px) 27rem, 100vw" @class(['absolute inset-0 -z-20 h-full w-full object-cover', 'object-right' => $right])/>@endif
+                @if($tphoto)<x-picture :path="$tphoto->path" defer sizes="(min-width: 1024px) 27rem, 100vw" @class(['absolute inset-0 -z-20 h-full w-full object-cover', 'object-right' => $right])/>@endif
                 <span class="absolute inset-0 -z-10 bg-[linear-gradient(rgb(75_75_75/0)_35%,rgb(63_60_61)_81%)] opacity-[.76]" aria-hidden="true"></span>
                 <img src="{{ asset('images/site/'.$rowIcon) }}" alt="" width="64" height="64" loading="lazy" class="size-14 md:size-16">
                 <h3 class="mt-2.5 text-[1.5625rem] font-medium leading-[1.3] tracking-[3px] text-white md:mt-5 md:text-[2rem] md:tracking-[4px] lg:text-[2.5rem]">{{ $label }}</h3>
@@ -168,7 +168,7 @@
             <div class="relative min-w-0 md:px-[15px]" data-gst-slider>
                 <div data-track class="flex snap-x snap-mandatory items-start gap-2.5 overflow-x-auto pb-6 lg:gap-[30px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     @foreach($list as $p)
-                        <x-gst-package-card :package="$p" compact class="w-[calc(100%-40px)] shrink-0 snap-start md:w-[calc(100%-80px)] lg:w-[calc(50%-15px)]"/>
+                        <x-gst-package-card :package="$p" compact defer class="w-[calc(100%-40px)] shrink-0 snap-start md:w-[calc(100%-80px)] lg:w-[calc(50%-15px)]"/>
                     @endforeach
                 </div>
                 @if($list->count() > 1)
@@ -189,7 +189,7 @@
 {{-- 9. GALLERY, as on goswisstours.com: centred heading on #fcfbf8, then a full-width photo mosaic on the same #fcfbf8 (one colour for the whole section): five columns
      (257 / 257 / 290 / 257 / 257 at 1440px, 20px gaps): St. Moritz | Lucerne over Lake Geneva | tall Matterhorn | Jungfrau over Bern | Wengen,
      250px tiles (520px tall middle), captions over a navy fade. Two columns on tablets; on phones a peek carousel (below). --}}
-<section class="bg-[#fcfbf8] px-4 pb-5 pt-[30px] text-center md:pt-14 lg:pt-[90px]" aria-labelledby="places-title">
+<section class="cv-auto bg-[#fcfbf8] px-4 pb-5 pt-[30px] text-center md:pt-14 lg:pt-[90px]" aria-labelledby="places-title">
     <p class="gst-eyebrow">Gallery</p>
     <h2 id="places-title" class="gst-h2 mt-[25px]">The Essence of Switzerland</h2>
     <p class="mx-auto mt-[25px] max-w-[52.5rem] text-[1rem] leading-[1.3] tracking-[.03em] text-ink-soft md:mt-[30px] md:text-[1.125rem] md:leading-[1.8]">Step into the beauty of Switzerland through our gallery. Each image captures alpine peaks, crystal-clear lakes, charming towns, and the unforgettable moments that make Switzerland truly special.</p>

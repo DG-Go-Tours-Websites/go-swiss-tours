@@ -6,7 +6,7 @@
      (the route with pin icons and arrows, two lines at most) in place of the inclusions, and a red More Info.
      Used everywhere a package is listed as a card. $compact (home package rows): on phones the source's mobile card instead, a 200px photo,
      the booked line, the title with the price on its right, More Info and the button (no reviews row, no inclusions). --}}
-@props(['package', 'compact' => false])
+@props(['package', 'compact' => false, 'defer' => false])
 @php
     $p = $package;
     $cover = $p->coverPath();
@@ -16,7 +16,7 @@
 @endphp
 <article {{ $attributes->merge(['class' => 'relative flex flex-col bg-white text-brand-navy shadow-[0_5px_20px_-3px_rgb(0_0_0/.18)]']) }}>
     <a href="{{ $p->url() }}" @class(['relative block aspect-[392/300] overflow-hidden bg-brand-sky-light', 'max-md:aspect-auto max-md:h-[200px]' => $compact]) tabindex="-1" aria-hidden="true">
-        @if($cover)<x-picture :path="$cover" sizes="(min-width: 1024px) 25rem, 90vw" class="h-full w-full object-cover"/>@endif
+        @if($cover)<x-picture :path="$cover" :defer="$defer" sizes="(min-width: 1024px) 25rem, 90vw" class="h-full w-full object-cover"/>@endif
     </a>
     @if($off)
         {{-- ribbon as on the source: 6px 18px padding, Inter 18px/27px, 16px filled tag icon, 14px arrow point on the right --}}

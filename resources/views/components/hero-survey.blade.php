@@ -4,7 +4,7 @@
      (image icons when the option icon is a path). $quiz picks the survey set (Admin > Hero quiz: 'main', or 'rail' on the Rail Tours page).
      Same Alpine logic (heroQuiz) and the same <x-enquiry-form> as <x-hero-quiz>, so every answer still posts to POST /enquiry. --}}
 @props(['large' => false, 'quiz' => 'main'])
-@php $steps = \App\Models\QuizStep::forQuiz($quiz); $first = $steps[0] ?? null; @endphp
+@php $steps = \App\Models\QuizStep::forQuiz($quiz); $first = $steps[0] ?? null; $ssrLive = $first && $first['type'] === 'tiles'; @endphp
 <section id="quote" aria-labelledby="quiz-title" class="scroll-mt-28 border-y-[10px] border-[#183448] bg-white text-[#333]"
          x-data="heroQuiz(@js($steps))" x-ref="card">
     <h2 id="quiz-title" class="sr-only">Find your Switzerland vacation: quick survey</h2>
@@ -14,24 +14,26 @@
             <div class="mt-3"><x-enquiry-form form-id="hero-plain" form-name="hero_quiz" :extras="true" :in-noscript="true"/></div>
         </noscript>
 
-        {{-- First question rendered on the server (fast first paint); Alpine swaps in the live version, which looks the same --}}
+        {{-- First question rendered on the server (fast first paint). With tiles it stays on screen as the real, clickable first question (the tiles call
+         pick()) and Alpine's version only appears after the first answer: nothing is swapped at load, so the question text painted by the server stays
+         the page's LCP element instead of a late repaint when JS starts. Other first-question types fall back to the old swap. --}}
         @if($first)
-            <div x-show="!ready" x-ref="ssr" inert aria-hidden="true">
+            <div x-show="{{ $ssrLive ? '!touched' : '!ready' }}" x-ref="ssr" @unless($ssrLive) inert aria-hidden="true" @endunless>
                 <p class="text-center font-[family-name:var(--font-nav)] text-[1.25rem] font-medium leading-[1.5]">{{ $first['question'] }}</p>
                 @if($first['type'] === 'tiles')
                     <div class="tiles mx-auto mt-[17px] flex max-w-[600px] flex-wrap justify-center gap-x-2.5 gap-y-[5px] sm:mt-[22px] sm:gap-[5px]">
                         @foreach($first['options'] as $o)
-                            <span class="tile flex w-[126px] min-h-[130px] flex-col items-center justify-center gap-2 border bg-white px-[5px] pb-5 pt-2.5 text-center [font-family:-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,sans-serif] text-[1rem] leading-none text-[#333] sm:min-h-[122px] sm:w-[138px] border-black/20">
+                            <{{ $ssrLive ? 'button' : 'span' }} @if($ssrLive) type="button" data-key="{{ $first['key'] }}" data-label="{{ $o['label'] }}" @click="pick($el.dataset.label)" :class="answers[$el.dataset.key] === $el.dataset.label && '!border-brand-red'" @endif class="tile {{ $ssrLive ? 'cursor-pointer transition-colors hover:border-brand-red' : '' }} flex w-[126px] min-h-[130px] flex-col items-center justify-center gap-2 border bg-white px-[5px] pb-5 pt-2.5 text-center [font-family:-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,sans-serif] text-[1rem] leading-none text-[#333] sm:min-h-[122px] sm:w-[138px] border-black/20">
                                 @if($o['img'])<img src="{{ $o['img'] }}" alt="" width="50" height="50" class="size-[50px] object-contain">@elseif($o['svg'])<span class="text-brand-navy">{!! $o['svg'] !!}</span>@else<span class="text-3xl">{{ $o['icon'] }}</span>@endif
                                 {{ $o['label'] }}
-                            </span>
+                            </{{ $ssrLive ? 'button' : 'span' }}>
                         @endforeach
                     </div>
                 @endif
             </div>
         @endif
 
-        <div x-cloak :style="!touched && holdH ? 'min-height:' + holdH + 'px' : ''">
+        <div x-cloak @if($ssrLive) x-show="touched" @endif :style="!touched && holdH ? 'min-height:' + holdH + 'px' : ''">
             <template x-if="!onForm && step">
                 <fieldset :class="touched && 'animate-fade-up'" :key="i">
                     <legend class="w-full text-center font-[family-name:var(--font-nav)] text-[1.25rem] font-medium leading-[1.5]" x-text="step.question"></legend>

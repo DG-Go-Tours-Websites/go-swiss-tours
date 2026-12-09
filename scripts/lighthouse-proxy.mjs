@@ -1,7 +1,8 @@
 // Local stand-in for the production host, used for Lighthouse runs (see docs/reference/SEO_CHECKLIST.md).
 // Serves static files straight from public/ (like Apache/LiteSpeed), brotli-compresses text and sends the production cache headers.
-// Only PHP pages go to `php artisan serve` on :8000. Usage: node scripts/lighthouse-proxy.mjs, then test http://127.0.0.1:8001/
-import http from 'node:http'; import zlib from 'node:zlib'; import fs from 'node:fs'; import path from 'node:path';
+// Only PHP pages go to `php artisan serve` on :8000; links to :8000 in the HTML are rewritten to :8001 so the test is same-origin (fonts, scripts)
+// like the live site. Usage: node scripts/lighthouse-proxy.mjs, then test http://127.0.0.1:8001/
+import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); import http from 'node:http'; import zlib from 'node:zlib'; import fs from 'node:fs'; import path from 'node:path';
 const ROOT = path.resolve(process.argv[2] || 'public');   // run from the project root
 const MIME = { '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.json': 'application/json' };
 const TEXT = /text\/html|text\/css|javascript|svg|json|xml|text\/plain/;
@@ -23,6 +24,6 @@ http.createServer((req, res0) => {
     }
   }
   const headers = { ...req.headers, host: '127.0.0.1:8000' }; delete headers['accept-encoding'];
-  const up = http.request({ host: '127.0.0.1', port: 8000, path: req.url, method: req.method, headers }, (u) => later(DELAY_HTML, () => send(req, res, u.statusCode, { ...u.headers }, u)));
+  const up = http.request({ host: '127.0.0.1', port: 8000, path: req.url, method: req.method, headers }, (u) => { if (String(u.headers['content-type']||'').includes('text/html')) { const ch=[]; u.on('data',(c)=>ch.push(c)); u.on('end',()=>{ const body=Buffer.from(Buffer.concat(ch).toString().split('127.0.0.1:8000').join('127.0.0.1:8001')); const h={...u.headers,'content-length':body.length}; later(DELAY_HTML,()=>send(req,res,u.statusCode,h,require('node:stream').Readable.from([body]))); }); } else later(DELAY_HTML, () => send(req, res, u.statusCode, { ...u.headers }, u)); });
   up.on('error', () => { res.writeHead(502); res.end(); }); req.pipe(up);
 }).listen(8001, '127.0.0.1', () => console.log('proxy up'));

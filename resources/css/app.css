@@ -317,3 +317,7 @@
     .gst-home .gst-eyebrow { font-size: .9375rem; letter-spacing: .08em; }
     .gst-home .gst-h2 { font-size: 1.875rem; line-height: 1.3; text-wrap: wrap; } /* the source breaks these lines normally (no balancing) */
 }
+
+/* Long pages (home): sections below the fold are laid out only when they come near the screen (less style/layout work at load, lower TBT).
+   The size hint keeps the scrollbar steady; `auto` remembers the real height once a section has been shown. */
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 900px; }

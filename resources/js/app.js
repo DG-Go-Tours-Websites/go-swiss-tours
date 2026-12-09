@@ -634,3 +634,18 @@ document.addEventListener('toggle', (e) => {
         d.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
     }
 }, true);
+
+
+/* ------------------------------------------------------------------
+ | Deferred photos (<x-picture defer>): rendered without src/srcset; they load when they come within 500px
+ | (vertically) or 80px (sideways, the peeking card of a carousel) of the screen. Photos inside hidden blocks never load.
+ * ------------------------------------------------------------------ */
+function initDeferImages() {
+    const imgs = [...document.querySelectorAll('img[data-defer]')];
+    if (!imgs.length) return;
+    const load = (img) => { img.srcset = img.dataset.srcset; img.src = img.dataset.src; img.removeAttribute('data-defer'); };
+    if (!('IntersectionObserver' in window)) { imgs.forEach(load); return; }
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); load(e.target); } }), { rootMargin: '500px 80px' });
+    imgs.forEach((img) => io.observe(img));
+}
+document.addEventListener('DOMContentLoaded', initDeferImages);
