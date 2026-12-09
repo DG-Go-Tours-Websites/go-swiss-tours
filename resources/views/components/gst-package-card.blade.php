@@ -75,7 +75,7 @@
         @endif
         @endif
         <div class="mt-auto flex items-end justify-between gap-4 pt-[25px]">
-        <a href="{{ $p->url() }}" class="inline-flex items-center gap-1 pb-0.5 text-[0.875rem] font-semibold leading-none tracking-[.06em] {{ $route ? 'text-brand-red hover:text-brand-red-dark' : 'text-[#7f858d] hover:text-brand-red' }}">More Info
+        <a href="{{ $p->url() }}" class="inline-flex items-center gap-1 pb-0.5 text-[0.875rem] font-semibold leading-none tracking-[.06em] {{ $route ? 'text-brand-red hover:text-brand-red-dark' : 'text-[#5f656d] hover:text-brand-red' }}">More Info<span class="sr-only"> about {{ $p->title }}</span>
             <svg viewBox="0 0 24 24" class="size-[15px]" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17M16 8l4 4-4 4"/></svg></a>
         @unless($p->review_count || $route)<div @class(['max-md:hidden' => $compact])><x-gst-package-price :package="$p" :off="$off"/></div>@endunless
         </div>

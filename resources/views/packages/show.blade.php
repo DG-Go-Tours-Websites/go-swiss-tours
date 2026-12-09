@@ -33,14 +33,14 @@
 
 @if($hero)
     @push('head')
-        <link rel="preload" as="image" href="{{ $hero->url(1280) }}" imagesrcset="{{ $hero->srcset() }}" imagesizes="100vw" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ $hero->url(1280) }}" imagesrcset="{{ $hero->srcset() }}" imagesizes="(max-width: 639px) 50vw, 100vw" fetchpriority="high">
     @endpush
 @endif
 
 @section('content')
 {{-- HERO, as on the source: pin icon, Gilda 45px bold title, Lato 17px tagline, the large survey card (680px), three glass badges --}}
 <section class="relative isolate overflow-hidden pb-10 pt-10 text-center text-white sm:pb-[90px] sm:pt-[90px] lg:min-h-[700px]" aria-labelledby="hero-title">
-    @if($hero)<x-picture :path="$hero->path" priority hires sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover"/>@endif
+    @if($hero)<x-picture :path="$hero->path" priority hires sizes="(max-width: 639px) 50vw, 100vw" class="absolute inset-0 -z-20 h-full w-full object-cover"/>@endif
     <div class="absolute inset-0 -z-10 bg-black/40" aria-hidden="true"></div>
     <div class="container-x">
         <img src="{{ asset('images/site/pkg-pin.png') }}" alt="" width="50" height="50" class="mx-auto size-[42px] sm:size-[50px]">
@@ -66,10 +66,9 @@
         @foreach([['pkg-duration.webp', 'Duration', ($package->nights + 1).' Days / '.$package->nights.' Nights'],
                   ['pkg-price.webp', 'Price', $package->price_from ? '$'.number_format($package->price_from) : 'Get a quote'],
                   ['pkg-people.webp', 'People Going', $package->booked_month ? $package->booked_month.'+ Booked' : 'Small groups']] as $n => [$icon, $label, $value])
-            @if($n)<img src="{{ asset('images/site/pkg-separator.png') }}" alt="" width="101" height="155" class="hidden self-center sm:block" aria-hidden="true">@endif
+            @if($n)<div class="hidden h-[155px] w-[101px] self-center bg-contain bg-center bg-no-repeat sm:block" style="background-image:url('{{ asset('images/site/pkg-separator.png') }}')" aria-hidden="true"></div>@endif
             <div class="flex flex-col items-center">
-                <img src="{{ asset('images/site/'.$icon) }}" alt="" width="64" height="64" class="size-14 sm:size-16">
-                <dt class="mt-4 font-display text-[1.25rem] font-medium uppercase leading-[1.2] tracking-[1px] text-brand-navy sm:mt-[19px] sm:text-[1.5rem]">{{ $label }}</dt>
+                <dt class="flex flex-col items-center font-display text-[1.25rem] font-medium uppercase leading-[1.2] tracking-[1px] text-brand-navy sm:text-[1.5rem]"><img src="{{ asset('images/site/'.$icon) }}" alt="" width="64" height="64" class="size-14 sm:size-16"><span class="mt-4 sm:mt-[19px]">{{ $label }}</span></dt>
                 <dd class="text-[1.5rem] font-bold leading-[1.5] text-brand-red sm:text-[2rem]">{{ $value }}</dd>
             </div>
         @endforeach

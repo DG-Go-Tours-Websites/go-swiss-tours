@@ -3,12 +3,12 @@
      links and details Lato 18px (#011a1d), copyright Gilda 18px light. --}}
 @php
     $tel = preg_replace('/[^+\d]/', '', $site['phone'] ?? '');
-    $logoSrc = asset('images/site/logo.png').'?v='.@filemtime(public_path('images/site/logo.png'));
+    $logoSrc = asset('images/site/logo.webp').'?v='.@filemtime(public_path('images/site/logo.webp'));
 @endphp
 <footer class="site-footer bg-white text-brand-navy {{ trim(View::yieldContent('flush_footer')) ? '' : 'mt-16' }}">
     <div class="container-x py-12 sm:py-16 lg:py-[90px]">
         <div class="mx-auto max-w-[1290px]">
-        <div class="sm:text-center"><a href="{{ route('home') }}" class="inline-block"><img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="h-16 w-auto sm:mx-auto sm:h-20 lg:h-32" loading="lazy"></a></div>
+        <div class="sm:text-center"><a href="{{ route('home') }}" class="inline-block"><img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}" width="262" height="100" class="h-16 w-auto sm:mx-auto sm:h-20 lg:h-32" loading="lazy"></a></div>
         <div class="mt-[45px] grid gap-6 px-1 sm:mt-10 sm:grid-cols-3 sm:gap-8 sm:px-0 sm:gap-5 lg:mt-[65px] lg:grid-cols-[39%_28%_20%] lg:[&>*]:p-2.5">
             <ul class="space-y-4 sm:space-y-5">
                 @if($tel)

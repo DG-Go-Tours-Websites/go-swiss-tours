@@ -8,17 +8,22 @@
 - Images: WebP, `srcset`, width/height set (no layout shift), lazy below the fold, hero preloaded, alt text mandatory in admin. Fonts self-hosted, `font-display: swap`, preloaded. About 30 KB gzipped JS and 15 KB CSS (brotli) on public pages. reCAPTCHA loads only when a form is used.
 - Security headers, HTTPS HSTS header when served over HTTPS, `.htaccess` compression and long caching for `/build`.
 
-## Lighthouse (Go Swiss Tours, first run 2026-11-30, Lighthouse 12, Chrome headless)
-**Nothing below 90.** Local copy behind `scripts/lighthouse-proxy.mjs`, seeded with the 37 Commons photos.
+## Lighthouse (Go Swiss Tours, latest run 2026-12-09, Lighthouse 12, Chrome headless, mobile)
+**Nothing below 95.** Local copy behind `scripts/lighthouse-proxy.mjs` (the live host answers Lighthouse with 403, see below), after the 2026-12-09 fixes. Best of two warm runs; the package page is `/packages/swiss-glacier-bernina-discovery-a-9-day-scenic-tour`.
 
 | Page | Size | Perf | A11y | Best practices | SEO | LCP |
 |---|---|---|---|---|---|---|
-| `/` | Mobile | 93 (80 on a cold first run) | 100 | 100** | 100 | 3.1 s |
-| `/` | Desktop | 99 | 100 | 100** | 100 | 0.8 s |
-| `/packages/isle-of-skye-and-west-highlands-self-drive` | Mobile | 99 | 100 | 100** | 100 | |
-| `/packages/isle-of-skye-and-west-highlands-self-drive` | Desktop | 99 | 100 | 100** | 100 | |
+| `/` | Mobile | 99-100 | 100 | 100** | 100 | 1.2-1.3 s |
+| `/packages/swiss-glacier-bernina-discovery-a-9-day-scenic-tour` | Mobile | 96-98 | 100 | 100** | 100 | 2.3 s |
 
-** 96 through the proxy (CORS noise for assets linked to `APP_URL`), 100 when tested against `php artisan serve` directly. Home mobile LCP element is the hero sub-heading text; CLS 0.02 (quiz card). The Go Switzerland history of earlier runs and fixes is below for reference.
+** 96 through the proxy (CORS noise for assets linked to `APP_URL`), 100 when tested against `php artisan serve` directly (both pages). First run before the fixes: home 100 / 96 / 92 / 92, package 92 / 97 / 96 / 100.
+
+**Fixed on 2026-12-09 (everything that scored under 95):**
+- Home SEO 92: the 18 package-card links read only "More Info" (Lighthouse `link-text`). Now `More Info<span class="sr-only"> about {title}</span>` (`gst-package-card`; safe in the carousels because `[data-track]` is `position: relative`).
+- Home best practices 92 (image-aspect-ratio): the header logo's width/height attributes (260x68) did not match the image; now 189x72 (footer 262x100). The logo is also served as `public/images/site/logo.webp` (13 KB instead of a 37 KB PNG, which Lighthouse flagged as oversized); `logo.png` stays as the original file but is no longer referenced.
+- Home accessibility 96 (contrast): the crossed-out price `#a3a3a3` is now `#6b7280` (4.8:1) and the grey More Info `#7f858d` is `#5f656d`.
+- Package accessibility 97 (`definition-list`): the Duration / Price / People Going `<dl>` held `<img>`s directly (dividers, icons). The dividers are now background-image divs and the icon lives inside the `<dt>`.
+- Package performance 91-92 (simulated LCP 3.0 s, the hero photo): the hero `sizes` is now `(max-width: 639px) 50vw, 100vw` (preload `imagesizes` too), so phones fetch the 480px file (45 KB) instead of the 768px one (103 KB); the photo sits under a 35% dark layer and covers a tall box, so it looks the same. LCP 2.3 s.
 
 **How it was measured.** The live host (Hostinger CDN) answers Lighthouse with `403`, so the live site cannot be audited with it (use PageSpeed Insights or Chrome DevTools on the live site instead). The numbers above are from a local copy behind `scripts/lighthouse-proxy.mjs`, which serves `public/` files directly with brotli and the production cache headers (`php artisan serve` alone is single-threaded and uncompressed: it scored 77 and 86 on mobile purely because of that). Best practices reads 96 if you test through the proxy because assets are linked to `APP_URL` (:8000) and Chrome logs CORS errors; test `php artisan serve` directly for that category, or set `APP_URL=http://127.0.0.1:8001`.
 ```

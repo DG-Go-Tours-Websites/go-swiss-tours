@@ -33,7 +33,7 @@
     // White wordmark for the transparent header over the home hero (an uploaded logo, Site settings, is shown as uploaded).
     $logoSrc = $logo ? $logo->url(min(480, max($logo->widths))) : asset('images/site/logo-white.png').'?v='.@filemtime(public_path('images/site/logo-white.png'));
     // Coloured logo: the sticky (scrolled) header and light pages, as on goswisstours.com. An uploaded logo is used in both states.
-    $logoColour = $logo ? $logoSrc : asset('images/site/logo.png').'?v='.@filemtime(public_path('images/site/logo.png'));
+    $logoColour = $logo ? $logoSrc : asset('images/site/logo.webp').'?v='.@filemtime(public_path('images/site/logo.webp'));
     $light = \Illuminate\Support\Facades\View::hasSection('light_header'); // inner pages: light grey bar, navy text, coloured logo (as on goswisstours.com)
     $solid = $light || \Illuminate\Support\Facades\View::hasSection('solid_header');
     if ($light) { $logoSrc = $logoColour; }
@@ -52,8 +52,8 @@
     <div class="container-x flex items-center justify-between gap-4 xl:px-[45px] {{ $light ? 'text-brand-navy' : 'text-white' }} transition-[padding,color] duration-300"
          :class="[bar ? 'py-2 lg:py-3' : 'py-3'{{ $light ? '' : ", bar ? '!text-brand-navy' : ''" }}]">
         <a href="{{ route('home') }}" class="shrink-0{{ $light ? ' max-lg:py-0.5' : '' }}" aria-label="{{ $site['brand_name'] }}">
-            <img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="{{ $light ? 'h-[4.5rem]' : 'h-11 lg:h-[4.5rem]' }} w-auto" @unless($light) :class="(bar) && 'hidden'" @endunless>
-            @unless($light)<img src="{{ $logoColour }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="hidden h-11 w-auto lg:h-[4.5rem]" :class="(bar) && '!block'">@endunless
+            <img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}" width="189" height="72" class="{{ $light ? 'h-[4.5rem]' : 'h-11 lg:h-[4.5rem]' }} w-auto" @unless($light) :class="(bar) && 'hidden'" @endunless>
+            @unless($light)<img src="{{ $logoColour }}" alt="{{ $site['brand_name'] }}" width="189" height="72" class="hidden h-11 w-auto lg:h-[4.5rem]" :class="(bar) && '!block'">@endunless
         </a>
 
         <nav class="hidden lg:flex items-center whitespace-nowrap font-[family-name:var(--font-nav)] text-[0.75rem] font-medium uppercase xl:text-[0.9375rem]" aria-label="Main">
