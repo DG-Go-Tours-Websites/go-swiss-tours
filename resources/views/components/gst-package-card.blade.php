@@ -30,16 +30,19 @@
             </p>
         @endif
         @if($route)
-            {{-- rail card: title left, price right --}}
-            <div @class(['flex items-center justify-between gap-4', 'mt-[33px]' => $p->booked_month])>
-                <h3 class="min-w-0 flex-1 text-[1.25rem] font-semibold capitalize leading-[1.5] tracking-[.06em] text-[#1f2a44]"><a href="{{ $p->url() }}" class="hover:text-brand-red">{{ \Illuminate\Support\Str::title($p->title) }}</a></h3>
-                <x-gst-package-price :package="$p" :off="$off"/>
+            {{-- rail card: the title has its own full-width line (as on the other cards); the price sits on the right of the Customer Reviews row (on phones, beside the title) --}}
+            <div @class(['max-md:flex max-md:items-center max-md:justify-between max-md:gap-4' => $compact, 'mt-[33px]' => $p->booked_month, 'max-md:mt-[30px]' => $compact && $p->booked_month])>
+            <h3 @class(['text-[1.25rem] font-semibold capitalize leading-[1.5] tracking-[.06em] text-[#1f2a44]', 'max-md:min-w-0 max-md:flex-1 max-md:text-[1rem] max-md:tracking-[.03em]' => $compact])><a href="{{ $p->url() }}" class="hover:text-brand-red">{{ \Illuminate\Support\Str::title($p->title) }}</a></h3>
+            @if($compact)<div class="shrink-0 md:hidden"><x-gst-package-price :package="$p" :off="$off"/></div>@endif
             </div>
             @if($p->review_count)
-                <p class="mt-[30px] flex items-center gap-1 text-[0.875rem] capitalize leading-[1.5] tracking-[.06em] text-[#1f2a44]">
+                <div @class(['mt-5 flex items-end justify-between gap-4', 'max-md:mt-[30px]' => $compact])>
+                <p class="flex items-center gap-1 pb-0.5 text-[0.875rem] capitalize leading-[1.5] tracking-[.06em] text-[#1f2a44]">
                     <svg viewBox="0 0 576 512" class="size-4 shrink-0 text-[#e7ac22]" fill="currentColor" aria-hidden="true"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"/></svg>
                     {{ $p->review_count }} Customer Reviews
                 </p>
+                <div @class(['max-md:hidden' => $compact])><x-gst-package-price :package="$p" :off="$off"/></div>
+                </div>
             @endif
             <p class="mt-[25px] text-[1rem] font-semibold leading-[1.2] tracking-[.06em]">Tour Locations:</p>
             <p class="mt-5 line-clamp-2 text-[1.125rem] leading-[27px] text-brand-navy" aria-label="Tour locations: {{ implode(', ', $route) }}">
@@ -77,7 +80,7 @@
         <div class="mt-auto flex items-end justify-between gap-4 pt-[25px]">
         <a href="{{ $p->url() }}" class="inline-flex items-center gap-1 pb-0.5 text-[0.875rem] font-semibold leading-none tracking-[.06em] {{ $route ? 'text-brand-red hover:text-brand-red-dark' : 'text-[#5f656d] hover:text-brand-red' }}">More Info<span class="sr-only"> about {{ $p->title }}</span>
             <svg viewBox="0 0 24 24" class="size-[15px]" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17M16 8l4 4-4 4"/></svg></a>
-        @unless($p->review_count || $route)<div @class(['max-md:hidden' => $compact])><x-gst-package-price :package="$p" :off="$off"/></div>@endunless
+        @unless($p->review_count)<div @class(['max-md:hidden' => $compact])><x-gst-package-price :package="$p" :off="$off"/></div>@endunless
         </div>
         <button type="button" class="btn btn-primary mt-7 w-full !py-[14px] !text-[1.25rem] !font-light" data-title="Get a quote: {{ $p->title }}"
                 @click="$store.modal.show({form:'package_quote', packageId: {{ $p->id }}, ...$el.dataset})">Get a Quote</button>
