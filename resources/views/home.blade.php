@@ -166,7 +166,7 @@
                 <p class="mt-5 font-[family-name:var(--font-ui)] max-md:hidden text-[1.25rem] leading-[1.1] tracking-[.06em] lg:text-[1.375rem]">{{ $tagline }}</p>
             </div>
             <div class="relative min-w-0 md:px-[15px]" data-gst-slider>
-                <div data-track class="flex snap-x snap-mandatory items-stretch gap-2.5 overflow-x-auto pb-6 md:items-start lg:gap-[30px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div data-track class="flex snap-x snap-mandatory items-start gap-2.5 overflow-x-auto pb-6 lg:gap-[30px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     @foreach($list as $p)
                         <x-gst-package-card :package="$p" compact class="w-[calc(100%-40px)] shrink-0 snap-start md:w-[calc(100%-80px)] lg:w-[calc(50%-15px)]"/>
                     @endforeach
