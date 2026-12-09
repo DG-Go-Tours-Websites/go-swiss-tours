@@ -216,6 +216,18 @@
     </div>
 </section>
 
+{{-- YOU MIGHT ALSO LIKE: other packages of the same tour type --}}
+@if($related->isNotEmpty())
+<section class="bg-brand-cream py-14 lg:py-[90px]" aria-labelledby="related-title">
+    <div class="container-x max-w-[calc(1290px+3rem)]">
+        <h2 id="related-title" class="gst-h2 text-center text-brand-navy">You Might Also Like</h2>
+        <div class="mt-10 grid gap-[30px] md:grid-cols-2 lg:grid-cols-3">
+            @foreach($related as $rel)<x-gst-package-card :package="$rel" compact/>@endforeach
+        </div>
+    </div>
+</section>
+@endif
+
 @php
     $articleCategory = ['self-drive' => 'Self Drive', 'coach-tours' => 'Coach Tours'][$package->tourType?->slug] ?? 'Chauffeur Driven';
 @endphp
