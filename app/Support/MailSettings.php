@@ -12,9 +12,20 @@ use Illuminate\Support\Facades\Mail;
  */
 class MailSettings
 {
+    /** 'server' = the hosting's built-in mail (no login), 'smtp' = a mailbox login, null = whatever the server's .env says. */
+    public static function mode(): ?string
+    {
+        $m = Setting::get('mail_mode');
+        if ($m === 'server' || $m === 'smtp') {
+            return $m === 'smtp' && blank(Setting::get('mail_host')) ? null : $m;
+        }
+
+        return $m === 'env' || blank(Setting::get('mail_host')) ? null : 'smtp';
+    }
+
     public static function configured(): bool
     {
-        return filled(Setting::get('mail_host'));
+        return self::mode() !== null;
     }
 
     public static function password(): ?string
@@ -30,7 +41,18 @@ class MailSettings
     /** Copy the saved SMTP details into the mail config (no-op when none are saved). */
     public static function apply(): void
     {
-        if (! self::configured()) {
+        $mode = self::mode();
+        if ($mode === null) {
+            return;
+        }
+        config([
+            'mail.from.address' => Setting::get('mail_from_address') ?: config('mail.from.address'),
+            'mail.from.name' => Setting::get('mail_from_name') ?: (Setting::get('brand_name') ?: config('mail.from.name')),
+        ]);
+        if ($mode === 'server') {
+            config(['mail.default' => 'sendmail', 'mail.mailers.sendmail' => ['transport' => 'sendmail', 'path' => config('mail.mailers.sendmail.path', '/usr/sbin/sendmail -bs -i')]]);
+            Mail::purge('sendmail');
+
             return;
         }
         $enc = Setting::get('mail_encryption', 'ssl');

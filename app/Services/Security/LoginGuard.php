@@ -79,10 +79,37 @@ class LoginGuard
     }
 
     /** Email the locked-out IP address to the security alert address (never blocks the login page if mail fails). */
+    /** The addresses that get lock-out alerts: the security alert email, else the enquiry notification emails. */
+    public function recipients(): array
+    {
+        return collect(preg_split('/[,;\s]+/', (string) (Setting::get('security_alert_email') ?: Setting::get('notification_emails'))))
+            ->filter(fn ($e) => filter_var($e, FILTER_VALIDATE_EMAIL))->values()->all();
+    }
+
+    /** Sends a sample alert now (Admin > Login security > Send a test alert). Returns [ok, message]. */
+    public function sendTestAlert(): array
+    {
+        $to = $this->recipients();
+        if (! $to) {
+            return [false, 'No alert email address is set. Type one in "Send lock-out alerts to" and save first.'];
+        }
+        try {
+            MailSettings::apply();
+            if (! MailSettings::deliverable()) {
+                return [false, 'Email is not set up yet: the server only writes messages to a log file. Open Email delivery and choose how to send.'];
+            }
+            $site = Setting::get('brand_name', config('app.name'));
+            Mail::raw("This is a TEST of the lock-out alert for {$site} ({$this->host()}).\n\nA real alert looks the same and contains the IP address that was locked out.\nIP address: 203.0.113.7 (example)\nTime: ".now()->toDateTimeString()."\n", fn ($m) => $m->to($to)->subject("[{$site}] TEST: admin login alert"));
+        } catch (\Throwable $e) {
+            return [false, 'The email could not be sent: '.$e->getMessage()];
+        }
+
+        return [true, 'Test alert sent to '.implode(', ', $to).'. Check the inbox (and spam).'];
+    }
+
     private function alert(string $ip, int $minutes, int $hits): void
     {
-        $to = collect(preg_split('/[,;\s]+/', (string) (Setting::get('security_alert_email') ?: Setting::get('notification_emails'))))
-            ->filter(fn ($e) => filter_var($e, FILTER_VALIDATE_EMAIL))->values()->all();
+        $to = $this->recipients();
         if (! $to) {
             return;
         }

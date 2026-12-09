@@ -78,6 +78,13 @@ class LoginSecurityController extends AdminController
         return redirect()->route('admin.login-security.edit')->with('status', 'Login security saved.'.($old !== $d['admin_login_slug'] ? ' Your new sign-in address is '.url('admin/'.$d['admin_login_slug']).': bookmark it.' : ''));
     }
 
+    public function testAlert(LoginGuard $guard)
+    {
+        [$ok, $message] = $guard->sendTestAlert();
+
+        return back()->with($ok ? 'status' : 'security_error', $message);
+    }
+
     public function testKey(LoginGuard $guard)
     {
         $r = $guard->testKey();

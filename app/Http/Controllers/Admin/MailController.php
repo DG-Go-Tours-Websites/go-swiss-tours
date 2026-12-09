@@ -16,6 +16,7 @@ class MailController extends AdminController
         $pw = MailSettings::password();
 
         return view('admin.mail', [
+            'mode' => Setting::get('mail_mode', MailSettings::configured() ? 'smtp' : 'env'),
             'host' => Setting::get('mail_host', ''), 'port' => Setting::get('mail_port', '465'), 'enc' => Setting::get('mail_encryption', 'ssl'),
             'username' => Setting::get('mail_username', ''), 'passwordHint' => filled($pw) ? '••••••••' : null,
             'fromAddress' => Setting::get('mail_from_address', ''), 'fromName' => Setting::get('mail_from_name', ''),
@@ -26,7 +27,8 @@ class MailController extends AdminController
     public function update(Request $request)
     {
         $d = $request->validate([
-            'mail_host' => ['nullable', 'string', 'max:150', 'regex:/^[A-Za-z0-9.\-]+$/'],
+            'mail_mode' => ['required', 'in:server,smtp,env'],
+            'mail_host' => ['required_if:mail_mode,smtp', 'nullable', 'string', 'max:150', 'regex:/^[A-Za-z0-9.\-]+$/'],
             'mail_port' => ['nullable', 'integer', 'min:1', 'max:65535'],
             'mail_encryption' => ['required', 'in:ssl,tls,none'],
             'mail_username' => ['nullable', 'string', 'max:190'],
@@ -35,17 +37,18 @@ class MailController extends AdminController
             'mail_from_name' => ['nullable', 'string', 'max:100'],
         ], ['mail_host.regex' => 'The server name has letters, numbers, dots and dashes only, e.g. smtp.hostinger.com.']);
 
+        Setting::put('mail_mode', $d['mail_mode']); // 'env' is kept so an old SMTP login does not switch itself back on
         foreach (['mail_host', 'mail_port', 'mail_encryption', 'mail_username', 'mail_from_address', 'mail_from_name'] as $k) {
             Setting::put($k, filled($d[$k] ?? null) ? trim((string) $d[$k]) : null);
         }
         if (filled($d['mail_password'] ?? null)) {
             Setting::put('mail_password_enc', Crypt::encryptString($d['mail_password']));
         }
-        if ($request->boolean('remove_password') || blank($d['mail_host'] ?? null)) {
+        if ($request->boolean('remove_password')) {
             Setting::put('mail_password_enc', null);
         }
 
-        return redirect()->route('admin.mail.edit')->with('status', blank($d['mail_host'] ?? null) ? 'Saved. No SMTP server: the server\'s own mail settings are used.' : 'Saved. Send a test email to check it.');
+        return redirect()->route('admin.mail.edit')->with('status', 'Saved. Send a test email to check it arrives.');
     }
 
     public function test(Request $request)
@@ -53,7 +56,7 @@ class MailController extends AdminController
         $to = $request->validate(['to' => ['required', 'email']])['to'];
         MailSettings::apply();
         if (! MailSettings::deliverable()) {
-            return back()->withInput()->with('mail_error', 'No SMTP server is set, and the server\'s mail setting ("'.config('mail.default').'") only writes messages to a log file. Fill in the SMTP details above and save first.');
+            return back()->withInput()->with('mail_error', 'Email is not set up: the server\'s own mail setting ("'.config('mail.default').'") only writes messages to a log file. Choose "Hosting mail" or an SMTP login above and save first.');
         }
         try {
             Mail::raw('This is a test email from '.Setting::get('brand_name', config('app.name')).'. If you can read it, email delivery works: enquiry notifications and login lock-out alerts will arrive.', fn ($m) => $m->to($to)->subject('Test email from '.Setting::get('brand_name', config('app.name'))));

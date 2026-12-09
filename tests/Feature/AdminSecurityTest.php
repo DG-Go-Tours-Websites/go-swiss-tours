@@ -149,7 +149,7 @@ class AdminSecurityTest extends TestCase
         $this->get('/admin/email')->assertOk()->assertSee('Emails are NOT being sent'); // test env uses the array mailer
         $this->post('/admin/email/test', ['to' => 'me@example.com'])->assertSessionHas('mail_error');
 
-        $this->put('/admin/email', ['mail_host' => 'smtp.example.com', 'mail_port' => 465, 'mail_encryption' => 'ssl', 'mail_username' => 'u@example.com', 'mail_password' => 'secret-pw', 'mail_from_address' => 'noreply@example.com', 'mail_from_name' => 'Site'])->assertSessionHasNoErrors();
+        $this->put('/admin/email', ['mail_mode' => 'smtp', 'mail_host' => 'smtp.example.com', 'mail_port' => 465, 'mail_encryption' => 'ssl', 'mail_username' => 'u@example.com', 'mail_password' => 'secret-pw', 'mail_from_address' => 'noreply@example.com', 'mail_from_name' => 'Site'])->assertSessionHasNoErrors();
         $this->assertNotSame('secret-pw', Setting::get('mail_password_enc'));
         MailSettings::apply();
         $this->assertSame('smtp', config('mail.default'));
@@ -158,6 +158,25 @@ class AdminSecurityTest extends TestCase
         $this->assertSame('secret-pw', config('mail.mailers.smtp.password'));
         $this->assertSame('noreply@example.com', config('mail.from.address'));
         $this->assertTrue(MailSettings::deliverable());
+    }
+
+    public function test_hosting_mail_mode_needs_no_login_and_alerts_can_be_tested(): void
+    {
+        $this->actingAs($this->user(), 'admin');
+        Setting::put('security_alert_email', 'owner@example.com');
+        $this->put('/admin/email', ['mail_mode' => 'server', 'mail_encryption' => 'ssl'])->assertSessionHasNoErrors();
+        MailSettings::apply();
+        $this->assertSame('sendmail', config('mail.default'));
+        $this->assertTrue(MailSettings::deliverable());
+        $this->put('/admin/email', ['mail_mode' => 'smtp', 'mail_encryption' => 'ssl'])->assertSessionHasErrors('mail_host'); // SMTP needs a server
+
+        // test alert: refused (with a reason) while mail is not deliverable, sent through the mailer otherwise
+        config(['mail.default' => 'array']);
+        Setting::put('mail_mode', 'env');
+        $this->post('/admin/login-security/test-alert')->assertSessionHas('security_error');
+        Setting::put('mail_mode', null);
+        config(['mail.default' => 'log']);
+        $this->post('/admin/login-security/test-alert')->assertSessionHas('security_error');
     }
 
     public function test_editors_cannot_open_email_delivery(): void

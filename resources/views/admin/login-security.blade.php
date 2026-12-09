@@ -46,6 +46,12 @@
         <div><button class="btn btn-primary">Save</button></div>
     </form>
 
+    <form method="POST" action="{{ route('admin.login-security.test-alert') }}" class="rounded-xl bg-white p-5 shadow">@csrf
+        <h2 class="text-xl">Lock-out alert email</h2>
+        <p class="mt-1 text-sm text-ink-soft">Save the address above first, then send yourself a sample alert to check it arrives. How the email is sent is set in <a class="underline" href="{{ route('admin.mail.edit') }}">Email delivery</a>.</p>
+        <button class="btn btn-outline btn-sm mt-3">Send a test alert</button>
+    </form>
+
     @if($keyHint)
         <form method="POST" action="{{ route('admin.login-security.test-key') }}" class="rounded-xl bg-white p-5 shadow">@csrf
             <button class="btn btn-outline btn-sm">Test the API key</button>
