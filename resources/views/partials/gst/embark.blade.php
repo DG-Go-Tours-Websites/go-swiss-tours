@@ -6,7 +6,7 @@
     @if($embark)<x-picture :path="$embark->path" sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover"/>@endif
     <span class="absolute inset-0 -z-10 bg-[#183448]/[.41]" aria-hidden="true"></span>
     <img src="{{ asset('images/site/embark-tag.png') }}" alt="" width="114" height="142" loading="lazy" class="mx-auto h-[90px] w-auto md:h-[100px] lg:h-[142px]">
-    <h2 id="embark-title" class="mx-auto mt-6 max-w-[56rem] md:mt-10 text-[1.75rem] font-semibold leading-[1.3] tracking-[.1em] text-[#fdfaf5] [text-shadow:0_0_10px_rgb(0_0_0/.3)] lg:text-[2.8125rem]">Embark on Your Next Adventure <span class="sm:block">Book Your Dream Tour Today!</span></h2>
+    <h2 id="embark-title" class="mx-auto mt-6 max-w-[56rem] md:mt-10 text-[1.5625rem] font-semibold leading-[1.3] md:text-[1.75rem] tracking-[.1em] text-[#fdfaf5] [text-shadow:0_0_10px_rgb(0_0_0/.3)] lg:text-[2.8125rem]">Embark on Your Next Adventure <span class="md:block">Book Your Dream Tour Today!</span></h2>
     <dl class="mx-auto mt-[45px] grid max-w-[44rem] grid-cols-[143px_143px] justify-center gap-x-[37px] gap-y-[30px] md:mt-10 md:grid-cols-2 md:gap-5 lg:mt-[50px] lg:flex lg:max-w-none lg:justify-center">
         @foreach([[214, 'Swiss Locations'], [149, $toursLabel], [12, 'Personal Advisors'], [7, 'Days Support']] as [$n, $l])
             <div class="flex h-[118px] flex-col-reverse items-center justify-center gap-2 border-2 border-white px-1 md:h-auto md:justify-start md:gap-5 md:px-2 md:py-[30px] lg:h-[176px] lg:w-[174px]">

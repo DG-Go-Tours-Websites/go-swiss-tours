@@ -19,10 +19,15 @@
                             <span>{{ $n }}. {{ $faq->question }}</span>
                             <x-icon name="chevron-down" class="size-5 shrink-0 transition-transform group-open:rotate-180"/>
                         </summary>
-                        <div class="gst-prose px-8 py-5">{!! \App\Support\Html::clean(str_starts_with(trim($faq->answer), '<') ? $faq->answer : '<p>'.e($faq->answer).'</p>') !!}</div>
+                        <div class="gst-prose px-5 py-5 max-md:font-[family-name:var(--font-nav)] max-md:[&_*]:text-[1rem] md:px-8">{!! \App\Support\Html::clean(str_starts_with(trim($faq->answer), '<') ? $faq->answer : '<p>'.e($faq->answer).'</p>') !!}</div>
                     </details>
                 @endforeach
             </div>
         @endforeach
     @endif
+@endsection
+
+{{-- As on the source's FAQs page: "Embark on Your Next Adventure" between the questions and the reviews --}}
+@section('after')
+    @include('partials.gst.embark')
 @endsection

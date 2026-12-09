@@ -22,13 +22,13 @@
     // Title sizes that differ from the default (46px bold uppercase) on the source pages
     // Pages whose source hero shows the large survey card (680px, 138x122 tiles)
     $largeSurvey = ['team', 'why-us', 'testimonials', 'blog.index'];
-    $titleClasses = ['contact' => 'text-[1.9rem] font-semibold uppercase sm:text-[3.125rem]', 'terms' => 'text-[2.2rem] font-semibold sm:text-[4.6875rem]', 'privacy' => 'text-[2.2rem] font-semibold sm:text-[4.6875rem]'];
+    $titleClasses = ['contact' => 'text-[1.75rem] font-semibold uppercase sm:text-[3.125rem]', 'blog.index' => 'text-[1.75rem] font-bold uppercase sm:text-[2.875rem]', 'terms' => 'text-[2.2rem] font-semibold sm:text-[4.6875rem]', 'privacy' => 'text-[2.2rem] font-semibold sm:text-[4.6875rem]'];
     $routeName = request()->route()?->getName();
     $key = $routeName === 'pages.show' ? request()->route('slug') : $routeName;
     [$hStem, $hTitle, $hText, $hSurvey] = $heroes[$key] ?? ['gst-hero', $heroTitle ?? ($page->title ?? 'Go Swiss Tours'), $heroText ?? null, true];
 @endphp
 @section('content')
-    @include('partials.gst.page-hero', ['stem' => $heroStem ?? $hStem, 'title' => $hTitle, 'subtitle' => $hText, 'survey' => $survey ?? $hSurvey, 'titleClass' => $titleClasses[$key] ?? null, 'large' => in_array($key, $largeSurvey, true)])
+    @include('partials.gst.page-hero', ['stem' => $heroStem ?? $hStem, 'title' => $hTitle, 'subtitle' => $hText, 'survey' => $survey ?? $hSurvey, 'titleClass' => $titleClasses[$key] ?? null, 'subtitleClass' => $key === 'contact' ? 'leading-[1.2] max-sm:max-w-[267px] max-sm:font-[family-name:var(--font-ui)] max-sm:text-[1rem] max-sm:font-semibold max-sm:capitalize max-sm:leading-[1.3] max-sm:tracking-[1px] sm:text-[1.5rem] sm:tracking-[.04em]' : null, 'large' => in_array($key, $largeSurvey, true)])
     @hasSection('main')
         <div class="bg-white">
             <div class="container-x py-14 lg:py-20">@yield('main')</div>

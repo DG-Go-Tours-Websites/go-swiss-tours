@@ -51,8 +51,8 @@
          sticky header) with the coloured logo and navy menu. Light pages: always #f7f8fa, coloured logo, navy menu. --}}
     <div class="container-x flex items-center justify-between gap-4 xl:px-[45px] {{ $light ? 'text-brand-navy' : 'text-white' }} transition-[padding,color] duration-300"
          :class="[bar ? 'py-2 lg:py-3' : 'py-3'{{ $light ? '' : ", bar ? '!text-brand-navy' : ''" }}]">
-        <a href="{{ route('home') }}" class="shrink-0" aria-label="{{ $site['brand_name'] }}">
-            <img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="h-11 w-auto lg:h-[4.5rem]" @unless($light) :class="(bar) && 'hidden'" @endunless>
+        <a href="{{ route('home') }}" class="shrink-0{{ $light ? ' max-lg:py-0.5' : '' }}" aria-label="{{ $site['brand_name'] }}">
+            <img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="{{ $light ? 'h-[4.5rem]' : 'h-11 lg:h-[4.5rem]' }} w-auto" @unless($light) :class="(bar) && 'hidden'" @endunless>
             @unless($light)<img src="{{ $logoColour }}" alt="{{ $site['brand_name'] }}" width="260" height="68" class="hidden h-11 w-auto lg:h-[4.5rem]" :class="(bar) && '!block'">@endunless
         </a>
 

@@ -10,6 +10,8 @@
     $reviewsLight = $reviewsLight ?? false;
     $reviewsSlider = $reviewsSlider ?? false;
     $reviewsBoxed = $reviewsBoxed ?? false;
+    // Inner pages on phones (as the source's mobile inner pages): reviews and articles titles 25px, payments title 30px
+    $innerMobile = ! request()->routeIs('home');
 @endphp
 @unless($quoteOnly ?? false)
 {{-- 10. REVIEWS --}}
@@ -22,7 +24,7 @@
     <div class="container-x">
         <div class="text-center">
             <p class="gst-eyebrow {{ $reviewsLight ? '' : 'on-dark' }}">Journey Highlights</p>
-            <h2 id="reviews-title" class="gst-h2 mx-auto mt-4 max-w-3xl {{ $reviewsLight ? '' : '!text-white' }} {{ $reviewsSlider || $reviewsBoxed ? 'max-w-[44rem] lg:!leading-[1.1] lg:!tracking-[1px]' : '' }} {{ $reviewsBoxed ? 'lg:!max-w-[42rem] lg:![text-wrap:wrap]' : '' }}">What Travelers Are Saying About Our Tours</h2>
+            <h2 id="reviews-title" class="gst-h2 mx-auto mt-4 max-w-3xl {{ $innerMobile ? 'max-md:!text-[1.5625rem] max-md:!leading-[1.3]' : '' }} {{ $reviewsLight ? '' : '!text-white' }} {{ $reviewsSlider || $reviewsBoxed ? 'max-w-[44rem] lg:!leading-[1.1] lg:!tracking-[1px]' : '' }} {{ $reviewsBoxed ? 'lg:!max-w-[42rem] lg:![text-wrap:wrap]' : '' }}">What Travelers Are Saying About Our Tours</h2>
         </div>
         @if($reviewsSlider)<div data-gst-slider class="relative mx-auto mt-10 max-w-[1269px] lg:mt-[30px]"><div data-track class="flex snap-x snap-mandatory items-start gap-[15px] overflow-x-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         @else
@@ -66,7 +68,7 @@
 <section class="bg-white py-14 text-center lg:py-20" aria-labelledby="how-title">
     <div class="container-x">
         <p class="gst-eyebrow">Travel Made Easy</p>
-        <h2 id="how-title" class="gst-h2 mx-auto mt-4 max-w-3xl">Stress-Free Payments with Our Simple Online Booking System</h2>
+        <h2 id="how-title" class="gst-h2 mx-auto mt-4 max-w-3xl {{ $innerMobile ? 'max-md:!text-[1.875rem] max-md:!leading-[1.3]' : '' }}">Stress-Free Payments with Our Simple Online Booking System</h2>
         <p class="mx-auto mt-5 max-w-2xl text-[1rem] leading-[1.3] tracking-[.03em] text-ink-soft md:text-[1.125rem] md:leading-[1.8] md:tracking-normal">Planning a group trip should be fun, not stressful. Our easy-to-use payment system eliminates the hassle of chasing down payments from your group, making booking smooth and simple.</p>
         <ol data-carousel="md" class="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 text-left [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
             @foreach([['wallet', 'No More Payment Hassles', 'Each traveler pays individually online, so managing payments is easy and hassle-free.'],
@@ -93,7 +95,7 @@
 @if($posts->isNotEmpty() && ! ($noArticles ?? false))
 <section class="bg-white py-14 lg:py-[90px]" aria-labelledby="articles-title">
     <div class="container-x">
-        <h2 id="articles-title" class="gst-h2 text-center uppercase !leading-[1.2] [.gst-home_&]:normal-case [.gst-home_&]:!leading-[1.3]">Our Articles</h2>
+        <h2 id="articles-title" class="gst-h2 text-center uppercase !leading-[1.2] {{ $innerMobile ? 'max-md:!text-[1.5625rem]' : '' }} [.gst-home_&]:normal-case [.gst-home_&]:!leading-[1.3]">Our Articles</h2>
         <div data-carousel="md" class="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:gap-[30px] md:overflow-visible md:px-0 {{ $reviewsBoxed ? 'md:items-start lg:mx-auto lg:mt-[44px] lg:max-w-[1250px]' : 'lg:mt-[50px]' }}">
             @foreach($posts->take(3) as $post)
                 @include('partials.gst.article-card', ['post' => $post, 'class' => 'w-[85%] shrink-0 snap-center md:w-auto'])
