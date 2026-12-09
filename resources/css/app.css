@@ -321,3 +321,22 @@
 /* Long pages (home): sections below the fold are laid out only when they come near the screen (less style/layout work at load, lower TBT).
    The size hint keeps the scrollbar steady; `auto` remembers the real height once a section has been shown. */
 .cv-auto { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* Terms and Privacy text (pages/legal.blade.php), as on goswisstours.com: Inter navy, 28px bold headings, 19px text, 20px between the source's
+   text blocks (each block is a <div>; inside one, paragraphs have a 14.4px bottom margin and lists none) */
+.gst-legal { display: flex; flex-direction: column; gap: 20px; font-family: var(--font-nav); color: #222b52; }
+.gst-legal > * { margin: 0; }
+.gst-legal > div { font-size: 1.125rem; line-height: 1.5; }
+.gst-legal > div:first-child { font-size: 1rem; line-height: 1.4; }
+.gst-legal p { margin: 0 0 14.4px; }
+.gst-legal > h3 { font-family: var(--font-nav); font-size: 1.5625rem; line-height: 1.2; font-weight: 700; letter-spacing: 1px; text-wrap: wrap; }
+.gst-legal ul, .gst-legal ol { margin: 0; padding-left: 40px; }
+.gst-legal ul { list-style: disc; }
+.gst-legal ol { list-style: decimal; }
+.gst-legal li { margin: 0; }
+.gst-legal strong { font-weight: 700; }
+@media (min-width: 48rem) {
+    .gst-legal > div { font-size: 1.1875rem; }
+    .gst-legal > div:first-child { font-size: 1.125rem; }
+    .gst-legal > h3 { font-size: 1.75rem; }
+}

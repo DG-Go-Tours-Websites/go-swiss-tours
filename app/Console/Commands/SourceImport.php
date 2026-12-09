@@ -35,6 +35,7 @@ class SourceImport extends Command
 {
     protected $signature = 'source:import
         {--only= : Comma list of parts: packages,landings,pages,faqs,team,testimonials,posts}
+        {--slug= : With --only=pages: comma list of page slugs to import (e.g. terms-and-conditions,privacy-policy); the others are left alone}
         {--refresh : Overwrite rows that already exist}
         {--no-images : Do not download photos (rows are imported without them)}';
 
@@ -335,7 +336,7 @@ class SourceImport extends Command
     {
         $this->info('Content pages');
         foreach ($this->json('swiss-content.json')['pages'] as $slug => $p) {
-            if (in_array($slug, self::SKIP, true)) {
+            if (in_array($slug, self::SKIP, true) || ($this->option('slug') && ! in_array($slug, explode(',', (string) $this->option('slug')), true))) {
                 continue;
             }
             $body = $this->html($p['body']);
