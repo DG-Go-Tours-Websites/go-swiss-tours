@@ -46,11 +46,6 @@
                     <li><a class="hover:text-brand-red" href="{{ route('faqs') }}">FAQS</a></li>
                 </ul>
             </nav>
-            {{-- phones only, as on the source's mobile footer --}}
-            <div class="sm:hidden">
-                <p class="font-display text-[1.25rem] font-bold capitalize leading-[1.5] tracking-[.03em] text-ink">Travel Butler</p>
-                <p class="mt-2 text-[1rem] leading-[1.3] tracking-[.03em] text-[#011a1d]">Our deep local expertise in Switzerland allows you to discover its hidden gems and iconic landscapes with ease. The Travel Butler service is thoughtfully customized to match every traveler’s preferences and travel style.</p>
-            </div>
         </div>
         </div>
     </div>
