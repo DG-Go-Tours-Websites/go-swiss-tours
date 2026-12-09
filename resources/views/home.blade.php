@@ -104,8 +104,8 @@
     </div>
 </section>
 
-{{-- 4. SPECIAL OFFER (hidden on phones, as on the source) --}}
-<div class="max-md:hidden">
+{{-- 4. SPECIAL OFFER (on phones: photo with the badge on top, then the navy text block, as in the owner's reference image) --}}
+<div>
 <x-discount-band id="org-title" title="Special Offers for All Travelers" button="Get Offer Now!"
     modal-title="Get Offer Now" prefill="I'd like to claim the special offer on 2026 Switzerland tours.">
     Save up to $1,000 on select 2026 Switzerland tours. Reserve by March 20th and secure your alpine escape — iconic rail journeys and unforgettable views await.
