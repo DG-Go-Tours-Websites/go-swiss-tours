@@ -226,8 +226,8 @@
 <section class="bg-white py-14 lg:py-[90px]" aria-labelledby="related-title">
     <div class="container-x max-w-[calc(1290px+3rem)]">
         <h2 id="related-title" class="gst-h2 text-center text-brand-navy">You Might Also Like</h2>
-        <div class="mt-10 grid gap-[30px] md:grid-cols-2 lg:grid-cols-3">
-            @foreach($related as $rel)<x-gst-package-card :package="$rel" compact/>@endforeach
+        <div data-carousel="md" class="relative mt-10 flex snap-x snap-mandatory gap-[15px] overflow-x-auto [scrollbar-width:none] md:grid md:grid-cols-2 md:gap-[30px] md:overflow-visible lg:grid-cols-3">
+            @foreach($related as $rel)<div class="w-[calc(100%-47px)] shrink-0 snap-start md:w-auto"><x-gst-package-card :package="$rel" compact/></div>@endforeach
         </div>
     </div>
 </section>
