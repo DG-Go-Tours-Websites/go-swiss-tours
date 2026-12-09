@@ -2,14 +2,6 @@
 @section('title', 'Dashboard')
 @section('heading', 'Dashboard')
 
-@section('logo')
-    @php
-        $dashLogo = \App\Models\Media::forPath($site['logo'] ?? null);
-        $dashLogoSrc = $dashLogo ? $dashLogo->url(min(480, max($dashLogo->widths))) : asset('images/site/logo.webp').'?v='.@filemtime(public_path('images/site/logo.webp'));
-    @endphp
-    <a href="{{ url('/') }}" target="_blank" rel="noopener" class="inline-block" aria-label="{{ $site['brand_name'] }} (opens the website)"><img src="{{ $dashLogoSrc }}" alt="{{ $site['brand_name'] }}" width="189" height="72" class="h-[72px] w-auto"></a>
-@endsection
-
 @section('actions')
     {{-- period switch --}}
     <nav class="inline-flex overflow-hidden rounded-full border border-brand-line bg-white text-sm" aria-label="Period">

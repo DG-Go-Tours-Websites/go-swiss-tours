@@ -37,7 +37,6 @@
     </aside>
 
     <main class="flex-1 min-w-0 p-4 sm:p-8">
-        @hasSection('logo')<div class="mb-4">@yield('logo')</div>@endif
         <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
             <h1 class="text-2xl sm:text-3xl">@yield('heading')</h1>
             <div class="flex gap-2 flex-wrap">@yield('actions')</div>
