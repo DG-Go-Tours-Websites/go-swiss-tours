@@ -5,7 +5,6 @@ namespace App\Jobs;
 use App\Mail\EnquiryReceived;
 use App\Models\Enquiry;
 use App\Models\Setting;
-use App\Support\MailSettings;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -40,7 +39,6 @@ class SendEnquiryNotification implements ShouldQueue
             return;
         }
 
-        MailSettings::apply(); // SMTP login from Admin > Email delivery
         Mail::to($to)->send(new EnquiryReceived($enquiry));
         $enquiry->update(['email_sent_at' => now()]);
     }
