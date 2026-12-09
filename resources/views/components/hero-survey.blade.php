@@ -3,7 +3,7 @@
      50px icon 8px above a 16px system-font label) centred in a 600px row with 5px gaps, 22px under the question. The icons are our thin line SVGs in navy #222b52
      (image icons when the option icon is a path). $quiz picks the survey set (Admin > Hero quiz: 'main', or 'rail' on the Rail Tours page).
      Same Alpine logic (heroQuiz) and the same <x-enquiry-form> as <x-hero-quiz>, so every answer still posts to POST /enquiry. --}}
-@props(['large' => false, 'quiz' => 'main'])
+@props(['large' => false, 'quiz' => 'main', 'pkgMobile' => false])
 @php $steps = \App\Models\QuizStep::forQuiz($quiz); $first = $steps[0] ?? null; $ssrLive = $first && $first['type'] === 'tiles'; @endphp
 <section id="quote" aria-labelledby="quiz-title" class="scroll-mt-28 border-y-[10px] border-[#183448] bg-white text-[#333]"
          x-data="heroQuiz(@js($steps))" x-ref="card">
@@ -19,7 +19,7 @@
          the page's LCP element instead of a late repaint when JS starts. Other first-question types fall back to the old swap. --}}
         @if($first)
             <div x-show="{{ $ssrLive ? '!touched' : '!ready' }}" x-ref="ssr" @unless($ssrLive) inert aria-hidden="true" @endunless>
-                <p class="text-center font-[family-name:var(--font-nav)] text-[1.25rem] font-medium leading-[1.5]">{{ $first['question'] }}</p>
+                <p class="text-center font-[family-name:var(--font-nav)] text-[1.25rem] font-medium leading-[1.5]{{ $pkgMobile ? ' max-sm:mr-auto max-sm:max-w-[240px] max-sm:text-left max-sm:leading-[27px]' : '' }}">{{ $first['question'] }}</p>
                 @if($first['type'] === 'tiles')
                     <div class="tiles mx-auto mt-[17px] flex max-w-[600px] flex-wrap justify-center gap-x-2.5 gap-y-[5px] sm:mt-[22px] sm:gap-[5px]">
                         @foreach($first['options'] as $o)
@@ -36,7 +36,7 @@
         <div x-cloak @if($ssrLive) x-show="touched" @endif :style="!touched && holdH ? 'min-height:' + holdH + 'px' : ''">
             <template x-if="!onForm && step">
                 <fieldset :class="touched && 'animate-fade-up'" :key="i">
-                    <legend class="w-full text-center font-[family-name:var(--font-nav)] text-[1.25rem] font-medium leading-[1.5]" x-text="step.question"></legend>
+                    <legend class="w-full text-center font-[family-name:var(--font-nav)] text-[1.25rem] font-medium leading-[1.5]{{ $pkgMobile ? ' max-sm:mr-auto max-sm:max-w-[240px] max-sm:text-left max-sm:leading-[27px]' : '' }}" x-text="step.question"></legend>
                     <p class="mt-0.5 text-center text-[0.65rem] font-bold uppercase tracking-[0.16em] text-ink-soft" x-show="i > 0" x-text="'Question ' + (i + 1) + ' of ' + total"></p>
                     <div x-show="step.type === 'tiles'" class="tiles mx-auto mt-[17px] flex max-w-[600px] flex-wrap justify-center gap-x-2.5 gap-y-[5px] sm:mt-[22px] sm:gap-[5px]">
                         <template x-for="(o, idx) in step.options" :key="o.label">

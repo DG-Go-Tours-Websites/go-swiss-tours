@@ -39,20 +39,20 @@
 
 @section('content')
 {{-- HERO, as on the source: pin icon, Gilda 45px bold title, Lato 17px tagline, the large survey card (680px), three glass badges --}}
-<section class="relative isolate overflow-hidden pb-10 pt-10 text-center text-white sm:pb-[90px] sm:pt-[90px] lg:min-h-[700px]" aria-labelledby="hero-title">
+<section class="relative isolate overflow-hidden pb-[45px] pt-[45px] text-center text-white sm:pb-[90px] sm:pt-[90px] lg:min-h-[700px]" aria-labelledby="hero-title">
     @if($hero)<x-picture :path="$hero->path" priority hires sizes="(max-width: 639px) 50vw, 100vw" class="absolute inset-0 -z-20 h-full w-full object-cover"/>@endif
     <div class="absolute inset-0 -z-10 bg-black/40" aria-hidden="true"></div>
     <div class="container-x">
-        <img src="{{ asset('images/site/pkg-pin.png') }}" alt="" width="50" height="50" class="mx-auto size-[42px] sm:size-[50px]">
-        <h1 id="hero-title" class="mx-auto mt-5 max-w-[60rem] text-[1.6rem] font-bold leading-[1.1] tracking-normal sm:text-[2.8125rem] sm:leading-none">{{ $package->title }}</h1>
-        @if($package->tagline || $route)<p class="mx-auto mt-5 max-w-[44rem] text-[0.95rem] leading-[1.7] sm:text-[1.0625rem]">{{ $package->tagline ?: $route }}</p>@endif
-        <div class="mx-auto mt-6 max-w-[42.5rem] text-left"><x-hero-survey :large="true"/></div>
-        <ul class="mx-auto mt-5 grid max-w-[42.5rem] gap-[15px] text-left sm:grid-cols-3">
+        <img src="{{ asset('images/site/pkg-pin.png') }}" alt="" width="50" height="50" class="mx-auto size-[30px] sm:size-[50px]">
+        <h1 id="hero-title" class="mx-auto mt-5 max-w-[60rem] text-[1.75rem] font-bold leading-[1.2] tracking-normal max-sm:[text-wrap:wrap] sm:text-[2.8125rem] sm:leading-none">{{ $package->title }}</h1>
+        @if($package->tagline || $route)<p class="mx-auto mt-5 max-w-[44rem] text-[1rem] leading-[1.8] sm:text-[1.0625rem] sm:leading-[1.7]">{{ $package->tagline ?: $route }}</p>@endif
+        <div class="mx-auto mt-[30px] max-w-[42.5rem] text-left sm:mt-6"><x-hero-survey :large="true" pkg-mobile/></div>
+        <ul class="mx-auto mt-[53px] grid max-w-[280px] gap-[15px] text-left sm:mt-5 sm:max-w-[42.5rem] sm:grid-cols-3">
             @foreach([['pkg-badge-travelers.png', 44, 'Trusted by <span class="text-[#fec42d]">10,000+</span>', 'Luxury Travelers'],
                       ['pkg-badge-rated.png', 22, 'Rated <span class="text-[#fec42d]">4.9/5</span> on Google', '& Trip Advisor'],
                       ['pkg-badge-years.png', 22, 'Tailored Adventure', 'for Over <span class="text-[#fec42d]">10 Years</span>']] as [$img, $w, $a, $b])
-                <li class="flex items-center gap-4 rounded-[7px] border border-white/60 bg-white/20 p-[7px] pl-4 backdrop-blur-sm">
-                    <img src="{{ asset('images/site/'.$img) }}" alt="" width="{{ $w }}" height="22" class="shrink-0">
+                <li class="flex items-center gap-2 rounded-[7px] border border-white/60 bg-white/20 p-[7px] pl-[42px] backdrop-blur-sm sm:gap-4 sm:pl-4">
+                    <span class="flex w-[44px] shrink-0 justify-center sm:w-auto"><img src="{{ asset('images/site/'.$img) }}" alt="" width="{{ $w }}" height="22" class="shrink-0"></span>
                     <span class="font-[family-name:var(--font-nav)] text-[0.6875rem] font-semibold leading-[1.3] tracking-[1px]">{!! $a !!}<br>{!! $b !!}</span>
                 </li>
             @endforeach
@@ -61,14 +61,14 @@
 </section>
 
 {{-- DURATION / PRICE / PEOPLE GOING: 64px line icons, Gilda 24px labels, Lato 32px bold red values, dashed dividers --}}
-<section class="bg-[#f2ebe2]" aria-label="Trip facts">
-    <dl class="container-x grid max-w-[calc(1290px+3rem)] gap-8 py-8 text-center sm:grid-cols-[1fr_auto_1fr_auto_1fr] sm:gap-0 sm:py-[25px]">
+<section class="bg-[#f2ebe2] max-sm:pb-[35px]" aria-label="Trip facts">
+    <dl data-carousel="sm" x-data x-init="if (innerWidth < 640) $nextTick(() => $el.scrollTo({left: $el.children[2]?.offsetLeft || 0}))" class="container-x relative grid max-w-[calc(1290px+3rem)] gap-8 py-8 text-center max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:gap-0 max-sm:overflow-x-auto max-sm:px-0 max-sm:pb-[5px] max-sm:pt-9 max-sm:[scrollbar-width:none] sm:grid-cols-[1fr_auto_1fr_auto_1fr] sm:gap-0 sm:py-[25px]">
         @foreach([['pkg-duration.webp', 'Duration', ($package->nights + 1).' Days / '.$package->nights.' Nights'],
                   ['pkg-price.webp', 'Price', $package->price_from ? '$'.number_format($package->price_from) : 'Get a quote'],
                   ['pkg-people.webp', 'People Going', $package->booked_month ? $package->booked_month.'+ Booked' : 'Small groups']] as $n => [$icon, $label, $value])
             @if($n)<div class="hidden h-[155px] w-[101px] self-center bg-contain bg-center bg-no-repeat sm:block" style="background-image:url('{{ asset('images/site/pkg-separator.png') }}')" aria-hidden="true"></div>@endif
-            <div class="flex flex-col items-center">
-                <dt class="flex flex-col items-center font-display text-[1.25rem] font-medium uppercase leading-[1.2] tracking-[1px] text-brand-navy sm:text-[1.5rem]"><img src="{{ asset('images/site/'.$icon) }}" alt="" width="64" height="64" class="size-14 sm:size-16"><span class="mt-4 sm:mt-[19px]">{{ $label }}</span></dt>
+            <div class="flex flex-col items-center max-sm:w-full max-sm:shrink-0 max-sm:snap-center">
+                <dt class="flex flex-col items-center font-display text-[1.25rem] font-medium uppercase leading-[1.2] tracking-[1px] text-brand-navy max-sm:font-[family-name:var(--font-nav)] max-sm:text-[1.125rem] max-sm:leading-[1.2] sm:text-[1.5rem]"><img src="{{ asset('images/site/'.$icon) }}" alt="" width="64" height="64" class="size-14 sm:size-16"><span class="mt-[18px] sm:mt-[19px]">{{ $label }}</span></dt>
                 <dd class="text-[1.5rem] font-bold leading-[1.5] text-brand-red sm:text-[2rem]">{{ $value }}</dd>
             </div>
         @endforeach
@@ -76,29 +76,29 @@
 </section>
 
 {{-- PACKAGE ITINERARY + TABS --}}
-<section class="bg-white pb-14 pt-12 lg:pb-[90px] lg:pt-[60px]" aria-labelledby="itinerary-title">
+<section class="bg-white pb-[10px] pt-8 sm:pb-14 sm:pt-12 lg:pb-[90px] lg:pt-[60px]" aria-labelledby="itinerary-title">
     <div class="container-x max-w-[calc(1290px+3rem)]">
-        <div class="mx-auto max-w-[60.5rem] text-center">
-            <p class="font-[family-name:var(--font-ui)] text-[1.5rem] font-light uppercase leading-[1.2] tracking-[1px] text-brand-navy sm:text-[1.875rem]">Package</p>
+        <div class="mx-auto max-w-[60.5rem] text-center [&_p]:max-sm:mx-auto [&_p]:max-sm:max-w-[270px]">
+            <p class="font-[family-name:var(--font-ui)] text-[1.25rem] font-light uppercase leading-[1.2] tracking-[1px] text-brand-navy sm:text-[1.875rem]">Package</p>
             <h2 id="itinerary-title" class="font-display text-[2rem] font-medium uppercase leading-[1.2] tracking-[1px] text-brand-navy sm:text-[3rem]">Itinerary</h2>
             @if($package->route)
                 {{-- rail packages (as on the source): a short subtitle and the route, places with a pin icon between blue arrows --}}
-                <p class="mt-1 mb-[14px] text-[1.0625rem] leading-[29px] text-brand-navy sm:text-[1.125rem]">{{ $package->route_title ?: strip_tags($description) }}</p>
-                <p class="text-[1.0625rem] leading-[29px] text-brand-navy sm:text-[1.125rem]" aria-label="Route: {{ implode(', ', $package->route) }}">
+                <p class="mt-1 mb-[14px] text-[1rem] leading-[29px] text-brand-navy max-sm:mb-[19px] max-sm:mt-0 sm:text-[1.125rem]">{{ $package->route_title ?: strip_tags($description) }}</p>
+                <p class="text-[1rem] leading-[29px] text-brand-navy sm:text-[1.125rem]" aria-label="Route: {{ implode(', ', $package->route) }}">
                     @foreach($package->route as $place)
-                        <span class="whitespace-nowrap"><img src="/images/site/pkg-route-pin.svg" alt="" width="12" height="16" class="mr-[5px] inline-block align-[-2px]">{{ $place }}@unless($loop->last)<img src="/images/site/pkg-route-arrow.svg" alt="" width="22" height="15" class="ml-px inline-block align-[-1px]">@endunless</span>
+                        <span class="sm:whitespace-nowrap"><img src="/images/site/pkg-route-pin.svg" alt="" width="12" height="16" class="mr-[5px] inline-block align-[-2px]">{{ $place }}@unless($loop->last)<img src="/images/site/pkg-route-arrow.svg" alt="" width="22" height="15" class="ml-px inline-block align-[-1px]">@endunless</span>
                     @endforeach
                 </p>
             @else
-                <div class="mt-3 space-y-3 text-[1.0625rem] leading-[1.6] text-brand-navy sm:text-[1.125rem]">{!! $description !!}</div>
+                <div class="mt-3 space-y-3 text-[1rem] leading-[29px] max-sm:mt-0 sm:text-[1.0625rem] sm:leading-[1.6] text-brand-navy sm:text-[1.125rem]">{!! $description !!}</div>
             @endif
             @if($package->is_sample)<p class="mt-6 border-2 border-brand-gold bg-brand-sky-light p-4 font-bold">SAMPLE package: itinerary, inclusions and pricing are placeholders and will be replaced.</p>@endif
         </div>
 
         @if($tabs)
-            <div class="mt-12 lg:mt-20" x-data="{ tab: '{{ array_key_first($tabs) }}' }">
+            <div class="mt-[65px] max-lg:-mb-[25px] sm:mt-12 lg:mt-20" x-data="{ tab: '{{ array_key_first($tabs) }}' }">
                 {{-- tabs as on the source: navy, the open one red with a small arrow under it, uppercase Inter 16px, 54px tall, 5px gaps --}}
-                <div class="flex flex-wrap gap-[5px]" role="tablist" aria-label="Trip details">
+                <div class="hidden flex-wrap gap-[5px] lg:flex" role="tablist" aria-label="Trip details">
                     @foreach($tabs as $key => $label)
                         <button type="button" role="tab" id="tab-{{ $key }}" aria-controls="panel-{{ $key }}" class="relative min-h-[54px] flex-auto px-6 font-[family-name:var(--font-nav)] text-[0.875rem] font-normal uppercase text-white transition-colors sm:text-[1rem]" @click="tab = '{{ $key }}'"
                                 :class="tab === '{{ $key }}' ? 'bg-brand-red after:absolute after:left-1/2 after:top-full after:-translate-x-1/2 after:border-x-[16px] after:border-t-[16px] after:border-x-transparent after:border-t-brand-red' : 'bg-brand-navy hover:bg-[#2c3767]'"
@@ -108,17 +108,18 @@
 
                 @if($package->itinerary)
                     {{-- ITINERARY DETAILS: vertical navy line, "DAY N" + red tick, 590px photo, Inter title and text --}}
-                    <div x-show="tab === 'itinerary'" id="panel-itinerary" role="tabpanel" aria-labelledby="tab-itinerary" class="mt-12 lg:mt-[70px]">
-                        <h3 class="text-[1.75rem] font-normal tracking-[1px] text-brand-navy sm:text-[2.5rem]">Itinerary Details</h3>
-                        <ol class="relative mt-8 space-y-[22px] lg:mt-[50px] lg:before:absolute lg:before:bottom-0 lg:before:left-[93px] lg:before:top-0 lg:before:w-[3px] lg:before:bg-brand-navy">
+                    @include('packages.partials.mbar', ['key' => 'itinerary', 'label' => $tabs['itinerary']])
+                    <div x-show="tab === 'itinerary'" id="panel-itinerary" role="tabpanel" aria-labelledby="tab-itinerary" class="mt-[60px] max-lg:mb-[85px] lg:mt-[70px]">
+                        <h3 class="text-[1.5rem] font-normal tracking-[1px] text-brand-navy max-sm:pl-[27px] sm:text-[2.5rem]">Itinerary Details</h3>
+                        <ol class="relative mt-5 space-y-[22px] max-sm:space-y-[30px] max-sm:pb-3 max-sm:pt-5 max-sm:before:absolute max-sm:before:bottom-0 max-sm:before:left-[70px] max-sm:before:top-0 max-sm:before:w-[3px] max-sm:before:bg-brand-navy sm:mt-8 sm:space-y-[22px] lg:mt-[50px] lg:before:absolute lg:before:bottom-0 lg:before:left-[93px] lg:before:top-0 lg:before:w-[3px] lg:before:bg-brand-navy">
                             @foreach($package->itinerary as $day)
                                 @php $dt = trim(preg_replace('/^day\s*\d+\s*[:\-–]?\s*/i', '', $day['title'] ?? '')); $img = $day['images'][0] ?? null; @endphp
-                                <li class="relative grid gap-5 lg:grid-cols-[150px_590px_minmax(0,1fr)] lg:gap-0">
-                                    <span class="font-[family-name:var(--font-nav)] text-[1rem] font-medium uppercase text-[#333] lg:mt-[50px] lg:flex lg:self-start lg:items-center lg:gap-2.5 lg:pl-2.5 lg:text-[1.125rem] lg:after:mr-2.5 lg:after:h-[2px] lg:after:flex-1 lg:after:bg-brand-red">Day {{ $loop->iteration }}</span>
-                                    <div class="aspect-[590/368] overflow-hidden bg-brand-sky-light">@if($img)<x-picture :path="$img" sizes="(min-width: 1024px) 590px, 100vw" class="h-full w-full object-cover"/>@endif</div>
-                                    <div class="lg:pl-8 lg:pr-12 lg:pt-2.5">
-                                        <h4 class="font-[family-name:var(--font-nav)] text-[1.25rem] font-normal uppercase leading-[1.2] tracking-normal text-ink sm:text-[1.5625rem]">{{ $dt }}</h4>
-                                        <div class="mt-4 space-y-3.5 font-[family-name:var(--font-nav)] text-[1rem] font-normal leading-[1.5] text-[#333]">
+                                <li class="relative grid gap-5 max-sm:grid-cols-[91px_minmax(0,1fr)] max-sm:gap-0 lg:grid-cols-[150px_590px_minmax(0,1fr)] lg:gap-0">
+                                    <span class="font-[family-name:var(--font-nav)] text-[1rem] font-medium uppercase text-[#333] max-sm:col-start-1 max-sm:row-start-1 max-sm:mt-[7px] max-sm:flex max-sm:items-center max-sm:gap-[11px] max-sm:self-start max-sm:pl-4 max-sm:text-[0.75rem] max-sm:normal-case max-sm:after:h-[2px] max-sm:after:w-7 max-sm:after:bg-brand-red lg:mt-[50px] lg:flex lg:self-start lg:items-center lg:gap-2.5 lg:pl-2.5 lg:text-[1.125rem] lg:after:mr-2.5 lg:after:h-[2px] lg:after:flex-1 lg:after:bg-brand-red">Day {{ $loop->iteration }}</span>
+                                    <div class="aspect-[590/368] overflow-hidden bg-brand-sky-light max-sm:col-start-2 max-sm:row-start-1 max-sm:mr-1 max-sm:aspect-[265/200]">@if($img)<x-picture :path="$img" sizes="(min-width: 1024px) 590px, 100vw" class="h-full w-full object-cover"/>@endif</div>
+                                    <div class="max-sm:col-start-2 max-sm:mr-1 max-sm:pt-[35px] lg:pl-8 lg:pr-12 lg:pt-2.5">
+                                        <h4 class="font-[family-name:var(--font-nav)] text-[1.25rem] font-normal uppercase leading-[1.2] tracking-normal text-ink max-sm:text-[1.375rem] max-sm:leading-[30px] sm:text-[1.5625rem]">{{ $dt }}</h4>
+                                        <div class="mt-4 space-y-3.5 font-[family-name:var(--font-nav)] text-[1rem] font-normal leading-[1.5] text-[#333] max-sm:mt-[21px] max-sm:space-y-[15px] max-sm:after:block max-sm:after:h-[2px] max-sm:after:w-[132px] max-sm:after:bg-brand-red max-sm:after:content-[''] max-sm:after:!mt-[25px]">
                                             @foreach(preg_split('/\R+/', trim((string) ($day['body'] ?? ''))) as $para)@if(trim($para) !== '')<p>{!! $bold(trim($para)) !!}</p>@endif @endforeach
                                         </div>
                                     </div>
@@ -130,7 +131,8 @@
 
                 @if($days || $oldHighlights)
                     {{-- TOUR HIGHLIGHTS: per-day accordion (first day open) on a navy timeline with dots, ticked points left, two photos right --}}
-                    <div x-show="tab === 'highlights'" x-cloak id="panel-highlights" role="tabpanel" aria-labelledby="tab-highlights" class="mt-12 lg:mt-[70px]">
+                    @include('packages.partials.mbar', ['key' => 'highlights', 'label' => $tabs['highlights']])
+                    <div x-show="tab === 'highlights'" x-cloak id="panel-highlights" role="tabpanel" aria-labelledby="tab-highlights" class="mt-[60px] max-lg:mb-[85px] lg:mt-[70px]">
                         <h3 class="text-[1.75rem] font-normal tracking-[1px] text-brand-navy sm:text-[2.5rem]">Tour Highlights</h3>
                         @if($days)
                             <ol class="relative mt-8 border-b border-[#ccc] before:absolute before:-top-6 before:bottom-0 before:left-[18px] before:w-[3px] before:bg-[#183448] sm:before:left-[26px] lg:mt-[50px]" x-data="{ open: 0 }">
@@ -165,14 +167,16 @@
 
                 @if($accommodations)
                     {{-- OVERNIGHTS ("Accommodations" on the source): ticked lines and the upgrade note between two navy rules on the timeline --}}
-                    <div x-show="tab === 'overnights'" x-cloak id="panel-overnights" role="tabpanel" aria-labelledby="tab-overnights" class="mt-12 lg:mt-[70px]">
+                    @include('packages.partials.mbar', ['key' => 'overnights', 'label' => $tabs['overnights']])
+                    <div x-show="tab === 'overnights'" x-cloak id="panel-overnights" role="tabpanel" aria-labelledby="tab-overnights" class="mt-[60px] max-lg:mb-[85px] lg:mt-[70px]">
                         <h3 class="text-[1.75rem] font-normal tracking-[1px] text-brand-navy sm:text-[2.5rem]">Accommodations</h3>
                         @include('packages.partials.tab-box', ['groups' => [['heading' => '', 'items' => $accommodations]], 'note' => $package->accommodation_note, 'tick' => $tick])
                     </div>
                 @endif
 
                 @if($groups)
-                    <div x-show="tab === 'includes'" x-cloak id="panel-includes" role="tabpanel" aria-labelledby="tab-includes" class="mt-12 lg:mt-[70px]">
+                    @include('packages.partials.mbar', ['key' => 'includes', 'label' => $tabs['includes']])
+                    <div x-show="tab === 'includes'" x-cloak id="panel-includes" role="tabpanel" aria-labelledby="tab-includes" class="mt-[60px] max-lg:mb-[85px] lg:mt-[70px]">
                         <h3 class="text-[1.75rem] font-normal tracking-[1px] text-brand-navy sm:text-[2.5rem]">Package Includes</h3>
                         @include('packages.partials.tab-box', ['groups' => $groups, 'note' => null, 'tick' => $tick])
                         @if($package->exclusions)
@@ -184,7 +188,8 @@
 
                 @if($map)
                     {{-- MAP: the package's route map, centred, 765px wide as on the source --}}
-                    <div x-show="tab === 'map'" x-cloak id="panel-map" role="tabpanel" aria-labelledby="tab-map" class="mt-12 lg:mt-[60px]">
+                    @include('packages.partials.mbar', ['key' => 'map', 'label' => $tabs['map']])
+                    <div x-show="tab === 'map'" x-cloak id="panel-map" role="tabpanel" aria-labelledby="tab-map" class="mt-[60px] max-lg:mb-[85px] lg:mt-[60px]">
                         <h3 class="sr-only">Route map</h3>
                         <x-picture :path="$map->path" :alt="'Route map: '.$package->title" sizes="(min-width: 820px) 765px, 100vw" class="mx-auto h-auto w-full max-w-[765px]"/>
                     </div>
@@ -204,10 +209,10 @@
 {{-- ENQUIRE NOW --}}
 <section class="bg-brand-navy py-14 lg:py-[70px]" aria-labelledby="enquire-title" id="package-quote">
     <div class="container-x max-w-[calc(1290px+3rem)]">
-        <div class="mx-auto bg-white px-5 py-10 sm:px-10 lg:py-[70px]">
+        <div class="mx-auto bg-white px-[35px] py-10 sm:px-10 lg:py-[70px] [&_.field-input]:max-sm:rounded-none [&_.field-input]:max-sm:border-[#333]">
             <div class="mx-auto max-w-[42rem]">
-                <h2 id="enquire-title" class="text-center font-display text-[1.9rem] font-medium uppercase leading-[1.4] tracking-[1px] text-brand-navy sm:text-[3rem]">Enquire Now</h2>
-                <p class="mt-1 text-center text-[1.125rem] leading-[1.55] text-brand-navy">Check availability and start your booking...</p>
+                <h2 id="enquire-title" class="text-center font-display text-[1.75rem] font-medium uppercase leading-[1.4] tracking-[1px] text-brand-navy sm:text-[3rem]">Enquire Now</h2>
+                <p class="mt-1 text-center text-[1.25rem] leading-[1.55] text-brand-navy sm:text-[1.125rem]">Check availability and start your booking...</p>
                 <div class="mt-8"><x-enquiry-form form-id="package-quote" form-name="package_quote" :package="$package" :extras="true" submit-label="Submit Enquiry"/></div>
                 <button type="button" class="btn btn-outline mt-4 w-full"
                     @click="$store.modal.show({form:'package_question', packageId: {{ $package->id }}, title:'Ask us a question', subtitle: @js($package->title)})">Ask Us a Question</button>

@@ -304,7 +304,7 @@ Alpine.data('heroQuiz', (steps) => ({
  * ------------------------------------------------------------------ */
 function initCarousels() {
     document.querySelectorAll('[data-carousel]').forEach((track) => {
-        const items = [...track.children];
+        const items = [...track.children].filter((c) => c.getClientRects().length);
         if (items.length < 2) return;
         const bp = track.dataset.carousel || 'md';
         const light = track.hasAttribute('data-carousel-light');
