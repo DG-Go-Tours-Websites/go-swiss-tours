@@ -37,7 +37,6 @@ class AdminSecurityTest extends TestCase
 
     public function test_repeated_failures_lock_the_ip_out_and_email_it(): void
     {
-        Setting::put('security_alert_email', 'owner@example.com');
         $this->user();
         for ($i = 0; $i < 5; $i++) {
             $this->post('/admin/login', ['email' => 'a@example.com', 'password' => 'wrong'])->assertSessionHasErrors('email');
@@ -51,10 +50,7 @@ class AdminSecurityTest extends TestCase
         $this->post('/admin/login', ['email' => 'a@example.com', 'password' => 'Correct-Horse-Battery-9!'])->assertStatus(429);
         $this->assertGuest('admin');
         $this->get('/admin/login')->assertStatus(429);
-
-        $sent = collect(app('mailer')->getSymfonyTransport()->messages() ?? [])->map(fn ($m) => $m->getOriginalMessage()->toString())->implode("\n");
-        $this->assertStringContainsString($row->ip, $sent);
-        $this->assertStringContainsString('owner@example.com', $sent);
+        $this->assertEmpty(app('mailer')->getSymfonyTransport()->messages()); // no alert email for now
     }
 
     public function test_two_factor_login_with_code_and_single_use_recovery_code(): void
@@ -114,11 +110,10 @@ class AdminSecurityTest extends TestCase
     {
         $admin = $this->user();
         $this->actingAs($admin, 'admin');
-        $base = ['login_max_attempts' => 4, 'login_lockout_minutes' => 20, 'security_alert_email' => 'x@example.com', 'threat_min_score' => 60];
+        $base = ['login_max_attempts' => 4, 'login_lockout_minutes' => 20, 'threat_min_score' => 60];
         $this->get('/admin/login-security')->assertOk();
         $this->put('/admin/login-security', $base + ['admin_login_slug' => 'packages'])->assertSessionHasErrors('admin_login_slug');
         $this->put('/admin/login-security', $base + ['admin_login_slug' => 'A B'])->assertSessionHasErrors('admin_login_slug');
-        $this->put('/admin/login-security', ['security_alert_email' => 'nope'] + $base + ['admin_login_slug' => 'login'])->assertSessionHasErrors('security_alert_email');
         $this->put('/admin/login-security', $base + ['admin_login_slug' => 'secret-door', 'abuseipdb_key' => str_repeat('a', 80), 'threat_network_enabled' => 1])->assertSessionHasNoErrors();
         $this->assertSame('secret-door', Setting::get('admin_login_slug'));
         $this->assertSame('4', Setting::get('login_max_attempts'));
@@ -160,23 +155,14 @@ class AdminSecurityTest extends TestCase
         $this->assertTrue(MailSettings::deliverable());
     }
 
-    public function test_hosting_mail_mode_needs_no_login_and_alerts_can_be_tested(): void
+    public function test_hosting_mail_mode_needs_no_login(): void
     {
         $this->actingAs($this->user(), 'admin');
-        Setting::put('security_alert_email', 'owner@example.com');
         $this->put('/admin/email', ['mail_mode' => 'server', 'mail_encryption' => 'ssl'])->assertSessionHasNoErrors();
         MailSettings::apply();
         $this->assertSame('sendmail', config('mail.default'));
         $this->assertTrue(MailSettings::deliverable());
         $this->put('/admin/email', ['mail_mode' => 'smtp', 'mail_encryption' => 'ssl'])->assertSessionHasErrors('mail_host'); // SMTP needs a server
-
-        // test alert: refused (with a reason) while mail is not deliverable, sent through the mailer otherwise
-        config(['mail.default' => 'array']);
-        Setting::put('mail_mode', 'env');
-        $this->post('/admin/login-security/test-alert')->assertSessionHas('security_error');
-        Setting::put('mail_mode', null);
-        config(['mail.default' => 'log']);
-        $this->post('/admin/login-security/test-alert')->assertSessionHas('security_error');
     }
 
     public function test_editors_cannot_open_email_delivery(): void

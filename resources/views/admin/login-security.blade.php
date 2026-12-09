@@ -6,19 +6,14 @@
 <div class="max-w-3xl space-y-6">
     @if(session('security_error'))<p class="rounded-lg border border-brand-red bg-brand-red/10 p-3 font-bold text-brand-red-dark" role="alert">{{ session('security_error') }}</p>@endif
 
-    @unless($mailOk)
-        <p class="rounded-lg border border-brand-red bg-brand-red/10 p-3 font-bold text-brand-red-dark" role="alert">Lock-out alert emails cannot be sent yet: the server has no email login. <a class="underline" href="{{ route('admin.mail.edit') }}">Set it up in Email delivery</a> and send a test.</p>
-    @endunless
-
     <form method="POST" action="{{ route('admin.login-security.update') }}" class="space-y-6" autocomplete="off">
         @csrf @method('PUT')
 
         <section class="grid gap-4 rounded-xl bg-white p-5 shadow sm:grid-cols-2">
             <h2 class="text-xl sm:col-span-2">Brute-force protection</h2>
-            <p class="text-sm text-ink-soft sm:col-span-2">After too many wrong passwords or codes from one IP address the address is locked out. Each repeat doubles the lock (up to 24 hours), and the IP address is emailed to you.</p>
+            <p class="text-sm text-ink-soft sm:col-span-2">After too many wrong passwords or codes from one IP address the address is locked out. Each repeat doubles the lock (up to 24 hours). Lock-outs are listed below and in History.</p>
             <x-admin.field name="login_max_attempts" label="Failed attempts before a lock-out" type="number" :value="old('login_max_attempts', $maxAttempts)" help="Counted over 15 minutes. 2 to 20."/>
             <x-admin.field name="login_lockout_minutes" label="First lock-out (minutes)" type="number" :value="old('login_lockout_minutes', $minutes)" help="1 to 1440."/>
-            <div class="sm:col-span-2"><x-admin.field name="security_alert_email" label="Send lock-out alerts to" :value="old('security_alert_email', $alertEmail)" placeholder="{{ $fallbackEmail ?: 'name@example.com' }}" help="One or more addresses, separated by commas. Empty = the enquiry notification address{{ $fallbackEmail ? ' ('.$fallbackEmail.')' : ' (none set: nobody is emailed)' }}."/></div>
         </section>
 
         <section class="grid gap-4 rounded-xl bg-white p-5 shadow sm:grid-cols-2">
@@ -44,12 +39,6 @@
         </section>
 
         <div><button class="btn btn-primary">Save</button></div>
-    </form>
-
-    <form method="POST" action="{{ route('admin.login-security.test-alert') }}" class="rounded-xl bg-white p-5 shadow">@csrf
-        <h2 class="text-xl">Lock-out alert email</h2>
-        <p class="mt-1 text-sm text-ink-soft">Save the address above first, then send yourself a sample alert to check it arrives. How the email is sent is set in <a class="underline" href="{{ route('admin.mail.edit') }}">Email delivery</a>.</p>
-        <button class="btn btn-outline btn-sm mt-3">Send a test alert</button>
     </form>
 
     @if($keyHint)

@@ -75,10 +75,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('email', [Admin\MailController::class, 'update'])->name('mail.update');
         Route::post('email/test', [Admin\MailController::class, 'test'])->name('mail.test');
 
-        // Login security (administrators only): lock-out rules, alert email, custom login address, threat network, blocked IPs
+        // Login security (administrators only): lock-out rules, custom login address, threat network, blocked IPs
         Route::get('login-security', [Admin\LoginSecurityController::class, 'edit'])->name('login-security.edit');
         Route::put('login-security', [Admin\LoginSecurityController::class, 'update'])->name('login-security.update');
-        Route::post('login-security/test-alert', [Admin\LoginSecurityController::class, 'testAlert'])->name('login-security.test-alert');
         Route::post('login-security/test-key', [Admin\LoginSecurityController::class, 'testKey'])->name('login-security.test-key');
         Route::delete('login-security/blocked/{blockedIp}', [Admin\LoginSecurityController::class, 'unblock'])->name('login-security.unblock');
         Route::get('media', [Admin\MediaController::class, 'index'])->name('media.index');

@@ -5,12 +5,10 @@ namespace App\Services\Security;
 use App\Models\ActivityLog;
 use App\Models\BlockedIp;
 use App\Models\Setting;
-use App\Support\MailSettings;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
@@ -18,7 +16,7 @@ use Illuminate\Support\Facades\RateLimiter;
  *  - local: N failed attempts from one IP within 15 minutes lock that IP out (30 minutes, doubling at each repeat, max 24 h);
  *  - shared threat network (optional, Admin > Login security): AbuseIPDB. IPs with a high abuse score are refused before they can
  *    try a password, and an IP that gets locked out here is reported back. Only the IP address (and a generic comment) is sent.
- *  - every lock-out emails the IP address to the security alert address.
+ *  - every lock-out is recorded in History and listed in Admin > Login security (no email for now).
  */
 class LoginGuard
 {
@@ -70,66 +68,12 @@ class LoginGuard
         $minutes = min(1440, $this->lockoutMinutes() * (2 ** ($row->hits - 1)));
         $row->blocked_until = now()->addMinutes($minutes);
         $row->reason = 'Repeated failed sign-ins'.($detail !== '' ? ' ('.$detail.')' : '');
-        $row->notified_at = now();
         $row->save();
 
         ActivityLog::record('ip_blocked', null, null, "IP {$ip} locked out for {$minutes} minutes after repeated failed sign-ins");
-        $this->alert($ip, $minutes, $row->hits);
         $this->report($ip);
     }
 
-    /** Email the locked-out IP address to the security alert address (never blocks the login page if mail fails). */
-    /** The addresses that get lock-out alerts: the security alert email, else the enquiry notification emails. */
-    public function recipients(): array
-    {
-        return collect(preg_split('/[,;\s]+/', (string) (Setting::get('security_alert_email') ?: Setting::get('notification_emails'))))
-            ->filter(fn ($e) => filter_var($e, FILTER_VALIDATE_EMAIL))->values()->all();
-    }
-
-    /** Sends a sample alert now (Admin > Login security > Send a test alert). Returns [ok, message]. */
-    public function sendTestAlert(): array
-    {
-        $to = $this->recipients();
-        if (! $to) {
-            return [false, 'No alert email address is set. Type one in "Send lock-out alerts to" and save first.'];
-        }
-        try {
-            MailSettings::apply();
-            if (! MailSettings::deliverable()) {
-                return [false, 'Email is not set up yet: the server only writes messages to a log file. Open Email delivery and choose how to send.'];
-            }
-            $site = Setting::get('brand_name', config('app.name'));
-            Mail::raw("This is a TEST of the lock-out alert for {$site} ({$this->host()}).\n\nA real alert looks the same and contains the IP address that was locked out.\nIP address: 203.0.113.7 (example)\nTime: ".now()->toDateTimeString()."\n", fn ($m) => $m->to($to)->subject("[{$site}] TEST: admin login alert"));
-        } catch (\Throwable $e) {
-            return [false, 'The email could not be sent: '.$e->getMessage()];
-        }
-
-        return [true, 'Test alert sent to '.implode(', ', $to).'. Check the inbox (and spam).'];
-    }
-
-    private function alert(string $ip, int $minutes, int $hits): void
-    {
-        $to = $this->recipients();
-        if (! $to) {
-            return;
-        }
-        $site = Setting::get('brand_name', config('app.name'));
-        try {
-            MailSettings::apply(); // SMTP login from Admin > Email delivery
-            if (! MailSettings::deliverable()) {
-                Log::warning("Security alert for {$ip} not emailed: the mail setting (".config('mail.default').') only writes to the log. Add an SMTP login in Admin > Email delivery.');
-            }
-            Mail::raw(
-                "Repeated failed admin sign-ins on {$site} ({$this->host()}).\n\n"
-                ."IP address: {$ip}\nAction: locked out for {$minutes} minutes (lock-out number {$hits} for this address)\nTime: ".now()->toDateTimeString()."\n\n"
-                ."No action is needed. To unblock the address, open Admin > Login security.\n",
-                fn ($m) => $m->to($to)->subject("[{$site}] Admin login attack blocked: {$ip}")
-            );
-        } catch (\Throwable $e) {
-            Log::warning('Security alert email failed: '.$e->getMessage());
-            ActivityLog::record('alert_email_failed', null, null, 'The lock-out alert email for '.$ip.' could not be sent: '.mb_substr($e->getMessage(), 0, 200));
-        }
-    }
 
     private function host(): string
     {
