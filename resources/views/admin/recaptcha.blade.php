@@ -7,17 +7,17 @@
 
     <div class="rounded-xl bg-white p-5 shadow">
         @if($testKeys)
-            <p class="rounded-lg border border-brand-red bg-red-50 p-3 font-bold text-brand-red-dark" role="alert">The forms are using Google's public TEST keys. Every check passes, so spam is NOT blocked. Enter your real keys below before running ads.</p>
+            <p class="rounded-lg border border-brand-red bg-brand-red/10 p-3 font-bold text-brand-red-dark" role="alert">The forms are using Google's public TEST keys. Every check passes, so spam is NOT blocked. Enter your real keys below before running ads.</p>
         @elseif($source)
-            <span class="inline-flex items-center gap-2 rounded-full bg-green-100 px-3 py-1 text-sm font-bold text-green-800"><span class="size-2 rounded-full bg-green-600"></span> Live keys in use ({{ $source === 'admin' ? 'saved here' : 'from the server .env file' }})</span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-brand-sky px-3 py-1 text-sm font-bold text-brand-navy"><span class="size-2 rounded-full bg-brand-blue"></span> Live keys in use ({{ $source === 'admin' ? 'saved here' : 'from the server .env file' }})</span>
         @else
-            <span class="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-900"><span class="size-2 rounded-full bg-amber-600"></span> No keys set: enquiries cannot be submitted</span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-brand-gold/30 px-3 py-1 text-sm font-bold text-brand-navy"><span class="size-2 rounded-full bg-brand-red"></span> No keys set: enquiries cannot be submitted</span>
         @endif
         <p class="mt-3 text-sm text-ink-soft">If Google cannot be reached, the check fails closed: the enquiry is rejected, never let through.</p>
     </div>
 
     @if(session('recaptcha_error'))
-        <p class="rounded-lg border border-brand-red bg-red-50 p-3 font-bold text-brand-red-dark" role="alert">{{ session('recaptcha_error') }}</p>
+        <p class="rounded-lg border border-brand-red bg-brand-red/10 p-3 font-bold text-brand-red-dark" role="alert">{{ session('recaptcha_error') }}</p>
     @endif
 
     <form method="POST" action="{{ route('admin.recaptcha.update') }}" class="grid gap-4 rounded-xl bg-white p-5 shadow sm:grid-cols-2" autocomplete="off">

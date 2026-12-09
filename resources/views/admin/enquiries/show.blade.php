@@ -33,7 +33,7 @@
             <div><dt class="font-bold">IP address</dt><dd>{{ $e->ip_address }}</dd></div>
             <div class="sm:col-span-2"><dt class="font-bold">Page URL</dt><dd class="break-all">{{ $e->page_url }}</dd></div>
             <div class="sm:col-span-2"><dt class="font-bold">User agent</dt><dd class="break-all">{{ $e->user_agent }}</dd></div>
-            <div class="sm:col-span-2"><dt class="font-bold">Exact consent text shown</dt><dd class="bg-gray-50 rounded p-3 mt-1">{{ $e->consent_text }}</dd></div>
+            <div class="sm:col-span-2"><dt class="font-bold">Exact consent text shown</dt><dd class="bg-brand-cream rounded p-3 mt-1">{{ $e->consent_text }}</dd></div>
         </dl>
     </section>
 

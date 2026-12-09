@@ -9,11 +9,11 @@
     <div class="rounded-xl bg-white p-5 shadow">
         <div class="flex flex-wrap items-center gap-3">
             @if($enabled)
-                <span class="inline-flex items-center gap-2 rounded-full bg-green-100 px-3 py-1 text-sm font-bold text-green-800"><span class="size-2 rounded-full bg-green-600"></span> On: enquiries are sent to GoHighLevel</span>
+                <span class="inline-flex items-center gap-2 rounded-full bg-brand-sky px-3 py-1 text-sm font-bold text-brand-navy"><span class="size-2 rounded-full bg-brand-blue"></span> On: enquiries are sent to GoHighLevel</span>
             @elseif($switchedOff)
-                <span class="inline-flex items-center gap-2 rounded-full bg-gray-200 px-3 py-1 text-sm font-bold"><span class="size-2 rounded-full bg-gray-500"></span> Switched off</span>
+                <span class="inline-flex items-center gap-2 rounded-full bg-brand-sand px-3 py-1 text-sm font-bold"><span class="size-2 rounded-full bg-ink-soft"></span> Switched off</span>
             @else
-                <span class="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-900"><span class="size-2 rounded-full bg-amber-600"></span> Off: add the Location ID and API token</span>
+                <span class="inline-flex items-center gap-2 rounded-full bg-brand-gold/30 px-3 py-1 text-sm font-bold text-brand-navy"><span class="size-2 rounded-full bg-brand-red"></span> Off: add the Location ID and API token</span>
             @endif
             @if($source === 'env')<span class="text-sm text-ink-soft">Credentials currently come from the server <code>.env</code> file. Saving values below overrides them.</span>@endif
             @if($source === 'admin')<span class="text-sm text-ink-soft">Credentials saved here (the token is stored encrypted).</span>@endif
@@ -25,7 +25,7 @@
     </div>
 
     @if($errors->has('ghl'))
-        <p class="rounded-lg border border-brand-red bg-red-50 p-3 font-bold text-brand-red-dark" role="alert">{{ $errors->first('ghl') }}</p>
+        <p class="rounded-lg border border-brand-red bg-brand-red/10 p-3 font-bold text-brand-red-dark" role="alert">{{ $errors->first('ghl') }}</p>
     @endif
     @if(session('ghl_messages'))
         <ul class="space-y-1 rounded-lg border border-brand-sky bg-brand-sky-light p-4 text-sm font-semibold" role="status">

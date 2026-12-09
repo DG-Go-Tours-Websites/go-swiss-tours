@@ -6,9 +6,9 @@
 <div class="max-w-3xl space-y-6">
     <div class="rounded-xl bg-white p-5 shadow">
         @if($enabled)
-            <span class="inline-flex items-center gap-2 rounded-full bg-red-100 px-3 py-1 text-sm font-bold text-brand-red-dark"><span class="size-2 rounded-full bg-brand-red"></span> ON: visitors see the maintenance page</span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-brand-red/15 px-3 py-1 text-sm font-bold text-brand-red-dark"><span class="size-2 rounded-full bg-brand-red"></span> ON: visitors see the maintenance page</span>
         @else
-            <span class="inline-flex items-center gap-2 rounded-full bg-green-100 px-3 py-1 text-sm font-bold text-green-800"><span class="size-2 rounded-full bg-green-600"></span> OFF: the site is live</span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-brand-sky px-3 py-1 text-sm font-bold text-brand-navy"><span class="size-2 rounded-full bg-brand-blue"></span> OFF: the site is live</span>
         @endif
         <p class="mt-3 text-sm text-ink-soft">While it is on, everyone except logged-in admin users sees a "back soon" page. Search engines are told (503) that it is temporary, so rankings are not harmed. The admin area keeps working, and because you are logged in you can still browse the live site to check your changes.</p>
     </div>

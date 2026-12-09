@@ -45,6 +45,9 @@
     --color-brand-blue: #3d7196;
     --color-brand-red-dark: #8f4430;
     --color-brand-gold-dark: #d9b507;
+    --color-brand-cream: #f8f7f0;   /* site cream band; admin table heads and panels */
+    --color-brand-sand: #f2ebe2;    /* site "trip facts" band; admin page background */
+    --color-brand-line: #e6dfd1;    /* warm hairline for borders and dividers */
     --color-ink: #1c2532;
     --color-ink-soft: #595959;
 

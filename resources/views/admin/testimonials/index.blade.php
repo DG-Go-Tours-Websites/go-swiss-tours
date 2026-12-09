@@ -6,7 +6,7 @@
 @section('content')
 <p class="mb-4 text-ink-soft max-w-2xl">Only publish real, permissioned guest reviews. Placeholder entries show a PLACEHOLDER label on the site until you replace them. A review tied to a destination, tour type or travel style shows on that page; pages with none of their own show the General reviews.</p>
 <div class="bg-white rounded-xl shadow overflow-x-auto"><table class="w-full text-sm">
-    <thead class="bg-gray-50 text-left"><tr><th class="p-3">Order</th><th class="p-3">Name</th><th class="p-3">Quote</th><th class="p-3">About</th><th class="p-3">Status</th><th class="p-3"></th></tr></thead>
+    <thead class="bg-brand-cream text-left"><tr><th class="p-3">Order</th><th class="p-3">Name</th><th class="p-3">Quote</th><th class="p-3">About</th><th class="p-3">Status</th><th class="p-3"></th></tr></thead>
     <tbody>@forelse($items as $t)
         <tr class="border-t align-top"><td class="p-3">{{ $t->sort }}</td><td class="p-3 font-bold">{{ $t->name }}</td><td class="p-3 max-w-md">{{ \Illuminate\Support\Str::limit($t->quote, 90) }}</td>
             <td class="p-3">{{ $t->placeLabel() }}</td>

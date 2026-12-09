@@ -47,7 +47,7 @@
                 @php $ticked = array_map('intval', (array) old('package_ids', array_merge($picker['ticked'], $picker['locked']))); @endphp
                 @foreach($picker['packages'] as $pk)
                     @php $locked = in_array($pk->id, $picker['locked']); @endphp
-                    <label class="flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-gray-50" data-search="{{ strtolower($pk->title.' '.$pk->destination?->name.' '.$pk->tourType?->name) }}"
+                    <label class="flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-brand-cream" data-search="{{ strtolower($pk->title.' '.$pk->destination?->name.' '.$pk->tourType?->name) }}"
                            x-bind:hidden="q !== '' && ! $el.dataset.search.includes(q.toLowerCase())">
                         <input type="checkbox" name="package_ids[]" value="{{ $pk->id }}" class="mt-0.5" @checked($locked || in_array($pk->id, $ticked)) @disabled($locked)>
                         <span><span class="font-semibold">{{ $pk->title }}</span>

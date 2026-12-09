@@ -7,7 +7,7 @@
     <title>@yield('title', 'Admin') | {{ $site['brand_name'] }} admin</title>
     @vite(['resources/css/app.css', 'resources/js/admin.js'])
 </head>
-<body class="bg-gray-100 min-h-screen text-brand-navy" x-data="{ nav: false }">
+<body class="bg-brand-sand min-h-screen text-brand-navy" x-data="{ nav: false }">
 @php
     $links = [
         ['admin.dashboard', 'Dashboard', 'dashboard'], ['admin.enquiries.index', 'Enquiries', 'inbox'], ['admin.packages.index', 'Packages', 'cube'],
@@ -27,7 +27,7 @@
         <nav class="px-2 pb-4 lg:block" :class="nav ? 'block' : 'hidden'" aria-label="Admin">
             @foreach($links as [$route, $label, $icon])
                 @php $active = request()->routeIs(str_replace(['.index', '.edit'], '.*', $route)); @endphp
-                <a href="{{ route($route) }}" class="flex items-center gap-3 px-3 py-2 rounded-lg font-bold text-sm {{ $active ? 'bg-brand-gold text-brand-navy' : 'hover:bg-white/10' }}" @if($active) aria-current="page" @endif><x-icon :name="$icon" class="w-5 h-5 shrink-0 {{ $active ? '' : 'text-brand-gold' }}"/>{{ $label }}</a>
+                <a href="{{ route($route) }}" class="flex items-center gap-3 px-3 py-2 rounded-lg font-bold text-sm {{ $active ? 'bg-brand-red text-white' : 'hover:bg-white/10' }}" @if($active) aria-current="page" @endif><x-icon :name="$icon" class="w-5 h-5 shrink-0 {{ $active ? '' : 'text-brand-sky' }}"/>{{ $label }}</a>
             @endforeach
             <a href="{{ url('/') }}" target="_blank" rel="noopener" class="flex items-center gap-3 px-3 py-2 mt-3 text-sm text-white/80 underline"><x-icon name="globe" class="w-5 h-5 shrink-0"/>View website</a>
             <form method="POST" action="{{ route('admin.logout') }}" class="px-3 mt-2">@csrf
@@ -42,10 +42,10 @@
             <div class="flex gap-2 flex-wrap">@yield('actions')</div>
         </div>
 
-        @if(\App\Http\Middleware\MaintenanceMode::enabled() && ! $adminUser->isEditor())<a href="{{ route('admin.maintenance.edit') }}" class="mb-4 block rounded-lg border border-brand-red bg-red-50 p-3 font-bold text-brand-red-dark" role="status">Maintenance mode is ON: visitors see the maintenance page. Click here to turn it off.</a>@endif
-        @if(session('status'))<div class="mb-4 rounded-lg bg-green-100 border border-green-600 text-green-900 font-bold p-3" role="status">{{ session('status') }}</div>@endif
+        @if(\App\Http\Middleware\MaintenanceMode::enabled() && ! $adminUser->isEditor())<a href="{{ route('admin.maintenance.edit') }}" class="mb-4 block rounded-lg border border-brand-red bg-brand-red/10 p-3 font-bold text-brand-red-dark" role="status">Maintenance mode is ON: visitors see the maintenance page. Click here to turn it off.</a>@endif
+        @if(session('status'))<div class="mb-4 rounded-lg bg-brand-sky border border-brand-blue text-brand-navy font-bold p-3" role="status">{{ session('status') }}</div>@endif
         @if($errors->any())
-            <div class="mb-4 rounded-lg bg-red-50 border border-brand-red text-brand-red-dark p-3" role="alert">
+            <div class="mb-4 rounded-lg bg-brand-red/10 border border-brand-red text-brand-red-dark p-3" role="alert">
                 <p class="font-bold">Please fix the following:</p>
                 <ul class="list-disc pl-5 text-sm">@foreach($errors->all() as $err)<li>{{ $err }}</li>@endforeach</ul>
             </div>

@@ -99,7 +99,7 @@
         <p class="mb-3 text-sm text-ink-soft">Shown as photo cards on the package page (4 works best). Pick a photo from the Media library; upload new photos in Media first.</p>
         <template x-for="(h, i) in items" :key="i">
             <div class="mb-3 grid gap-3 rounded-lg border p-3 sm:grid-cols-[7rem_1fr]">
-                <div class="aspect-[3/2] overflow-hidden rounded-md bg-gray-100"><img x-show="thumb(h.image)" :src="thumb(h.image)" alt="" class="h-full w-full object-cover"></div>
+                <div class="aspect-[3/2] overflow-hidden rounded-md bg-brand-cream"><img x-show="thumb(h.image)" :src="thumb(h.image)" alt="" class="h-full w-full object-cover"></div>
                 <div class="grid gap-2">
                     <div class="flex items-end gap-2">
                         <div class="flex-1"><label class="field-label" :for="'hl-t-' + i">Title</label><input :id="'hl-t-' + i" class="field-input" :name="'highlights[' + i + '][title]'" x-model="h.title" maxlength="150"></div>

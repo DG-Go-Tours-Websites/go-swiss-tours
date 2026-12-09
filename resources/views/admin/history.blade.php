@@ -20,7 +20,7 @@
 </form>
 
 <div class="bg-white rounded-xl shadow overflow-x-auto"><table class="w-full text-sm">
-    <thead class="bg-gray-50 text-left"><tr><th class="p-3 whitespace-nowrap">Date and time</th><th class="p-3">Who</th><th class="p-3">Action</th><th class="p-3">Details</th></tr></thead>
+    <thead class="bg-brand-cream text-left"><tr><th class="p-3 whitespace-nowrap">Date and time</th><th class="p-3">Who</th><th class="p-3">Action</th><th class="p-3">Details</th></tr></thead>
     <tbody>@forelse($logs as $l)
         <tr class="border-t align-top">
             <td class="p-3 whitespace-nowrap">{{ $l->created_at?->format('d M Y, H:i') }}</td>

@@ -28,7 +28,7 @@
     @csrf @method('PUT')
 
     @if($packages->isNotEmpty())
-    <div class="flex flex-wrap items-center gap-2 border-b bg-gray-50 p-3" role="toolbar" aria-label="Bulk actions">
+    <div class="flex flex-wrap items-center gap-2 border-b bg-brand-cream p-3" role="toolbar" aria-label="Bulk actions">
         <span class="mr-1 text-sm font-bold" aria-live="polite" x-text="ids.length ? ids.length + ' selected' : 'Tick packages to use bulk actions'"></span>
         @if($view === 'trash')
             <button type="submit" formaction="{{ $bulk('restore') }}" name="_method" value="POST" class="{{ $btn }}" :disabled="!ids.length">Restore</button>
@@ -47,7 +47,7 @@
     @endif
 
     <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-left"><tr>
+        <thead class="bg-brand-cream text-left"><tr>
             <th class="p-3 w-10"><label class="sr-only" for="pk-all">Select all packages</label><input id="pk-all" type="checkbox" class="size-4 accent-[var(--color-brand-navy)]" :checked="ids.length && ids.length === all.length" @change="toggleAll($event.target.checked)"></th>
             @if($view !== 'trash')<th class="p-3 w-20">Order</th>@endif
             <th class="p-3">Package</th><th class="p-3">Type / destination</th><th class="p-3">Price</th><th class="p-3">Status</th>
@@ -65,7 +65,7 @@
                     @if($p->is_sample) <span class="bg-brand-gold rounded px-1.5 text-xs font-bold">SAMPLE</span>@endif<br><span class="text-ink-soft">{{ $p->nights }} nights</span></td>
                 <td class="p-3">{{ $p->tourType->name }}<br><span class="text-ink-soft">{{ $p->destination?->name ?? ucwords(str_replace('-', ' & ', (string) $p->region)) }}</span></td>
                 <td class="p-3">{{ $p->price_from ? number_format($p->price_from).' '.$p->currency : '-' }}</td>
-                <td class="p-3">@if($view === 'trash')<span class="rounded bg-gray-200 px-1.5 text-xs font-bold">In trash since {{ $p->deleted_at->format('j M Y') }}</span>@else{{ $p->is_published ? 'Published' : 'Draft' }}{{ $p->is_featured ? ', featured' : '' }}@endif</td>
+                <td class="p-3">@if($view === 'trash')<span class="rounded bg-brand-sand px-1.5 text-xs font-bold">In trash since {{ $p->deleted_at->format('j M Y') }}</span>@else{{ $p->is_published ? 'Published' : 'Draft' }}{{ $p->is_featured ? ', featured' : '' }}@endif</td>
                 @if($view !== 'trash')
                 <td class="p-3">
                     <div class="flex flex-wrap gap-1 justify-end">
