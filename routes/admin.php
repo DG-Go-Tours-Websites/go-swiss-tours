@@ -4,12 +4,6 @@ use App\Http\Controllers\Admin;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->group(function () {
-    // Auth (throttled)
-    Route::middleware('guest:admin')->group(function () {
-        Route::get('login', [Admin\AuthController::class, 'showLogin'])->name('login');
-        Route::post('login', [Admin\AuthController::class, 'login'])->middleware('throttle:admin-login')->name('login.submit');
-    });
-
     Route::middleware(['auth:admin', 'admin.role'])->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
@@ -64,9 +58,36 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('maintenance', [Admin\MaintenanceController::class, 'update'])->name('maintenance.update');
         Route::get('history', [Admin\HistoryController::class, 'index'])->name('history.index');   // who changed what and when (administrators only)
         Route::resource('users', Admin\AdminUserController::class)->except('show');
+
+        // My security (every admin and editor): password, two-factor, passkeys
+        Route::get('account/security', [Admin\SecurityController::class, 'edit'])->name('account.security');
+        Route::post('account/password', [Admin\SecurityController::class, 'password'])->name('account.password');
+        Route::post('account/two-factor/start', [Admin\SecurityController::class, 'twoFactorStart'])->name('account.2fa.start');
+        Route::post('account/two-factor/confirm', [Admin\SecurityController::class, 'twoFactorConfirm'])->name('account.2fa.confirm');
+        Route::post('account/two-factor/recovery', [Admin\SecurityController::class, 'twoFactorRecovery'])->name('account.2fa.recovery');
+        Route::delete('account/two-factor', [Admin\SecurityController::class, 'twoFactorDisable'])->name('account.2fa.disable');
+        Route::post('account/passkeys/options', [Admin\SecurityController::class, 'passkeyOptions'])->name('account.passkeys.options');
+        Route::post('account/passkeys', [Admin\SecurityController::class, 'passkeyStore'])->name('account.passkeys.store');
+        Route::delete('account/passkeys/{passkey}', [Admin\SecurityController::class, 'passkeyDestroy'])->name('account.passkeys.destroy');
+
+        // Login security (administrators only): lock-out rules, alert email, custom login address, threat network, blocked IPs
+        Route::get('login-security', [Admin\LoginSecurityController::class, 'edit'])->name('login-security.edit');
+        Route::put('login-security', [Admin\LoginSecurityController::class, 'update'])->name('login-security.update');
+        Route::post('login-security/test-key', [Admin\LoginSecurityController::class, 'testKey'])->name('login-security.test-key');
+        Route::delete('login-security/blocked/{blockedIp}', [Admin\LoginSecurityController::class, 'unblock'])->name('login-security.unblock');
         Route::get('media', [Admin\MediaController::class, 'index'])->name('media.index');
         Route::post('media', [Admin\MediaController::class, 'store'])->name('media.store');
         Route::put('media/{media}', [Admin\MediaController::class, 'update'])->name('media.update');
         Route::delete('media/{media}', [Admin\MediaController::class, 'destroy'])->name('media.destroy');
+    });
+
+    // Sign-in (last, so it never shadows an admin screen). The address is /admin/{slug}, see App\Support\LoginUrl.
+    Route::middleware('guest:admin')->where(['loginSlug' => '[A-Za-z0-9_-]+'])->group(function () {
+        Route::get('{loginSlug}', [Admin\AuthController::class, 'showLogin'])->name('login');
+        Route::post('{loginSlug}', [Admin\AuthController::class, 'login'])->middleware('throttle:admin-login')->name('login.submit');
+        Route::get('{loginSlug}/two-factor', [Admin\AuthController::class, 'showChallenge'])->name('2fa');
+        Route::post('{loginSlug}/two-factor', [Admin\AuthController::class, 'challenge'])->middleware('throttle:admin-login')->name('2fa.verify');
+        Route::post('{loginSlug}/passkey/options', [Admin\AuthController::class, 'passkeyOptions'])->middleware('throttle:admin-login')->name('passkey.options');
+        Route::post('{loginSlug}/passkey', [Admin\AuthController::class, 'passkeyVerify'])->middleware('throttle:admin-login')->name('passkey.verify');
     });
 });

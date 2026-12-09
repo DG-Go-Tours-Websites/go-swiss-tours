@@ -62,7 +62,7 @@ class AdminRolesTest extends TestCase
 
         $this->actingAs($admin, 'admin')->post('/admin/users', [
             'name' => 'New Editor', 'email' => 'new-editor@example.com', 'role' => 'editor',
-            'password' => 'correct-horse-battery', 'password_confirmation' => 'correct-horse-battery',
+            'password' => 'Correct-Horse-Battery-9!', 'password_confirmation' => 'Correct-Horse-Battery-9!',
         ])->assertRedirect('/admin/users');
         $this->assertTrue(AdminUser::where('email', 'new-editor@example.com')->first()->isEditor());
     }
