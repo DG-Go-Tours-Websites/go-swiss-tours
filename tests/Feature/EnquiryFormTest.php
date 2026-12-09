@@ -197,9 +197,9 @@ class EnquiryFormTest extends TestCase
     {
         $this->captcha(true);
         $this->postJson('/enquiry', $this->payload(['phone_country' => 'US', 'phone' => '+1 555 123 456']))
-            ->assertStatus(422)->assertJsonFragment(['phone' => ['This number is too short. Numbers in United States have 10 digits after +1.']]);
+            ->assertStatus(422)->assertJsonFragment(['phone' => ['Please use a correct phone number.']]);
         $this->postJson('/enquiry', $this->payload(['phone_country' => 'US', 'phone' => '555 123 45678']))
-            ->assertStatus(422)->assertJsonFragment(['phone' => ['This number is too long. Numbers in United States have 10 digits after +1.']]);
+            ->assertStatus(422)->assertJsonFragment(['phone' => ['Please use a correct phone number.']]);
         // the dial code the form pre-fills is not counted as part of the number
         $this->postJson('/enquiry', $this->payload(['phone_country' => 'GB', 'phone' => '+44 7911 123456']))->assertSuccessful();
         $this->assertSame('+447911123456', Enquiry::latest('id')->first()->phone_e164);

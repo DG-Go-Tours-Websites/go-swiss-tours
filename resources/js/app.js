@@ -105,42 +105,71 @@ Alpine.data('enquiryForm', (opts = {}) => ({
         });
     },
 
-    /** Phone: the chosen country's dial code is written into the phone box, and the length is checked per country (same table as the server, Countries::LENGTHS). */
+    /**
+     * Phone: picking a country writes its dial code into the phone box; only digits can be typed (after the dial code, which stays),
+     * the number is cut at the country's longest valid length (same table as the server, Countries::LENGTHS), and a number that is
+     * too short or too long shows "Please use a correct phone number."
+     */
     initPhone() {
         const form = this.$el, sel = form.querySelector('[name="phone_country"]'), input = form.querySelector('[name="phone"]');
         let table = {};
         try { table = JSON.parse(form.dataset.phones || '{}'); } catch { return; }
         if (!sel || !input) return;
         const dial = () => (table[sel.value] || [])[0] || '';
-        // Put the new dial code in front, replacing a dial code that is already there ("+44 7911..." -> "+1 7911...").
-        const apply = () => {
+        const dd = () => dial().replace(/\D/g, '');
+        const limits = () => { const [, min, max] = table[sel.value] || ['', 4, 14]; return [min, max]; };
+        const keepsZero = () => sel.value === 'IT';
+        input.setAttribute('inputmode', 'numeric');
+        input.setAttribute('autocomplete', 'tel-national');
+        // digits only: keeps the dial code in front, strips letters and symbols, cuts extra digits
+        const clean = (deleting) => {
             const d = dial();
             if (!d) return;
-            const rest = input.value.trim().replace(/^\+\d{0,4}\s*/, '');
-            input.value = `${d} ${rest}`;
+            let v = input.value.trim(), national;
+            if (v.startsWith('+') && !v.startsWith(d)) {
+                // a number pasted with another country's code: switch the country when we know that code, else drop the code
+                const digits = v.replace(/\D/g, '');
+                const hit = Object.entries(table).filter(([, t]) => digits.startsWith(t[0].replace(/\D/g, ''))).sort((a, b) => b[1][0].length - a[1][0].length)[0];
+                if (hit && v.length > 4) { sel.value = hit[0]; return clean(false); }
+                national = v.replace(/^\+\d{0,4}\s*/, '').replace(/\D/g, '');
+            } else if (v.startsWith(d)) {
+                national = v.slice(d.length).replace(/\D/g, '');
+            } else {
+                national = v.replace(/\D/g, '');
+                // the dial code (or its "+") was backspaced into: keep the code, do not turn its digits into the number
+                if (deleting) { const dg = dd(); let k = dg.length; while (k > 0 && !national.startsWith(dg.slice(0, k))) k--; national = national.slice(k); }
+            }
+            const [, max] = limits();
+            const zeros = keepsZero() ? 0 : (national.match(/^0*/)[0].length);
+            national = national.slice(0, max + zeros);
+            input.value = national ? d + ' ' + national : d + ' ';
+            input.maxLength = d.length + 1 + max + zeros;
+        };
+        // Picking a country puts its dial code in front, keeping the digits already typed.
+        const apply = () => {
+            const national = input.value.replace(/^\+\d{0,4}\s*/, '').replace(/\D/g, '');
+            input.value = dial() + ' ' + national;
+            clean(false);
             if (this.errors.phone) this.checkPhone();
         };
-        const onlyDial = () => input.value.replace(/\D/g, '') === dial().replace(/\D/g, '');
+        const onlyDial = () => input.value.replace(/\D/g, '') === dd();
         // Every form starts with the default country's dial code in the box (compact forms included).
-        if (!input.value.trim()) input.value = `${dial()} `;
+        if (!input.value.trim()) input.value = dial() + ' ';
+        clean(false);
         sel.addEventListener('change', apply);
         // Re-picking the country that is already selected fires no "change", so also fill an emptied box when the select is used.
-        ['focus', 'click'].forEach((ev) => sel.addEventListener(ev, () => { if (!input.value.trim()) input.value = `${dial()} `; }));
-        input.addEventListener('focus', () => { if (!input.value.trim()) input.value = `${dial()} `; });
+        ['focus', 'click'].forEach((ev) => sel.addEventListener(ev, () => { if (!input.value.trim()) input.value = dial() + ' '; }));
+        input.addEventListener('focus', () => { if (!input.value.trim()) input.value = dial() + ' '; });
         input.addEventListener('blur', () => { if (!onlyDial()) this.checkPhone(); });
-        input.addEventListener('input', () => { if (this.errors.phone) this.checkPhone(); });
+        input.addEventListener('input', (e) => { clean(/^delete/.test(e.inputType || '')); if (this.errors.phone) this.checkPhone(); });
         this.checkPhone = () => {
-            const [d, min, max] = table[sel.value] || ['', 4, 14];
-            const country = (sel.options[sel.selectedIndex]?.text || '').replace(/\s*\(.*$/, '');
+            const [min, max] = limits();
             let digits = input.value.replace(/\D/g, '');
-            const dd = d.replace(/\D/g, '');
-            if (input.value.trim().startsWith('+') && digits.startsWith(dd)) digits = digits.slice(dd.length);
-            if (sel.value !== 'IT') digits = digits.replace(/^0+/, '');
-            const expect = min === max ? `${min} digits` : `${min} to ${max} digits`;
+            if (digits.startsWith(dd())) digits = digits.slice(dd().length);
+            if (!keepsZero()) digits = digits.replace(/^0+/, '');
             let msg = '';
             if (!digits.length) msg = 'Please enter your phone number.';
-            else if (digits.length < min) msg = `This number is too short. Numbers in ${country} have ${expect} after ${d}.`;
-            else if (digits.length > max) msg = `This number is too long. Numbers in ${country} have ${expect} after ${d}.`;
+            else if (digits.length < min || digits.length > max) msg = 'Please use a correct phone number.';
             const { phone, ...others } = this.errors;
             this.errors = msg ? { ...others, phone: [msg] } : others;
             return !msg;

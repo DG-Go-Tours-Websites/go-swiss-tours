@@ -57,6 +57,8 @@ class Countries
         return in_array($iso, self::KEEP_ZERO, true) ? $digits : ltrim($digits, '0');
     }
 
+    public const INCORRECT = 'Please use a correct phone number.';
+
     /** null when the number fits the country, otherwise the error message to show. */
     public static function problem(string $iso, string $phone): ?string
     {
@@ -66,15 +68,12 @@ class Countries
         }
         $n = strlen(self::national($iso, $phone));
         [$min, $max] = self::LENGTHS[$iso] ?? [4, 14];
-        $expect = $min === $max ? "{$min} digits" : "{$min} to {$max} digits";
         if ($n === 0) {
             return 'Please enter your phone number.';
         }
-        if ($n < $min) {
-            return "This number is too short. Numbers in ".self::all()[$iso][0]." have {$expect} after {$dial}.";
-        }
-        if ($n > $max) {
-            return "This number is too long. Numbers in ".self::all()[$iso][0]." have {$expect} after {$dial}.";
+        // digits only (a leading + and spaces are tolerated), and the length must fit the country: one message for every case
+        if (preg_match('/[^0-9+\s().-]/', $phone) || $n < $min || $n > $max) {
+            return self::INCORRECT;
         }
 
         return null;
