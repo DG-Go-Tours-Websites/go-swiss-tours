@@ -6,6 +6,10 @@
 <div class="max-w-3xl space-y-6">
     @if(session('security_error'))<p class="rounded-lg border border-brand-red bg-brand-red/10 p-3 font-bold text-brand-red-dark" role="alert">{{ session('security_error') }}</p>@endif
 
+    @unless($mailOk)
+        <p class="rounded-lg border border-brand-red bg-brand-red/10 p-3 font-bold text-brand-red-dark" role="alert">Lock-out alert emails cannot be sent yet: the server has no email login. <a class="underline" href="{{ route('admin.mail.edit') }}">Set it up in Email delivery</a> and send a test.</p>
+    @endunless
+
     <form method="POST" action="{{ route('admin.login-security.update') }}" class="space-y-6" autocomplete="off">
         @csrf @method('PUT')
 

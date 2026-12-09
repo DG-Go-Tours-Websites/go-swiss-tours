@@ -70,6 +70,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('account/passkeys', [Admin\SecurityController::class, 'passkeyStore'])->name('account.passkeys.store');
         Route::delete('account/passkeys/{passkey}', [Admin\SecurityController::class, 'passkeyDestroy'])->name('account.passkeys.destroy');
 
+        // Email delivery (administrators only): SMTP login used for enquiry and security emails
+        Route::get('email', [Admin\MailController::class, 'edit'])->name('mail.edit');
+        Route::put('email', [Admin\MailController::class, 'update'])->name('mail.update');
+        Route::post('email/test', [Admin\MailController::class, 'test'])->name('mail.test');
+
         // Login security (administrators only): lock-out rules, alert email, custom login address, threat network, blocked IPs
         Route::get('login-security', [Admin\LoginSecurityController::class, 'edit'])->name('login-security.edit');
         Route::put('login-security', [Admin\LoginSecurityController::class, 'update'])->name('login-security.update');

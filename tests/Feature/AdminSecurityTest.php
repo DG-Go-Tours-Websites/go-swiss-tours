@@ -6,6 +6,7 @@ use App\Models\AdminUser;
 use App\Models\BlockedIp;
 use App\Models\Setting;
 use App\Services\Security\Totp;
+use App\Support\MailSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
@@ -140,6 +141,28 @@ class AdminSecurityTest extends TestCase
         }
         $this->post('/admin/account/password', ['current_password' => 'Correct-Horse-Battery-9!', 'password' => 'Another-Strong-Pass-42!', 'password_confirmation' => 'Another-Strong-Pass-42!'])->assertSessionHasNoErrors();
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Another-Strong-Pass-42!', $u->fresh()->password));
+    }
+
+    public function test_smtp_login_saved_in_admin_is_used_for_mail_and_stored_encrypted(): void
+    {
+        $this->actingAs($this->user(), 'admin');
+        $this->get('/admin/email')->assertOk()->assertSee('Emails are NOT being sent'); // test env uses the array mailer
+        $this->post('/admin/email/test', ['to' => 'me@example.com'])->assertSessionHas('mail_error');
+
+        $this->put('/admin/email', ['mail_host' => 'smtp.example.com', 'mail_port' => 465, 'mail_encryption' => 'ssl', 'mail_username' => 'u@example.com', 'mail_password' => 'secret-pw', 'mail_from_address' => 'noreply@example.com', 'mail_from_name' => 'Site'])->assertSessionHasNoErrors();
+        $this->assertNotSame('secret-pw', Setting::get('mail_password_enc'));
+        MailSettings::apply();
+        $this->assertSame('smtp', config('mail.default'));
+        $this->assertSame('smtp.example.com', config('mail.mailers.smtp.host'));
+        $this->assertSame('smtps', config('mail.mailers.smtp.scheme'));
+        $this->assertSame('secret-pw', config('mail.mailers.smtp.password'));
+        $this->assertSame('noreply@example.com', config('mail.from.address'));
+        $this->assertTrue(MailSettings::deliverable());
+    }
+
+    public function test_editors_cannot_open_email_delivery(): void
+    {
+        $this->actingAs($this->user(['role' => 'editor']), 'admin')->get('/admin/email')->assertForbidden();
     }
 
     public function test_passkey_options_are_issued_on_the_login_page(): void

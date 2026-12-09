@@ -7,6 +7,7 @@ use App\Models\BlockedIp;
 use App\Models\Setting;
 use App\Services\Security\LoginGuard;
 use App\Support\LoginUrl;
+use App\Support\MailSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Validation\Rule;
@@ -17,6 +18,7 @@ class LoginSecurityController extends AdminController
     public function edit(LoginGuard $guard)
     {
         return view('admin.login-security', [
+            'mailOk' => MailSettings::configured() || MailSettings::deliverable(),
             'slug' => LoginUrl::slug(),
             'loginUrl' => url('admin/'.LoginUrl::slug()),
             'maxAttempts' => $guard->maxAttempts(),

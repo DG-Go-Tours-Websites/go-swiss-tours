@@ -5,6 +5,7 @@ namespace App\Services\Security;
 use App\Models\ActivityLog;
 use App\Models\BlockedIp;
 use App\Models\Setting;
+use App\Support\MailSettings;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
@@ -87,6 +88,10 @@ class LoginGuard
         }
         $site = Setting::get('brand_name', config('app.name'));
         try {
+            MailSettings::apply(); // SMTP login from Admin > Email delivery
+            if (! MailSettings::deliverable()) {
+                Log::warning("Security alert for {$ip} not emailed: the mail setting (".config('mail.default').') only writes to the log. Add an SMTP login in Admin > Email delivery.');
+            }
             Mail::raw(
                 "Repeated failed admin sign-ins on {$site} ({$this->host()}).\n\n"
                 ."IP address: {$ip}\nAction: locked out for {$minutes} minutes (lock-out number {$hits} for this address)\nTime: ".now()->toDateTimeString()."\n\n"
@@ -95,6 +100,7 @@ class LoginGuard
             );
         } catch (\Throwable $e) {
             Log::warning('Security alert email failed: '.$e->getMessage());
+            ActivityLog::record('alert_email_failed', null, null, 'The lock-out alert email for '.$ip.' could not be sent: '.mb_substr($e->getMessage(), 0, 200));
         }
     }
 
