@@ -21,7 +21,7 @@
 <div class="lg:flex min-h-screen">
     <aside class="lg:w-60 bg-brand-navy text-white lg:min-h-screen shrink-0">
         <div class="flex items-center justify-between px-4 py-3">
-            <a href="{{ route('admin.dashboard') }}" class="font-display font-extrabold text-lg">{{ $site['brand_name'] }}</a>
+            <a href="{{ route('admin.dashboard') }}" class="block" aria-label="{{ $site['brand_name'] }} admin"><img src="{{ asset('images/site/logo-white.png') }}?v={{ @filemtime(public_path('images/site/logo-white.png')) }}" alt="{{ $site['brand_name'] }}" width="168" height="64" class="h-16 w-auto"></a>
             <button type="button" class="lg:hidden p-2" @click="nav = !nav" :aria-expanded="nav"><span class="sr-only">Menu</span><x-icon name="menu" class="w-6 h-6"/></button>
         </div>
         <nav class="px-2 pb-4 lg:block" :class="nav ? 'block' : 'hidden'" aria-label="Admin">
