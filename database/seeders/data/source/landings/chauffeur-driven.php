@@ -29,7 +29,7 @@ return [
         ],
         [
             'type' => 'intro',
-            'image' => 'src:2026/02/Travel-in-Luxury.webp',
+            'image' => 'src:2026/02/Travel-in-Luxury-scaled.webp',
             'eyebrow' => 'Chauffeur Driven Tours',
             'title' => 'Travel Switzerland in Luxury and Comfort',
             'accent' => null,

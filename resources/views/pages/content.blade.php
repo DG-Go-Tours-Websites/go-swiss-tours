@@ -14,7 +14,7 @@
             <div class="container-x">
                 @include('partials.gst.heading', ['id' => 'page-pkgs', 'eyebrow' => 'Signature Journeys', 'title' => 'Our most-loved', 'accent' => 'Journeys'])
                 <div class="mx-auto mt-10 grid max-w-6xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach($packages as $p)<x-gst-package-card :package="$p"/>@endforeach
+                    @foreach($packages as $p)<x-gst-package-card :package="$p" compact/>@endforeach
                 </div>
             </div>
         </section>
