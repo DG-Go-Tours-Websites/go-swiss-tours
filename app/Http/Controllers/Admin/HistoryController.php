@@ -23,19 +23,20 @@ class HistoryController extends AdminController
         ]);
 
         $logs = $this->visible($request)
-            ->select(['id', 'user_name', 'user_email', 'action', 'subject_type', 'subject_class', 'subject_label', 'summary', 'changes', 'ip', 'created_at'])
+            ->select(['id', 'admin_user_id', 'user_name', 'user_email', 'action', 'subject_type', 'subject_class', 'subject_label', 'summary', 'changes', 'ip', 'created_at'])
             ->selectRaw('(`before` IS NOT NULL OR `after` IS NOT NULL) as has_version')
             ->when($f['user'] ?? null, fn ($q, $v) => $q->where('user_email', $v))
             ->when($f['action'] ?? null, fn ($q, $v) => $q->where('action', $v))
             ->when($f['area'] ?? null, fn ($q, $v) => $q->where('subject_type', $v))
             ->when($f['from'] ?? null, fn ($q, $v) => $q->where('created_at', '>=', $v.' 00:00:00'))
             ->when($f['to'] ?? null, fn ($q, $v) => $q->where('created_at', '<=', $v.' 23:59:59'))
-            ->when($f['q'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w->where('summary', 'like', "%{$v}%")->orWhere('subject_label', 'like', "%{$v}%")))
+            ->when($f['q'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w->where('summary', 'like', "%{$v}%")->orWhere('subject_label', 'like', "%{$v}%")->orWhere('changes', 'like', "%{$v}%")))
             ->latest('created_at')->latest('id')
             ->paginate(10)->withQueryString();
 
         return view('admin.history', [
             'logs' => $logs,
+            'roles' => \App\Models\AdminUser::whereIn('id', $logs->pluck('admin_user_id')->filter())->pluck('role', 'id'),
             'users' => $this->visible($request)->whereNotNull('user_email')->distinct()->orderBy('user_email')->pluck('user_name', 'user_email'),
             'areas' => $this->visible($request)->whereNotNull('subject_type')->distinct()->orderBy('subject_type')->pluck('subject_type'),
         ]);
