@@ -42,5 +42,5 @@
             </td>
         </tr>
     @empty<tr><td colspan="4" class="p-6 text-ink-soft">Nothing recorded yet. Changes made in the admin from now on will appear here.</td></tr>@endforelse</tbody></table></div>
-<div class="mt-4">{{ $logs->links() }}</div>
+<div class="mt-4">{{ $logs->onEachSide(1)->links('admin.partials.pagination') }}</div>
 @endsection

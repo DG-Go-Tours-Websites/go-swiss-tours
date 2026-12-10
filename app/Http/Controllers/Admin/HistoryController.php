@@ -32,7 +32,7 @@ class HistoryController extends AdminController
             ->when($f['to'] ?? null, fn ($q, $v) => $q->where('created_at', '<=', $v.' 23:59:59'))
             ->when($f['q'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w->where('summary', 'like', "%{$v}%")->orWhere('subject_label', 'like', "%{$v}%")))
             ->latest('created_at')->latest('id')
-            ->paginate(40)->withQueryString();
+            ->paginate(10)->withQueryString();
 
         return view('admin.history', [
             'logs' => $logs,

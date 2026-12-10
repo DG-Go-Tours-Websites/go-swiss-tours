@@ -70,6 +70,18 @@ class AdminHistoryTest extends TestCase
         $this->assertEqualsCanonicalizing(['login_failed', 'login', 'logout'], ActivityLog::pluck('action')->all());
     }
 
+    public function test_history_shows_ten_entries_per_page(): void
+    {
+        $this->actingAs($this->user(), 'admin');
+        $package = Package::first();
+        foreach (range(1, 12) as $n) {
+            $package->update(['title' => "Rename number $n."]);
+        }
+
+        $this->get('/admin/history')->assertOk()->assertSee('Showing 1 to 10 of 12 entries')->assertViewHas('logs', fn ($logs) => $logs->count() === 10);
+        $this->get('/admin/history?page=2')->assertOk()->assertSee('Showing 11 to 12 of 12 entries')->assertViewHas('logs', fn ($logs) => $logs->count() === 2);
+    }
+
     public function test_history_page_lists_entries(): void
     {
         $admin = $this->user();
