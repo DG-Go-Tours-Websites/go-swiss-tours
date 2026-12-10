@@ -70,11 +70,11 @@
                 <td class="p-3">@if($view === 'trash')<span class="rounded bg-brand-sand px-1.5 text-xs font-bold">In trash since {{ $p->deleted_at->format('j M Y') }}</span>@else{{ $p->is_published ? 'Published' : 'Draft' }}{{ $p->is_featured ? ', featured' : '' }}@endif</td>
                 @if($view !== 'trash')
                 <td class="p-3">
-                    <div class="flex flex-wrap gap-1 justify-end">
-                        <button type="submit" formaction="{{ route('admin.packages.toggle', [$p, 'is_published']) }}" formmethod="POST" class="btn btn-outline btn-sm" name="_method" value="POST">{{ $p->is_published ? 'Unpublish' : 'Publish' }}</button>
-                        <button type="submit" formaction="{{ route('admin.packages.toggle', [$p, 'is_featured']) }}" formmethod="POST" class="btn btn-outline btn-sm" name="_method" value="POST">{{ $p->is_featured ? 'Unfeature' : 'Feature' }}</button>
-                        <button type="submit" formaction="{{ route('admin.packages.duplicate', $p) }}" formmethod="POST" class="btn btn-outline btn-sm" name="_method" value="POST">Duplicate</button>
-                        <a class="btn btn-primary btn-sm" href="{{ route('admin.packages.edit', $p) }}">Edit</a>
+                    <div class="flex flex-nowrap gap-1 justify-end">
+                        <button type="submit" formaction="{{ route('admin.packages.toggle', [$p, 'is_published']) }}" formmethod="POST" class="btn btn-outline btn-compact whitespace-nowrap" name="_method" value="POST">{{ $p->is_published ? 'Unpublish' : 'Publish' }}</button>
+                        <button type="submit" formaction="{{ route('admin.packages.toggle', [$p, 'is_featured']) }}" formmethod="POST" class="btn btn-outline btn-compact whitespace-nowrap" name="_method" value="POST">{{ $p->is_featured ? 'Unfeature' : 'Feature' }}</button>
+                        <button type="submit" formaction="{{ route('admin.packages.duplicate', $p) }}" formmethod="POST" class="btn btn-outline btn-compact whitespace-nowrap" name="_method" value="POST">Duplicate</button>
+                        <a class="btn btn-primary btn-compact" href="{{ route('admin.packages.edit', $p) }}">Edit</a>
                     </div>
                 </td>
                 @endif
