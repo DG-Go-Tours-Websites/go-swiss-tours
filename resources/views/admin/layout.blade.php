@@ -7,7 +7,7 @@
     <title>@yield('title', 'Admin') | {{ $site['brand_name'] }} admin</title>
     @vite(['resources/css/app.css', 'resources/js/admin.js'])
 </head>
-<body class="bg-brand-sand min-h-screen text-brand-navy" x-data="{ nav: false }">
+<body class="admin-area bg-brand-paper min-h-screen text-brand-navy" x-data="{ nav: false }">
 @php
     $links = [
         ['admin.dashboard', 'Dashboard', 'dashboard'], ['admin.enquiries.index', 'Enquiries', 'inbox'], ['admin.packages.index', 'Packages', 'cube'],

@@ -46,7 +46,8 @@
     --color-brand-red-dark: #8f4430;
     --color-brand-gold-dark: #d9b507;
     --color-brand-cream: #f8f7f0;   /* site cream band; admin table heads and panels */
-    --color-brand-sand: #f2ebe2;    /* site "trip facts" band; admin page background */
+    --color-brand-sand: #f2ebe2;    /* site "trip facts" band; admin table heads */
+    --color-brand-paper: #fcfbf8;   /* admin page background */
     --color-brand-line: #e6dfd1;    /* warm hairline for borders and dividers */
     --color-ink: #1c2532;
     --color-ink-soft: #595959;
@@ -62,6 +63,16 @@
         to { opacity: 1; transform: none; }
     }
 }
+
+/* Admin screens (body.admin-area): the page is near-white, so cards, fields and table lines carry the separation.
+   Unlayered on purpose, so these win over the utility classes in the admin views. */
+.admin-area main :is(.rounded-xl.bg-white, .card) { border: 1px solid var(--color-brand-line); box-shadow: 0 1px 2px rgb(34 43 82 / .05), 0 10px 24px -18px rgb(34 43 82 / .28); }
+.admin-area main :is(thead.bg-brand-cream, [role='toolbar'].bg-brand-cream) { background: var(--color-brand-sand); }
+.admin-area main .field-input { border: 1px solid #d6ccb9; }
+.admin-area main .field-input:focus { border-color: var(--color-brand-blue); }
+.admin-area main .field-input[aria-invalid='true'] { border-color: var(--color-brand-red); }
+.admin-area main :is(.border, .border-t, .border-b, .divide-y > *, .trix-content, trix-toolbar .trix-button-group):not([class*='border-brand'], .btn) { border-color: var(--color-brand-line); }
+.admin-area main .trix-content { border-color: #d6ccb9; border-width: 1px; }
 
 @layer base {
     html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
