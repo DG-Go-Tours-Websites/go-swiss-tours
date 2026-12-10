@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class TeamMember extends Model
 {
     use \App\Concerns\LogsActivity;
+    use \Illuminate\Database\Eloquent\SoftDeletes;
 
     protected $guarded = [];
 

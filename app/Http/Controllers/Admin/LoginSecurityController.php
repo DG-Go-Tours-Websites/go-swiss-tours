@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\History\Versions;
 use App\Models\ActivityLog;
 use App\Models\BlockedIp;
 use App\Models\Setting;
@@ -29,6 +30,17 @@ class LoginSecurityController extends AdminController
         ]);
     }
 
+    /** For restoring an earlier version. */
+    public static function settingRules(): array
+    {
+        return [
+            'admin_login_slug' => ['nullable', 'regex:/^[a-z0-9][a-z0-9-]{2,39}$/'],
+            'login_max_attempts' => ['nullable', 'integer', 'min:2', 'max:20'],
+            'login_lockout_minutes' => ['nullable', 'integer', 'min:1', 'max:1440'],
+            'threat_min_score' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ];
+    }
+
     public function update(Request $request)
     {
         $d = $request->validate([
@@ -47,18 +59,20 @@ class LoginSecurityController extends AdminController
         ]);
 
         $old = LoginUrl::slug();
-        Setting::put('admin_login_slug', $d['admin_login_slug'] === LoginUrl::DEFAULT ? null : $d['admin_login_slug']);
-        Setting::put('login_max_attempts', (string) $d['login_max_attempts']);
-        Setting::put('login_lockout_minutes', (string) $d['login_lockout_minutes']);
-        Setting::put('threat_network_enabled', $request->boolean('threat_network_enabled') ? '1' : '0');
-        Setting::put('threat_report', $request->boolean('threat_report') ? '1' : '0');
-        Setting::put('threat_min_score', (string) ($d['threat_min_score'] ?? 50));
-        if (filled($d['abuseipdb_key'] ?? null)) {
-            Setting::put('abuseipdb_key_enc', Crypt::encryptString(trim($d['abuseipdb_key'])));
-        }
-        if ($request->boolean('remove_key')) {
-            Setting::put('abuseipdb_key_enc', null);
-        }
+        Versions::settings('login', function () use ($request, $d) {
+            Setting::put('admin_login_slug', $d['admin_login_slug'] === LoginUrl::DEFAULT ? null : $d['admin_login_slug']);
+            Setting::put('login_max_attempts', (string) $d['login_max_attempts']);
+            Setting::put('login_lockout_minutes', (string) $d['login_lockout_minutes']);
+            Setting::put('threat_network_enabled', $request->boolean('threat_network_enabled') ? '1' : '0');
+            Setting::put('threat_report', $request->boolean('threat_report') ? '1' : '0');
+            Setting::put('threat_min_score', (string) ($d['threat_min_score'] ?? 50));
+            if (filled($d['abuseipdb_key'] ?? null)) {
+                Setting::put('abuseipdb_key_enc', Crypt::encryptString(trim($d['abuseipdb_key'])));
+            }
+            if ($request->boolean('remove_key')) {
+                Setting::put('abuseipdb_key_enc', null);
+            }
+        });
         if ($old !== $d['admin_login_slug']) {
             ActivityLog::record('login_url_changed', null, null, 'Changed the admin login address to /admin/'.$d['admin_login_slug']);
         }

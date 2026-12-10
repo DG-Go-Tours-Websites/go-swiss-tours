@@ -70,7 +70,7 @@ class AdminHistoryTest extends TestCase
         $this->assertEqualsCanonicalizing(['login_failed', 'login', 'logout'], ActivityLog::pluck('action')->all());
     }
 
-    public function test_history_page_is_for_administrators_only_and_lists_entries(): void
+    public function test_history_page_lists_entries(): void
     {
         $admin = $this->user();
         $this->actingAs($admin, 'admin');
@@ -81,6 +81,6 @@ class AdminHistoryTest extends TestCase
 
         auth('admin')->logout();
         $this->actingAs($this->user('editor'), 'admin');
-        $this->get('/admin/history')->assertForbidden();
+        $this->get('/admin/history')->assertOk();
     }
 }

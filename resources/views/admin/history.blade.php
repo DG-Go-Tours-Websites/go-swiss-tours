@@ -3,7 +3,7 @@
 @section('heading', 'History')
 
 @section('content')
-<p class="mb-4 text-ink-soft max-w-3xl">Everything done in the admin: who added, changed, deleted or restored something, and when. Passwords, keys and tokens are never shown.</p>
+<p class="mb-4 text-ink-soft max-w-3xl">Everything done in the admin: who added, changed, deleted or restored something, and when. Open a version to compare it with how things are now (administrators can restore it). Passwords, keys and tokens are never stored.</p>
 
 <form method="get" class="mb-4 flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 shadow">
     <label class="text-sm font-bold">Who
@@ -28,10 +28,14 @@
             <td class="p-3 whitespace-nowrap">{{ $l->actionLabel() }}@if($l->subject_type)<br><span class="text-xs text-ink-soft">{{ $l->subject_type }}</span>@endif</td>
             <td class="p-3">
                 {{ $l->summary }}
+                @if($l->has_version && \App\Support\History\Restorer::restorableClass($l->subject_class))
+                    <a class="ml-2 text-xs font-bold underline" href="{{ route('admin.history.show', $l->id) }}">{{ auth('admin')->user()->isEditor() ? 'View version' : 'Compare and restore' }}</a>
+                @endif
                 @if($l->changes)
                     <details class="mt-1 text-xs"><summary class="cursor-pointer font-bold underline">See what changed</summary>
                         <ul class="mt-1 space-y-1">@foreach($l->changes as $field => [$old, $new])
-                            <li><span class="font-bold">{{ str_replace('_', ' ', $field) }}:</span> <span class="text-ink-soft line-through">{{ $old === null || $old === '' ? '(empty)' : $old }}</span> &rarr; {{ $new === null || $new === '' ? '(empty)' : $new }}</li>
+                            @php $show = fn ($v) => $v === null || $v === '' || $v === [] ? '(empty)' : \Illuminate\Support\Str::limit(trim(strip_tags(is_scalar($v) ? (string) $v : json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))), 160); @endphp
+                            <li><span class="font-bold">{{ str_replace('_', ' ', $field) }}:</span> @if($old === '(hidden)')changed (value hidden)@else<span class="text-ink-soft line-through">{{ $show($old) }}</span> &rarr; {{ $show($new) }}@endif</li>
                         @endforeach</ul></details>
                 @endif
                 @if($l->ip)<span class="mt-1 block text-xs text-ink-soft">IP {{ $l->ip }}</span>@endif

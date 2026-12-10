@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\History\Versions;
 use App\Models\QuizOption;
 use App\Models\QuizStep;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class QuizController extends AdminController
             'key' => ['required', 'string', 'max:40', 'regex:/^[a-z][a-z0-9_]*$/', Rule::unique('quiz_steps', 'key')->where('quiz', $quiz)],
             'question' => ['required', 'string', 'max:200'],
             'type' => ['required', 'in:tiles,dropdown'],
-        ], ['key.regex' => 'The answer key may only use lowercase letters, numbers and underscores.']);
+        ], ['key.regex' => 'The answer key may only use lowercase letters, numbers and underscores.', 'key.unique' => 'That answer key is already used (the step may be in the Trash).']);
 
         QuizStep::create(['quiz' => $quiz] + $data + ['sort' => (int) QuizStep::where('quiz', $quiz)->max('sort') + 1, 'is_active' => false]);
 
@@ -32,17 +33,31 @@ class QuizController extends AdminController
 
     public function update(Request $request, QuizStep $step)
     {
-        $data = $request->validate([
+        $data = $request->validate(self::stepRules());
+
+        Versions::save($step, fn () => $this->persist($request, $step, $data));
+
+        return back()->with('status', 'Step "'.Str::limit($step->question, 40).'" saved.');
+    }
+
+    /** Validation rules of the form (also used when restoring an earlier version). */
+    public static function stepRules(): array
+    {
+        return [
             'question' => ['required', 'string', 'max:200'],
             'type' => ['required', 'in:tiles,dropdown'],
             'sort' => ['nullable', 'integer', 'min:0'],
-            'options' => ['nullable', 'array', 'max:20'],
+            'options' => ['nullable', 'array', 'max:40'],
             'options.*.id' => ['nullable', 'integer'],
             'options.*.is_active' => ['nullable'],
             'options.*.label' => ['nullable', 'string', 'max:80'],
             'options.*.icon' => ['nullable', 'string', 'max:10'],
             'options.*.sort' => ['nullable', 'integer', 'min:0'],
-        ]);
+        ];
+    }
+
+    private function persist(Request $request, QuizStep $step, array $data): void
+    {
 
         $step->update(['question' => $data['question'], 'type' => $data['type'], 'sort' => $data['sort'] ?? 0, 'is_active' => $request->boolean('is_active')]);
 
@@ -60,14 +75,12 @@ class QuizController extends AdminController
             $keep[] = $opt->id;
         }
         $step->options()->whereNotIn('id', $keep)->delete();
-
-        return back()->with('status', 'Step "'.Str::limit($step->question, 40).'" saved.');
     }
 
     public function destroy(QuizStep $step)
     {
         $step->delete();
 
-        return back()->with('status', 'Step deleted.');
+        return back()->with('status', 'Step moved to the Trash.');
     }
 }

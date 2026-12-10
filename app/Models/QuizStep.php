@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class QuizStep extends Model
 {
     use \App\Concerns\LogsActivity;
+    use \Illuminate\Database\Eloquent\SoftDeletes;
 
     protected $guarded = [];
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\History\Versions;
 use App\Models\Setting;
 use App\Services\Ghl\GhlClient;
 use Illuminate\Http\Request;
@@ -23,9 +24,10 @@ class SettingController extends AdminController
         return view('admin.settings', ['ghlOn' => $ghl->enabled()]);
     }
 
-    public function update(Request $request)
+    /** Validation rules of the text settings (also used when restoring an earlier version). */
+    public static function rules(): array
     {
-        $rules = $this->imageRules('logo') + $this->imageRules('favicon') + $this->imageRules('og');
+        $rules = [];
         foreach (self::TEXT as $key => $max) {
             $rules[$key] = ['nullable', 'string', $max];
         }
@@ -42,19 +44,27 @@ class SettingController extends AdminController
                 }
             }
         }];
-        $data = $request->validate($rules, ['gtm_id.regex' => 'The GTM ID should look like GTM-XXXXXXX.']);
 
-        foreach (array_keys(self::TEXT) as $key) {
-            // A blank brand/company name would break the consent text: keep the previous value.
-            if (in_array($key, ['brand_name', 'company_name'], true) && blank($data[$key] ?? null)) {
-                continue;
+        return $rules;
+    }
+
+    public function update(Request $request)
+    {
+        $data = $request->validate($this->imageRules('logo') + $this->imageRules('favicon') + $this->imageRules('og') + self::rules(), ['gtm_id.regex' => 'The GTM ID should look like GTM-XXXXXXX.']);
+
+        Versions::settings('site', function () use ($request, $data) {
+            foreach (array_keys(self::TEXT) as $key) {
+                // A blank brand/company name would break the consent text: keep the previous value.
+                if (in_array($key, ['brand_name', 'company_name'], true) && blank($data[$key] ?? null)) {
+                    continue;
+                }
+                Setting::put($key, $data[$key] ?? null);
             }
-            Setting::put($key, $data[$key] ?? null);
-        }
-        Setting::put('google_rating_enabled', $request->boolean('google_rating_enabled') && filled($data['google_rating'] ?? null) ? '1' : '0');   // never on without a rating
-        foreach (['logo' => 'logo', 'favicon' => 'favicon', 'og' => 'default_og_image'] as $field => $key) {
-            Setting::put($key, $this->handleImage($request, $field, Setting::get($key)));
-        }
+            Setting::put('google_rating_enabled', $request->boolean('google_rating_enabled') && filled($data['google_rating'] ?? null) ? '1' : '0');   // never on without a rating
+            foreach (['logo' => 'logo', 'favicon' => 'favicon', 'og' => 'default_og_image'] as $field => $key) {
+                Setting::put($key, $this->handleImage($request, $field, Setting::get($key)));
+            }
+        });
 
         return redirect()->route('admin.settings.edit')->with('status', 'Settings saved.');
     }

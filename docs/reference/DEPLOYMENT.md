@@ -80,7 +80,7 @@ Shared hosting cannot keep a worker running, so use cron (hPanel > Advanced > Cr
 * * * * * cd /home/uXXXX/domains/goswisstours.com/app && /usr/bin/php artisan queue:work --stop-when-empty --max-time=50 --tries=3 >> /dev/null 2>&1
 * * * * * cd /home/uXXXX/domains/goswisstours.com/app && /usr/bin/php artisan schedule:run >> /dev/null 2>&1
 ```
-Use the PHP binary path hPanel shows for your PHP version. Enquiry emails and GHL syncs run within about a minute of the submission. The app currently defines **no scheduled tasks**, so the second line is harmless and ready for when some are added. (On a VPS use Supervisor: `php artisan queue:work --sleep=3 --tries=3`.) If the queue is not running, enquiries are still saved; only email/CRM are delayed.
+Use the PHP binary path hPanel shows for your PHP version. Enquiry emails and GHL syncs run within about a minute of the submission. The scheduler line is required: it runs `trash:purge` daily (Admin > Trash is emptied after 60 days). (On a VPS use Supervisor: `php artisan queue:work --sleep=3 --tries=3`.) If the queue is not running, enquiries are still saved; only email/CRM are delayed.
 
 ## 7. After going live
 - HTTPS on (hPanel > SSL, force HTTPS). `.htaccess` already adds compression and 1-year caching for `/build` assets.

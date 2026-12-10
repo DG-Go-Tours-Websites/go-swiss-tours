@@ -43,18 +43,24 @@ class TestimonialController extends AdminController
     {
         $testimonial->delete();
 
-        return back()->with('status', 'Testimonial deleted.');
+        return back()->with('status', 'Testimonial moved to the Trash.');
+    }
+
+    /** Validation rules of the form (also used when restoring an earlier version). */
+    public static function rules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:100'], 'location' => ['nullable', 'string', 'max:100'], 'source' => ['nullable', 'string', 'max:100'],
+            'quote' => ['required', 'string', 'max:1000'], 'sort' => ['nullable', 'integer', 'min:0'],
+            'destination_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('destinations', 'id')->whereNull('deleted_at')],
+            'tour_type_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('tour_types', 'id')->whereNull('deleted_at')],
+            'travel_style_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('travel_styles', 'id')->whereNull('deleted_at')],
+        ];
     }
 
     private function data(Request $request): array
     {
-        $d = $request->validate([
-            'name' => ['required', 'string', 'max:100'], 'location' => ['nullable', 'string', 'max:100'], 'source' => ['nullable', 'string', 'max:100'],
-            'quote' => ['required', 'string', 'max:1000'], 'sort' => ['nullable', 'integer', 'min:0'],
-            'destination_id' => ['nullable', 'integer', 'exists:destinations,id'],
-            'tour_type_id' => ['nullable', 'integer', 'exists:tour_types,id'],
-            'travel_style_id' => ['nullable', 'integer', 'exists:travel_styles,id'],
-        ]);
+        $d = $request->validate(self::rules());
 
         foreach (Testimonial::LINKS as $col) {
             $d[$col] = $d[$col] ?? null;

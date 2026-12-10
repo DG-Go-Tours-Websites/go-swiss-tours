@@ -51,7 +51,7 @@ class FaqController extends AdminController
         abort_if($faq->package_id, 404);
         $faq->delete();
 
-        return back()->with('status', 'FAQ deleted.');
+        return back()->with('status', 'FAQ moved to the Trash.');
     }
 
     /** "Shows on" choices: '' = home page, 'tour_type_id:3' = that tour type page, and so on. */
@@ -67,10 +67,17 @@ class FaqController extends AdminController
         return $places;
     }
 
+    /** Validation rules of the form (also used when restoring an earlier version). */
+    public static function rules(): array
+    {
+        return [
+            'question' => ['required', 'string', 'max:250'], 'answer' => ['required', 'string', 'max:3000'], 'group' => ['nullable', 'string', 'max:120'], 'sort' => ['nullable', 'integer', 'min:0'],
+        ];
+    }
+
     private function data(Request $request): array
     {
-        $d = $request->validate([
-            'question' => ['required', 'string', 'max:250'], 'answer' => ['required', 'string', 'max:3000'], 'group' => ['nullable', 'string', 'max:120'], 'sort' => ['nullable', 'integer', 'min:0'],
+        $d = $request->validate(self::rules() + [
             'place' => ['nullable', 'string', Rule::in(array_keys($this->places()))],
         ]);
 

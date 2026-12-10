@@ -12,7 +12,7 @@ class ActivityLog extends Model
 
     /** Friendly area name per model. */
     public const TYPES = [
-        Package::class => 'Package', TourType::class => 'Tour type', Destination::class => 'Destination', Page::class => 'Page',
+        Package::class => 'Package', TourType::class => 'Tour type', Destination::class => 'Destination', TravelStyle::class => 'Travel style', Page::class => 'Page',
         Post::class => 'Travel guide', Testimonial::class => 'Testimonial', Faq::class => 'FAQ', TeamMember::class => 'Team member',
         QuizStep::class => 'Hero quiz step', QuizOption::class => 'Hero quiz option', Media::class => 'Media', AdminUser::class => 'Admin user',
         CodeSnippet::class => 'Header & Footer code', Setting::class => 'Site setting', Enquiry::class => 'Enquiry',
@@ -26,25 +26,37 @@ class ActivityLog extends Model
     /** Fields never stored in the history (noise). Fields matching SECRET are stored as "(hidden)". */
     private const IGNORE = ['updated_at', 'created_at', 'deleted_at', 'last_login_at', 'remember_token'];
 
-    private const SECRET = '/password|token|secret|_enc$|webhook/i';
+    /** Never stored anywhere in the History. */
+    public const SECRET = '/password|token|secret|_enc$|webhook|recaptcha\w*key|two_factor|recovery/i';
 
     protected $guarded = [];
 
-    protected $casts = ['changes' => 'array', 'created_at' => 'datetime'];
+    protected $casts = ['changes' => 'array', 'before' => 'array', 'after' => 'array', 'created_at' => 'datetime'];
 
-    /** Records a change made by the signed-in admin user. Does nothing for public visitors, seeders and queue jobs. Never throws. */
-    public static function record(string $action, ?Model $subject = null, ?array $changes = null, ?string $summary = null, ?AdminUser $actor = null): void
+    /** History entries are permanent: the app cannot edit or delete them. */
+    protected static function booted(): void
+    {
+        static::updating(fn () => false);
+        static::deleting(fn () => false);
+    }
+
+    /**
+     * Records a change made by the signed-in admin user. Does nothing for public visitors, seeders and queue jobs.
+     * Never throws, except for entries with snapshots ($extra): those must be saved together with the change.
+     * $system: a scheduled task, recorded without a user.
+     */
+    public static function record(string $action, ?Model $subject = null, ?array $changes = null, ?string $summary = null, ?AdminUser $actor = null, array $extra = [], bool $system = false): void
     {
         try {
             $actor ??= auth('admin')->user();
-            if (! $actor && $action !== 'login_failed') {
+            if (! $actor && ! $system && $action !== 'login_failed') {
                 return;
             }
 
-            $type = $subject ? (self::TYPES[$subject::class] ?? Str::headline(class_basename($subject))) : null;
+            $type = $subject ? (self::TYPES[$subject::class] ?? Str::headline(class_basename($subject))) : ($extra['subject_type'] ?? null);
             $label = $subject ? self::labelFor($subject) : null;
             $changes = $changes === null ? null : self::clean($changes, $subject instanceof Setting && preg_match(self::SECRET, (string) $subject->key) === 1);
-            if ($action === 'updated' && ! $changes) {
+            if ($action === 'updated' && ! $changes && ! $extra) {
                 return;
             }
 
@@ -56,13 +68,16 @@ class ActivityLog extends Model
                 $summary = ucfirst($verb).' '.strtolower($type ?? '').($label ? ' "'.Str::limit($label, 80).'"' : '').$fields;
             }
 
-            static::create([
-                'admin_user_id' => $actor?->id, 'user_name' => $actor?->name, 'user_email' => $actor?->email,
+            static::create(array_merge([
+                'admin_user_id' => $actor?->id, 'user_name' => $actor?->name ?? ($system ? 'Automatic clean-up' : null), 'user_email' => $actor?->email,
                 'action' => $action, 'subject_type' => $type, 'subject_id' => $subject?->getKey(),
                 'subject_label' => $label ? Str::limit($label, 250) : null,
-                'summary' => Str::limit($summary, 490), 'changes' => $changes ?: null, 'ip' => request()?->ip(),
-            ]);
+                'summary' => Str::limit($summary, 490), 'changes' => $changes ?: null, 'ip' => $system ? null : request()?->ip(),
+            ], $extra));
         } catch (\Throwable $e) {
+            if ($extra) {
+                throw $e; // no change without its snapshot
+            }
             report($e); // the history must never break a save
         }
     }
@@ -104,10 +119,12 @@ class ActivityLog extends Model
     {
         $out = [];
         foreach ($changes as $field => [$old, $new]) {
-            if (in_array($field, self::IGNORE, true) || $old == $new) {
+            $secret = $hideAll || preg_match(self::SECRET, $field);
+            // a secret may arrive already masked (both sides alike): the caller only lists it when it changed
+            if (in_array($field, self::IGNORE, true) || ($old == $new && ! ($secret && $old === '(hidden)'))) {
                 continue;
             }
-            $out[$field] = $hideAll || preg_match(self::SECRET, $field) ? ['(hidden)', '(hidden)'] : [self::short($old), self::short($new)];
+            $out[$field] = $secret ? ['(hidden)', '(hidden)'] : [self::short($old), self::short($new)];
         }
 
         return $out;

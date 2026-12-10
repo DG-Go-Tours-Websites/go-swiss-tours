@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\History\Versions;
 use App\Models\Setting;
 use App\Services\RecaptchaService;
 use Illuminate\Http\Request;
@@ -33,15 +34,17 @@ class RecaptchaController extends AdminController
             'recaptcha_secret_key.regex' => 'The secret key is about 40 letters, numbers, "-" and "_" with no spaces.',
         ]);
 
-        Setting::put('recaptcha_site_key', $data['recaptcha_site_key'] ?? null);
-        if (filled($data['recaptcha_secret_key'] ?? null)) {
-            Setting::put('recaptcha_secret_key_enc', Crypt::encryptString(trim($data['recaptcha_secret_key'])));
-            Setting::put('recaptcha_secret_key', null); // drop any older plain-text copy
-        }
-        if ($request->boolean('remove_secret')) {
-            Setting::put('recaptcha_secret_key_enc', null);
-            Setting::put('recaptcha_secret_key', null);
-        }
+        Versions::settings('recaptcha', function () use ($request, $data) {
+            Setting::put('recaptcha_site_key', $data['recaptcha_site_key'] ?? null);
+            if (filled($data['recaptcha_secret_key'] ?? null)) {
+                Setting::put('recaptcha_secret_key_enc', Crypt::encryptString(trim($data['recaptcha_secret_key'])));
+                Setting::put('recaptcha_secret_key', null); // drop any older plain-text copy
+            }
+            if ($request->boolean('remove_secret')) {
+                Setting::put('recaptcha_secret_key_enc', null);
+                Setting::put('recaptcha_secret_key', null);
+            }
+        });
 
         return redirect()->route('admin.recaptcha.edit')->with('status', 'reCAPTCHA keys saved.');
     }

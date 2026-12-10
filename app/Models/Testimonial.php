@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 class Testimonial extends Model
 {
     use \App\Concerns\LogsActivity;
+    use \Illuminate\Database\Eloquent\SoftDeletes;
 
     /** Columns that tie a review to one page type. None set = a general review. */
     public const LINKS = ['destination_id', 'tour_type_id', 'travel_style_id'];

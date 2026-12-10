@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class Media extends Model
 {
     use \App\Concerns\LogsActivity;
+    use \Illuminate\Database\Eloquent\SoftDeletes;
 
     protected $guarded = [];
 
@@ -45,6 +47,24 @@ class Media extends Model
         }
 
         return null;
+    }
+
+    /** Is the photo still referenced anywhere (including by records in the Trash)? */
+    public function isInUse(): bool
+    {
+        $columns = [['package_images', 'path'], ['packages', 'og_image'], ['packages', 'map_image'], ['destinations', 'image'],
+            ['tour_types', 'image'], ['travel_styles', 'image'], ['team_members', 'image'], ['testimonials', 'photo'],
+            ['posts', 'image'], ['pages', 'og_image'], ['settings', 'value'], ['quiz_options', 'icon']];
+        foreach ($columns as [$table, $column]) {
+            if (DB::table($table)->where($column, $this->path)->exists()) {
+                return true;
+            }
+        }
+        // JSON columns: slashes are stored escaped, so match on the file name part
+        $like = '%'.basename($this->path).'%';
+
+        return DB::table('pages')->where('data', 'like', $like)->exists()
+            || DB::table('packages')->where(fn ($w) => $w->where('highlights', 'like', $like)->orWhere('itinerary', 'like', $like)->orWhere('day_highlights', 'like', $like))->exists();
     }
 
     public function url(?int $width = null): string

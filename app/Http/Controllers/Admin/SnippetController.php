@@ -42,12 +42,13 @@ class SnippetController extends AdminController
     {
         $snippet->delete();
 
-        return redirect()->route('admin.snippets.index')->with('status', 'Code deleted.');
+        return redirect()->route('admin.snippets.index')->with('status', 'Code moved to the Trash. It is no longer on the site.');
     }
 
-    private function data(Request $request): array
+    /** Validation rules of the form (also used when restoring an earlier version). */
+    public static function rules(): array
     {
-        $d = $request->validate([
+        return [
             'name' => ['required', 'string', 'max:120'],
             'type' => ['required', Rule::in(array_keys(CodeSnippet::TYPES))],
             'code' => ['required', 'string', 'max:60000'],
@@ -55,7 +56,12 @@ class SnippetController extends AdminController
             'scope' => ['required', Rule::in(array_keys(CodeSnippet::SCOPES))],
             'pages' => ['nullable', 'required_if:scope,specific', 'string', 'max:5000'],
             'sort' => ['nullable', 'integer', 'min:0'],
-        ], ['pages.required_if' => 'List at least one page, or choose Entire website.']);
+        ];
+    }
+
+    private function data(Request $request): array
+    {
+        $d = $request->validate(self::rules(), ['pages.required_if' => 'List at least one page, or choose Entire website.']);
 
         return $d + ['sort' => $d['sort'] ?? 0, 'pages' => $d['scope'] === 'specific' ? ($d['pages'] ?? null) : null, 'is_active' => $request->boolean('is_active')];
     }

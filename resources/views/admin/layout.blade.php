@@ -13,7 +13,7 @@
         ['admin.dashboard', 'Dashboard', 'dashboard'], ['admin.enquiries.index', 'Enquiries', 'inbox'], ['admin.packages.index', 'Packages', 'cube'],
         ['admin.tour-types.index', 'Tour types', 'tag'], ['admin.destinations.index', 'Destinations', 'pin'], ['admin.travel-styles.index', 'Travel styles', 'star'], ['admin.quiz.index', 'Hero quiz', 'adjust'],
         ['admin.pages.index', 'Pages', 'document'], ['admin.testimonials.index', 'Testimonials', 'star'], ['admin.faqs.index', 'FAQs', 'question'], ['admin.team.index', 'Team', 'users'],
-        ['admin.posts.index', 'Travel guides', 'book'], ['admin.media.index', 'Media', 'photo'], ['admin.settings.edit', 'Site settings', 'cog'], ['admin.snippets.index', 'Header & Footer', 'document'], ['admin.maintenance.edit', 'Maintenance mode', 'clock'],['admin.ghl.edit', 'GoHighLevel', 'bolt'], ['admin.sheets.edit', 'Google Sheets', 'table'], ['admin.recaptcha.edit', 'reCAPTCHA', 'shield'], ['admin.login-security.edit', 'Login security', 'lock'], ['admin.users.index', 'Admin users', 'users'], ['admin.account.security', 'My security', 'lock'], ['admin.history.index', 'History', 'clock'],
+        ['admin.posts.index', 'Travel guides', 'book'], ['admin.media.index', 'Media', 'photo'], ['admin.settings.edit', 'Site settings', 'cog'], ['admin.snippets.index', 'Header & Footer', 'document'], ['admin.maintenance.edit', 'Maintenance mode', 'clock'],['admin.ghl.edit', 'GoHighLevel', 'bolt'], ['admin.sheets.edit', 'Google Sheets', 'table'], ['admin.recaptcha.edit', 'reCAPTCHA', 'shield'], ['admin.login-security.edit', 'Login security', 'lock'], ['admin.users.index', 'Admin users', 'users'], ['admin.account.security', 'My security', 'lock'], ['admin.history.index', 'History', 'clock'], ['admin.trash.index', 'Trash', 'inbox'],
     ];
     $adminUser = auth('admin')->user();
     $links = array_values(array_filter($links, fn ($l) => $adminUser->canAccessRoute($l[0]) && ! ($adminUser->isEditor() && $l[0] === 'admin.dashboard')));
@@ -44,6 +44,11 @@
 
         @if(\App\Http\Middleware\MaintenanceMode::enabled() && ! $adminUser->isEditor())<a href="{{ route('admin.maintenance.edit') }}" class="mb-4 block rounded-lg border border-brand-red bg-brand-red/10 p-3 font-bold text-brand-red-dark" role="status">Maintenance mode is ON: visitors see the maintenance page. Click here to turn it off.</a>@endif
         @if(session('status'))<div class="mb-4 rounded-lg bg-brand-sky border border-brand-blue text-brand-navy font-bold p-3" role="status">{{ session('status') }}</div>@endif
+        @if(session('warnings'))
+            <div class="mb-4 rounded-lg border border-brand-gold bg-brand-gold/15 p-3" role="alert">
+                <ul class="list-disc pl-5 text-sm font-bold">@foreach(session('warnings') as $warning)<li>{{ $warning }}</li>@endforeach</ul>
+            </div>
+        @endif
         @if($errors->any())
             <div class="mb-4 rounded-lg bg-brand-red/10 border border-brand-red text-brand-red-dark p-3" role="alert">
                 <p class="font-bold">Please fix the following:</p>

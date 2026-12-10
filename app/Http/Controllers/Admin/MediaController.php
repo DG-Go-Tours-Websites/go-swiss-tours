@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Models\Media;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class MediaController extends AdminController
 {
@@ -32,26 +31,13 @@ class MediaController extends AdminController
         return back()->with('status', 'Alt text saved.');
     }
 
-    public function destroy(Media $media, ImageService $images)
+    public function destroy(Media $media)
     {
-        if ($this->inUse($media->path)) {
+        if ($media->isInUse()) {
             return back()->withErrors(['delete' => 'That image is still used on the site. Replace it there first.']);
         }
-        $images->delete($media);
+        $media->delete(); // the files stay until it is deleted from the Trash
 
-        return back()->with('status', 'Image deleted.');
-    }
-
-    private function inUse(string $path): bool
-    {
-        $checks = [['package_images', 'path'], ['packages', 'og_image'], ['destinations', 'image'], ['tour_types', 'image'],
-            ['posts', 'image'], ['pages', 'og_image'], ['settings', 'value']];
-        foreach ($checks as [$table, $col]) {
-            if (DB::table($table)->where($col, $path)->exists()) {
-                return true;
-            }
-        }
-
-        return DB::table('pages')->where('data', 'like', '%'.$path.'%')->exists();
+        return back()->with('status', 'Image moved to the Trash.');
     }
 }

@@ -184,11 +184,11 @@ class SourceImport extends Command
     private function packages(): void
     {
         $this->info('Packages');
-        $types = TourType::pluck('id', 'slug');
+        $types = TourType::withTrashed()->pluck('id', 'slug');
         $dests = Destination::all();
         $swiss = require database_path('seeders/data/swiss.php');
         $keys = collect($swiss['destinations'])->map(fn ($d) => $d[6]);
-        $styleIds = TravelStyle::pluck('id', 'slug');
+        $styleIds = TravelStyle::withTrashed()->pluck('id', 'slug');
         $styleMembers = $this->styleMembers($swiss['styles']);
         $created = 0;
         $tabs = File::exists(base_path(self::DATA.'package-tabs.json')) ? $this->json('package-tabs.json') : [];
@@ -369,7 +369,7 @@ class SourceImport extends Command
     {
         $this->info('FAQs (general, from /frequently-asked-questions)');
         $faqs = $this->json('swiss-content.json')['faqs'];
-        $general = fn () => Faq::whereNull('package_id')->whereNull('tour_type_id')->whereNull('destination_id')->whereNull('travel_style_id');
+        $general = fn () => Faq::withTrashed()->whereNull('package_id')->whereNull('tour_type_id')->whereNull('destination_id')->whereNull('travel_style_id');
         if ($general()->where('question', $faqs[0]['q'] ?? '')->exists() && ! $this->option('refresh')) {
             // already imported (or seeded by ContentSeeder): only fill in the FAQs page group headings that are still empty
             foreach ($faqs as $f) {
@@ -382,7 +382,7 @@ class SourceImport extends Command
         }
         $general()->update(['is_active' => false]);
         foreach ($faqs as $n => $f) {
-            Faq::updateOrCreate(['question' => $f['q'], 'package_id' => null, 'tour_type_id' => null, 'destination_id' => null, 'travel_style_id' => null],
+            Faq::withTrashed()->updateOrCreate(['question' => $f['q'], 'package_id' => null, 'tour_type_id' => null, 'destination_id' => null, 'travel_style_id' => null],
                 ['answer' => Html::clean('<p>'.e($f['a']).'</p>'), 'group' => $f['group'] ?? null, 'sort' => $n + 1, 'is_active' => true]);
         }
         $this->line('  '.count($faqs).' questions');
@@ -393,7 +393,7 @@ class SourceImport extends Command
         $this->info('Team (from /meet-our-team)');
         $team = $this->json('swiss-content.json')['team'];
         foreach ($team as $n => $t) {
-            $member = TeamMember::firstOrNew(['name' => $t['name']]);
+            $member = TeamMember::withTrashed()->firstOrNew(['name' => $t['name']]);
             if ($member->exists && ! $this->option('refresh') && $member->image) {
                 continue;
             }
@@ -412,12 +412,12 @@ class SourceImport extends Command
     {
         $this->info('Testimonials');
         foreach ($this->json('swiss-content.json')['testimonials'] as $n => $t) {
-            $r = Testimonial::firstOrNew(['name' => $t['name'], 'is_placeholder' => false]);
+            $r = Testimonial::withTrashed()->firstOrNew(['name' => $t['name'], 'is_placeholder' => false]);
             if ($r->exists && ! $this->option('refresh') && $r->photo) {
                 continue;
             }
             // tour_type (slug): a review shown only on that tour type page (e.g. the three rail reviews of goswisstours.com/rail-tours)
-            $type = empty($t['tour_type']) ? null : \App\Models\TourType::where('slug', $t['tour_type'])->value('id');
+            $type = empty($t['tour_type']) ? null : \App\Models\TourType::withTrashed()->where('slug', $t['tour_type'])->value('id');
             $r->fill(['quote' => $t['quote'], 'source' => $t['source'], 'photo' => $this->image($this->ref($t['photo']), $t['name']) ?? $r->photo, 'sort' => $n + 1, 'is_active' => true, 'tour_type_id' => $type ?? $r->tour_type_id])->save();
         }
     }
@@ -427,7 +427,7 @@ class SourceImport extends Command
         $this->info('Blog posts');
         $n = 0;
         foreach ($this->json('swiss-content.json')['posts'] as $p) {
-            $post = Post::firstOrNew(['slug' => $p['slug']]);
+            $post = Post::withTrashed()->firstOrNew(['slug' => $p['slug']]);
             if ($post->exists && ! $this->option('refresh') && $post->image) {
                 continue;
             }

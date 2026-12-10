@@ -24,27 +24,27 @@ class ContentSeeder extends Seeder
         }
         $c = json_decode(file_get_contents($file), true);
 
-        $general = fn () => Faq::whereNull('package_id')->whereNull('tour_type_id')->whereNull('destination_id')->whereNull('travel_style_id');
+        $general = fn () => Faq::withTrashed()->whereNull('package_id')->whereNull('tour_type_id')->whereNull('destination_id')->whereNull('travel_style_id');
         if (! $general()->exists()) {
             foreach ($c['faqs'] as $i => $f) {
                 Faq::create(['question' => $f['q'], 'answer' => '<p>'.e($f['a']).'</p>', 'group' => $f['group'] ?? null, 'sort' => $i + 1, 'is_active' => true]);
             }
         }
 
-        if (! Testimonial::exists()) {
+        if (! Testimonial::withTrashed()->exists()) {
             foreach ($c['testimonials'] as $i => $t) {
                 Testimonial::create(['name' => $t['name'], 'quote' => $t['quote'], 'source' => $t['source'], 'is_placeholder' => false, 'is_active' => true, 'sort' => $i + 1]);
             }
         }
 
-        if (! TeamMember::exists()) {
+        if (! TeamMember::withTrashed()->exists()) {
             foreach ($c['team'] as $i => $t) {
                 TeamMember::create(['name' => $t['name'], 'role' => $t['role'], 'bio' => $t['bio'], 'sort' => $i + 1, 'is_active' => true]);
             }
         }
 
         foreach ($c['posts'] as $p) {
-            Post::firstOrCreate(['slug' => $p['slug']], [
+            Post::withTrashed()->firstOrCreate(['slug' => $p['slug']], [
                 'title' => $p['title'], 'excerpt' => Str::limit(trim((string) $p['excerpt']), 480), 'body' => $p['body'], 'category' => $this->category((string) $p['category']),
                 'is_published' => true, 'published_at' => $p['date'], 'seo_title' => $p['title'], 'meta_description' => Str::limit(trim((string) $p['excerpt']), 155),
             ]);

@@ -82,7 +82,7 @@ class ImageService
             Storage::disk('public')->delete("{$media->path}-{$w}.webp");
         }
         if (! $keepRow) {
-            $media->delete();
+            $media->forceDelete();
         }
     }
 }

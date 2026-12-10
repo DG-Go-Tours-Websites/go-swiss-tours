@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Post extends Model
 {
     use \App\Concerns\LogsActivity;
+    use \Illuminate\Database\Eloquent\SoftDeletes;
 
     public const CATEGORIES = ['Travel Guide', 'Self Drive', 'Chauffeur Driven', 'Coach Tours', 'Rail Tours'];
 

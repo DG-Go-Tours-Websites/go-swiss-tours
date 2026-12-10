@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Cache;
 class CodeSnippet extends Model
 {
     use \App\Concerns\LogsActivity;
+    use \Illuminate\Database\Eloquent\SoftDeletes;
 
     public const CACHE_KEY = 'code_snippets.active';
 

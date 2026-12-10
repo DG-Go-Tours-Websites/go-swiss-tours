@@ -41,15 +41,21 @@ class TeamController extends AdminController
     {
         $team->delete();
 
-        return back()->with('status', 'Team member deleted.');
+        return back()->with('status', 'Team member moved to the Trash.');
+    }
+
+    /** Validation rules of the form (also used when restoring an earlier version). */
+    public static function rules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:120'], 'role' => ['nullable', 'string', 'max:120'],
+            'bio' => ['nullable', 'string', 'max:600'], 'profile' => ['nullable', 'string', 'max:4000'], 'sort' => ['nullable', 'integer', 'min:0'],
+        ];
     }
 
     private function save(Request $request, TeamMember $m): void
     {
-        $d = $request->validate([
-            'name' => ['required', 'string', 'max:120'], 'role' => ['nullable', 'string', 'max:120'],
-            'bio' => ['nullable', 'string', 'max:600'], 'profile' => ['nullable', 'string', 'max:4000'], 'sort' => ['nullable', 'integer', 'min:0'],
-        ] + $this->imageRules());
+        $d = $request->validate(self::rules() + $this->imageRules());
 
         $m->fill([
             'name' => $d['name'], 'role' => $d['role'] ?? null, 'bio' => $d['bio'] ?? null, 'profile' => $d['profile'] ?? null, 'sort' => $d['sort'] ?? 0,

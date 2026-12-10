@@ -58,3 +58,25 @@ Alpine.data('csvExport', () => ({
 }));
 
 Alpine.start();
+
+// Admin > Trash: confirm a permanent delete with a passkey instead of the password
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-reauth-passkey]');
+    if (!button || !window.PublicKeyCredential) return;
+    const form = button.closest('form[data-reauth]');
+    const dec = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')), (c) => c.charCodeAt(0)).buffer;
+    const enc = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    try {
+        const response = await fetch(form.dataset.options, { method: 'POST', headers: { 'X-CSRF-TOKEN': form.elements._token.value, Accept: 'application/json' } });
+        const options = await response.json();
+        options.challenge = dec(options.challenge);
+        (options.allowCredentials || []).forEach((c) => { c.id = dec(c.id); });
+        const cred = await navigator.credentials.get({ publicKey: options });
+        form.elements.passkey.value = JSON.stringify({ id: cred.id, rawId: enc(cred.rawId), type: cred.type, response: {
+            authenticatorData: enc(cred.response.authenticatorData), clientDataJSON: enc(cred.response.clientDataJSON),
+            signature: enc(cred.response.signature), userHandle: cred.response.userHandle ? enc(cred.response.userHandle) : null } });
+        form.submit();
+    } catch (e) {
+        if (e.name !== 'NotAllowedError') alert('Could not use a passkey here. Enter your password instead.');
+    }
+});

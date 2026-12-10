@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\History\Versions;
 use App\Models\Setting;
 use App\Services\SheetsService;
 use Illuminate\Http\Request;
@@ -28,13 +29,15 @@ class SheetsController extends AdminController
             'sheets_webhook_url' => ['nullable', 'string', 'regex:~^https://script\.google\.com/(a/)?macros/((a/)?[A-Za-z0-9.-]+/)?s/[A-Za-z0-9_-]+/exec$~'],
         ], ['sheets_webhook_url.regex' => 'That does not look like a Web app URL. It starts with https://script.google.com/ and ends with /exec.']);
 
-        if (filled($data['sheets_webhook_url'] ?? null)) {
-            Setting::put('sheets_webhook_url_enc', Crypt::encryptString(trim($data['sheets_webhook_url'])));
-        }
-        if ($request->boolean('remove_url')) {
-            Setting::put('sheets_webhook_url_enc', null);
-        }
-        Setting::put('sheets_enabled', $request->boolean('sheets_enabled') ? '1' : '0');
+        Versions::settings('sheets', function () use ($request, $data) {
+            if (filled($data['sheets_webhook_url'] ?? null)) {
+                Setting::put('sheets_webhook_url_enc', Crypt::encryptString(trim($data['sheets_webhook_url'])));
+            }
+            if ($request->boolean('remove_url')) {
+                Setting::put('sheets_webhook_url_enc', null);
+            }
+            Setting::put('sheets_enabled', $request->boolean('sheets_enabled') ? '1' : '0');
+        });
 
         return redirect()->route('admin.sheets.edit')->with('status', 'Google Sheets settings saved.');
     }

@@ -45,7 +45,7 @@ class QuizSeeder extends Seeder
     private function seed(string $quiz, array $steps): void
     {
         foreach ($steps as $i => [$key, $question, $type, $options]) {
-            $step = QuizStep::firstOrCreate(['quiz' => $quiz, 'key' => $key], ['question' => $question, 'type' => $type, 'sort' => $i, 'is_active' => true]);
+            $step = QuizStep::withTrashed()->firstOrCreate(['quiz' => $quiz, 'key' => $key], ['question' => $question, 'type' => $type, 'sort' => $i, 'is_active' => true]);
             if ($step->options()->exists()) {
                 continue;
             }

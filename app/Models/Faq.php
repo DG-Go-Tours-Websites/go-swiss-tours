@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Faq extends Model
 {
     use \App\Concerns\LogsActivity;
+    use \Illuminate\Database\Eloquent\SoftDeletes;
 
     /** Columns that put an FAQ on one page instead of the home page (package FAQs live inside each package). */
     public const PAGES = ['tour_type_id' => 'Tour type', 'destination_id' => 'Destination', 'travel_style_id' => 'Travel style'];

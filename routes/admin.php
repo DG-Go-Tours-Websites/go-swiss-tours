@@ -4,7 +4,7 @@ use App\Http\Controllers\Admin;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::middleware(['auth:admin', 'admin.role'])->group(function () {
+    Route::middleware(['auth:admin', 'admin.role', \App\Http\Middleware\AdminTransaction::class])->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
 
@@ -56,7 +56,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('snippets', Admin\SnippetController::class)->except('show'); // Header & Footer code (administrators only)
         Route::get('maintenance', [Admin\MaintenanceController::class, 'edit'])->name('maintenance.edit');   // maintenance mode on/off (administrators only)
         Route::put('maintenance', [Admin\MaintenanceController::class, 'update'])->name('maintenance.update');
-        Route::get('history', [Admin\HistoryController::class, 'index'])->name('history.index');   // who changed what and when (administrators only)
+        // History: who changed what and when. Editors may read it; restoring and the Trash are administrators only
+        Route::get('history', [Admin\HistoryController::class, 'index'])->name('history.index');
+        Route::get('history/{log}', [Admin\HistoryController::class, 'show'])->whereNumber('log')->name('history.show');
+        Route::post('history/{log}/restore', [Admin\HistoryController::class, 'restore'])->whereNumber('log')->name('restore.store');
+        Route::get('trash', [Admin\TrashController::class, 'index'])->name('trash.index');
+        Route::post('trash/passkey-options', [Admin\TrashController::class, 'passkeyOptions'])->name('trash.passkey-options');
+        Route::post('trash/{type}/{id}/restore', [Admin\TrashController::class, 'restore'])->whereNumber('id')->name('trash.restore');
+        Route::delete('trash/{type}/{id}', [Admin\TrashController::class, 'destroy'])->whereNumber('id')->middleware('throttle:10,1')->name('trash.destroy')
+            ->withoutMiddleware(\App\Http\Middleware\AdminTransaction::class); // a wrong password must not roll back the rate limit; the delete has its own transaction
         Route::resource('users', Admin\AdminUserController::class)->except('show');
 
         // My security (every admin and editor): password, two-factor, passkeys

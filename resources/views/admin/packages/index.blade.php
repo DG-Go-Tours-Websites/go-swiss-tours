@@ -11,7 +11,9 @@
 @php $keep = array_filter(['type' => $type?->slug]); @endphp
 <nav class="mb-4 flex gap-2" aria-label="Package views">
     <a href="{{ route('admin.packages.index', $keep) }}" class="btn btn-sm {{ $view === 'all' ? 'btn-primary' : 'btn-outline' }}">All packages</a>
+    @if(auth('admin')->user()->isAdministrator())
     <a href="{{ route('admin.packages.index', ['view' => 'trash'] + $keep) }}" class="btn btn-sm {{ $view === 'trash' ? 'btn-primary' : 'btn-outline' }}">Trash ({{ $trashCount }})</a>
+    @endif
 </nav>
 {{-- Filter by tour type: click one to see only its packages --}}
 @php $viewKeep = $view === 'trash' ? ['view' => 'trash'] : []; @endphp
@@ -40,7 +42,7 @@
             <button type="submit" formaction="{{ $bulk('sample') }}" name="_method" value="POST" class="{{ $btn }}" :disabled="!ids.length">Mark sample</button>
             <button type="submit" formaction="{{ $bulk('unsample') }}" name="_method" value="POST" class="{{ $btn }}" :disabled="!ids.length">Not sample</button>
             <button type="submit" formaction="{{ $bulk('trash') }}" name="_method" value="POST" :disabled="!ids.length"
-                    @click="if (!confirm('Move ' + ids.length + ' package(s) to the trash? You can restore them from the Trash tab.')) $event.preventDefault()"
+                    @click="if (!confirm('Move ' + ids.length + ' package(s) to the Trash? An administrator can restore them.')) $event.preventDefault()"
                     class="btn btn-outline btn-sm !border-brand-red !text-brand-red hover:!bg-brand-red hover:!text-white disabled:opacity-40 disabled:cursor-not-allowed">Trash</button>
         @endif
     </div>

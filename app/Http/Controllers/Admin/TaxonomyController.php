@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\History\Versions;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Model;
 
@@ -77,7 +78,7 @@ abstract class TaxonomyController extends AdminController
         }
         $item->delete();
 
-        return redirect()->route($this->routeBase.'.index')->with('status', "{$this->label} deleted.");
+        return redirect()->route($this->routeBase.'.index')->with('status', "{$this->label} moved to the Trash.");
     }
 
     protected function extraFields(): array
@@ -88,7 +89,15 @@ abstract class TaxonomyController extends AdminController
     private function save(Request $request, Model $item): void
     {
         $this->stripBrandFromSeoTitle($request);
-        $data = $request->validate([
+        $data = $request->validate(self::rules() + $this->imageRules());
+
+        Versions::save($item, fn () => $this->persist($request, $item, $data));
+    }
+
+    /** Validation rules of the form (also used when restoring an earlier version). */
+    public static function rules(): array
+    {
+        return [
             'name' => ['required', 'string', 'max:100'],
             'slug' => ['nullable', 'string', 'max:100'],
             'summary' => ['nullable', 'string', 'max:500'],
@@ -100,10 +109,14 @@ abstract class TaxonomyController extends AdminController
             'tagline' => ['nullable', 'string', 'max:120'],
             'places' => ['nullable', 'string', 'max:3000'],
             'package_ids' => ['nullable', 'array'],
-            'package_ids.*' => ['integer', 'exists:packages,id'],
+            'package_ids.*' => ['integer', \Illuminate\Validation\Rule::exists('packages', 'id')->whereNull('deleted_at')],
             'seo_title' => ['nullable', 'string', 'max:70'],
             'meta_description' => ['nullable', 'string', 'max:320'],
-        ] + $this->imageRules());
+        ];
+    }
+
+    private function persist(Request $request, Model $item, array $data): void
+    {
 
         $item->fill([
             'name' => $data['name'],
@@ -126,9 +139,10 @@ abstract class TaxonomyController extends AdminController
             if ($this->packagePicker === 'featured') {
                 // packages whose main destination is this one are listed anyway, so only store the extra ones
                 $own = \App\Models\Package::where('destination_id', $item->id)->pluck('id')->all();
-                $item->featuredPackages()->sync(array_values(array_diff($ids, $own)));
+                $kept = $item->featuredPackages()->onlyTrashed()->pluck('packages.id')->all();
+                $item->featuredPackages()->sync(array_values(array_diff(array_merge($ids, $kept), $own)));
             } else {
-                $item->packages()->sync($ids);
+                $item->packages()->sync(array_merge($ids, $item->packages()->onlyTrashed()->pluck('packages.id')->all()));
             }
         }
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\History\Versions;
 use App\Models\Enquiry;
 use App\Models\Setting;
 use App\Services\Ghl\GhlClient;
@@ -35,14 +36,16 @@ class GhlController extends AdminController
             'ghl_api_token' => ['nullable', 'string', 'min:20', 'max:600'],
         ], ['ghl_location_id.regex' => 'The Location ID is letters and numbers only (about 20 characters).']);
 
-        Setting::put('ghl_location_id', $data['ghl_location_id'] ?? null);
-        if (filled($data['ghl_api_token'] ?? null)) {
-            Setting::put('ghl_api_token_enc', Crypt::encryptString(trim($data['ghl_api_token'])));
-        }
-        if ($request->boolean('remove_token')) {
-            Setting::put('ghl_api_token_enc', null);
-        }
-        Setting::put('ghl_enabled', $request->boolean('ghl_enabled') ? '1' : '0');
+        Versions::settings('ghl', function () use ($request, $data) {
+            Setting::put('ghl_location_id', $data['ghl_location_id'] ?? null);
+            if (filled($data['ghl_api_token'] ?? null)) {
+                Setting::put('ghl_api_token_enc', Crypt::encryptString(trim($data['ghl_api_token'])));
+            }
+            if ($request->boolean('remove_token')) {
+                Setting::put('ghl_api_token_enc', null);
+            }
+            Setting::put('ghl_enabled', $request->boolean('ghl_enabled') ? '1' : '0');
+        });
         Cache::forget('ghl.field_ids');
 
         return redirect()->route('admin.ghl.edit')->with('status', 'GoHighLevel settings saved.');

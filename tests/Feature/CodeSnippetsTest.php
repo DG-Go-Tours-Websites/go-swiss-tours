@@ -87,7 +87,7 @@ class CodeSnippetsTest extends TestCase
         $this->get('/')->assertDontSee('window.__px', false);
 
         $this->delete("/admin/snippets/{$s->id}")->assertRedirect('/admin/snippets');
-        $this->assertDatabaseCount('code_snippets', 0);
+        $this->assertSoftDeleted($s);
     }
 
     public function test_specific_scope_requires_pages_and_values_are_validated(): void

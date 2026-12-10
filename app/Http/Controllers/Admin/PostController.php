@@ -41,18 +41,24 @@ class PostController extends AdminController
     {
         $post->delete();
 
-        return back()->with('status', 'Guide deleted.');
+        return back()->with('status', 'Guide moved to the Trash.');
+    }
+
+    /** Validation rules of the form (also used when restoring an earlier version). */
+    public static function rules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:150'], 'slug' => ['nullable', 'string', 'max:150'],
+            'excerpt' => ['nullable', 'string', 'max:500'], 'category' => ['nullable', 'in:'.implode(',', Post::CATEGORIES)], 'body' => ['nullable', 'string', 'max:100000'],
+            'published_at' => ['nullable', 'date'],
+            'seo_title' => ['nullable', 'string', 'max:70'], 'meta_description' => ['nullable', 'string', 'max:320'],
+        ];
     }
 
     private function save(Request $request, Post $post): void
     {
         $this->stripBrandFromSeoTitle($request);
-        $d = $request->validate([
-            'title' => ['required', 'string', 'max:150'], 'slug' => ['nullable', 'string', 'max:150'],
-            'excerpt' => ['nullable', 'string', 'max:500'], 'category' => ['nullable', 'in:'.implode(',', Post::CATEGORIES)], 'body' => ['nullable', 'string', 'max:100000'],
-            'published_at' => ['nullable', 'date'],
-            'seo_title' => ['nullable', 'string', 'max:70'], 'meta_description' => ['nullable', 'string', 'max:320'],
-        ] + $this->imageRules());
+        $d = $request->validate(self::rules() + $this->imageRules());
 
         $published = $request->boolean('is_published');
         $post->fill([

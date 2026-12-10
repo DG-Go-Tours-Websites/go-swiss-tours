@@ -34,17 +34,23 @@ class PageController extends AdminController
         return view('admin.pages.edit', ['page' => $page, 'homeText' => self::HOME_TEXT]);
     }
 
-    public function update(Request $request, Page $page)
+    /** Validation rules of the form (also used when restoring an earlier version). */
+    public static function rules(): array
     {
-        $this->stripBrandFromSeoTitle($request);
-        $data = $request->validate([
+        return [
             'title' => ['required', 'string', 'max:150'],
             'content' => ['nullable', 'string', 'max:100000'],
             'seo_title' => ['nullable', 'string', 'max:70'],
             'meta_description' => ['nullable', 'string', 'max:320'],
             'text' => ['nullable', 'array'],
             'text.*' => ['nullable', 'string', 'max:500'],
-        ] + $this->imageRules('hero'));
+        ];
+    }
+
+    public function update(Request $request, Page $page)
+    {
+        $this->stripBrandFromSeoTitle($request);
+        $data = $request->validate(self::rules() + $this->imageRules('hero'));
 
         $pageData = $page->data ?? [];
         if ($page->key === 'home') {
